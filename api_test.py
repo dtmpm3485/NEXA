@@ -636,4 +636,108 @@ with tempfile.TemporaryDirectory() as folder:
     assert r.stdout == '[70000, -3]\n0102\nhost ValueError\n', r.stdout
 print('language checks passed')
 
+
+# global/nonlocal/型注釈/finally・withのreturn・break/デコレータ再帰/クラス内デコレータ/matchインデント
+with tempfile.TemporaryDirectory() as folder:
+    src = Path(folder) / 'main.nx'
+    src.write_text(
+        'x = 1\n'
+        'def f():\n'
+        '    global x\n'
+        '    x = x + 1\n'
+        '    return x\n'
+        'print(f(), f(), x)\n'
+        'def counter():\n'
+        '    n = 0\n'
+        '    def inc():\n'
+        '        nonlocal n\n'
+        '        n = n + 1\n'
+        '        return n\n'
+        '    return inc\n'
+        'let c = counter()\n'
+        'print(c(), c(), c())\n'
+        'def deco(func):\n'
+        '    def wrapper(n):\n'
+        '        if n <= 1:\n'
+        '            return func(n)\n'
+        '        return func(n) + 1000\n'
+        '    return wrapper\n'
+        '@deco\n'
+        'def fact(n):\n'
+        '    if n <= 1:\n'
+        '        return 1\n'
+        '    return n * fact(n - 1)\n'
+        'print(fact(3))\n'
+        'def g():\n'
+        '    try:\n'
+        '        return 1\n'
+        '    finally:\n'
+        '        print("fin-return")\n'
+        'print(g())\n'
+        'for i in [0, 1, 2]:\n'
+        '    try:\n'
+        '        if i == 1:\n'
+        '            break\n'
+        '        print("i", i)\n'
+        '    finally:\n'
+        '        print("fin", i)\n'
+        'let res = {close: () => { print("closed") return true }}\n'
+        'def h():\n'
+        '    global res\n'
+        '    with res as r:\n'
+        '        return 9\n'
+        'print(h())\n'
+        'match 2:\n'
+        '    case 1:\n'
+        '        print("one")\n'
+        '    case 2 | 3:\n'
+        '        print("two-three")\n'
+        '    case _:\n'
+        '        print("other")\n'
+        'def add(a: int, b: int) -> int:\n'
+        '    return a + b\n'
+        'print(add(1, 2))\n'
+        'let xs: list[int] = [1, 2]\n'
+        'y: Optional[str] = None\n'
+        'print(xs, y)\n'
+        'class A:\n'
+        '    let v: int\n'
+        '    @deco2\n'
+        '    def get(self, x):\n'
+        '        return self.v + x\n'
+        'def deco2(func):\n'
+        '    def wrapper(self, x):\n'
+        '        return func(self, x) + 100\n'
+        '    return wrapper\n'
+        'let a = A(1)\n'
+        'print(a.get(2))\n')
+    # deco2 はクラスより前に定義する必要があるため順序を入れ替える
+    text = src.read_text()
+    deco2 = ('def deco2(func):\n'
+             '    def wrapper(self, x):\n'
+             '        return func(self, x) + 100\n'
+             '    return wrapper\n')
+    src.write_text(text.replace(deco2, '').replace('class A:', deco2 + 'class A:'))
+    r = subprocess.run([str(root / 'nexa'), str(src)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 0, r
+    assert r.stdout == ('2 3 3\n1 2 3\n4006\nfin-return\n1\ni 0\nfin 0\nfin 1\n'
+                        'closed\n9\ntwo-three\n3\n[1, 2] null\n103\n'), r.stdout
+    # 型注釈の静的検査（check でエラー）
+    bad = Path(folder) / 'bad.nx'
+    bad.write_text('x: int = "a"\n')
+    r = subprocess.run([str(root / 'nexa'), 'check', str(bad)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 1 and '型注釈' in r.stderr, r
+    bad.write_text('def f(a: int) -> str:\n    return 1\nprint(f("x"))\n')
+    r = subprocess.run([str(root / 'nexa'), 'check', str(bad)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 1 and r.stderr.count('型注釈') == 2, r
+    # 実行時の注釈違反
+    bad.write_text('def f(a: int):\n    return a\nlet v = "x"\nprint(f(v))\n')
+    r = subprocess.run([str(root / 'nexa'), str(bad)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 1 and '型が違います' in r.stderr, r
+print('global/nonlocal/annotation/finally/match checks passed')
+
 print('expanded library checks passed:', total, 'functions')

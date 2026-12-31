@@ -1,12 +1,71 @@
 {
-  "name": "nexa-language", "publisher": "nexa-local", "displayName": "NEXA Language",
-  "description": "NEXA syntax, snippets and local completions",
-  "version": "1.0.0", "engines": {"vscode":"^1.85.0"},
-  "categories":["Programming Languages","Snippets"],
-  "activationEvents":["onLanguage:nexa"],"main":"./extension.js",
-  "contributes":{
-    "languages":[{"id":"nexa","aliases":["NEXA","nexa"],"extensions":[".nx"],"configuration":"./language.json"}],
-    "grammars":[{"language":"nexa","scopeName":"source.nexa","path":"./grammar.json"}],
-    "snippets":[{"language":"nexa","path":"./snippets.json"}]
-  }
+  "activationEvents": [
+    "onLanguage:nexa"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "configuration": {
+      "properties": {
+        "nexa.lsp.args": {
+          "default": [
+            "lsp"
+          ],
+          "description": "Arguments for the language server command. Example for running from a checkout: command \"python3\", args [\"tools/lsp.py\"].",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nexa.lsp.command": {
+          "default": "nexa",
+          "description": "Command used to start the language server.",
+          "type": "string"
+        },
+        "nexa.lsp.enabled": {
+          "default": true,
+          "description": "Start the NEXA language server (diagnostics, completion, hover, go-to-definition). When off or unavailable, local completion is used.",
+          "type": "boolean"
+        }
+      },
+      "title": "NEXA"
+    },
+    "grammars": [
+      {
+        "language": "nexa",
+        "path": "./grammar.json",
+        "scopeName": "source.nexa"
+      }
+    ],
+    "languages": [
+      {
+        "aliases": [
+          "NEXA",
+          "nexa"
+        ],
+        "configuration": "./language.json",
+        "extensions": [
+          ".nx"
+        ],
+        "id": "nexa"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nexa",
+        "path": "./snippets.json"
+      }
+    ]
+  },
+  "description": "NEXA syntax, snippets, completions and language server (nexa lsp)",
+  "displayName": "NEXA Language",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.js",
+  "name": "nexa-language",
+  "publisher": "nexa-local",
+  "version": "1.0.0"
 }

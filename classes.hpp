@@ -38,8 +38,28 @@ void lowerClasses(){
                 string key=get();
                 if(!identifier(key)||any_of(info.fields.begin(),info.fields.end(),[&](auto &f){return f.first==key;}))
                     fail("フィールド名が不正または重複しています "+key);
-                string type=accept(":")?get():"";
+                string type;
+                if(accept(":")){
+                    int d=0;
+                    while(true){
+                        string w=get();type+=w;
+                        if(w=="[")++d;else if(w=="]")--d;
+                        if(d==0&&more()&&(tokens[i].s=="let"||tokens[i].s=="fn"||tokens[i].s=="}"||tokens[i].s==";"||tokens[i].s=="@"))break;
+                    }
+                }
                 info.fields.emplace_back(key,type);accept(";");continue;
+            }
+            vector<string> decs;
+            while(accept("@")){
+                decs.push_back("@");
+                int d=0;
+                while(more()){
+                    if(d==0&&tokens[i].s=="fn")break;
+                    if(d==0&&tokens[i].s=="@")break;
+                    string w=get();decs.push_back(w);
+                    if(w=="("||w=="[")++d;
+                    else if(w==")"||w=="]")--d;
+                }
             }
             expect("fn");string method=get();
             if(!identifier(method))fail("メソッド名が不正です");
@@ -54,6 +74,7 @@ void lowerClasses(){
             if(!own.emplace(method,count).second)fail("メソッドの重複 "+method);
             string target=id+"$"+method+"$"+to_string(count);
             info.methods[{method,count}]=target;
+            for(auto &s:decs)add(s);
             put({"fn",target,"(","self"});
             for(auto &s:params)add(s);
             add(")");
@@ -67,7 +88,17 @@ void lowerClasses(){
         for(auto &[key,type]:info.fields){
             if(!first)add(",");
             first=false;add(key);
-            if(!type.empty())put({":",type});
+            if(!type.empty()){
+                add(":");
+                string cur;
+                for(char c:type){
+                    if(c=='['||c==']'||c=='|'||c==','){
+                        if(!cur.empty()){add(cur);cur.clear();}
+                        add(string(1,c));
+                    }else cur+=c;
+                }
+                if(!cur.empty())add(cur);
+            }
         }
         put({")","{","return","{",quote("$class"),":",quote(id)});
         for(auto &[key,type]:info.fields)put({",",quote(key),":",key});

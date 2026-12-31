@@ -590,3 +590,50 @@ print(crypto.jwt_verify(token, "secret").sub)
 ```
 
 バイト列はbase64文字列で受け渡します。AES-CBC/ECB/CTRは `nexa extras crypto` が必要です。JWTはHS256のみ、追加導入なしで使えます。
+
+## global / nonlocal・型注釈・match
+
+```nexa
+x = 1
+def f():
+    global x
+    x = x + 1
+    return x
+
+def counter():
+    n = 0
+    def inc():
+        nonlocal n
+        n = n + 1
+        return n
+    return inc
+
+def add(a: int, b: int) -> int:
+    return a + b
+let xs: list[int] = [1, 2]
+y: Optional[str] = None
+
+match 2:
+    case 1:
+        print("one")
+    case 2 | 3:
+        print("two-three")
+    case _:
+        print("other")
+```
+
+- `global` はモジュール変数の読み書き、`nonlocal` は外側関数の変数の書き換え（カウンタ等）。
+  宣言しない変数は今まで通り値コピーで、関数内からはモジュール変数も見えません。
+- 型注釈は `int` / `float` / `str` / `bool` / `bytes` / `list` / `dict` / `None` /
+  `list[int]` / `dict[str, int]` / `Optional[str]` / `int | None` 等。
+  `nexa check` でリテラルの不一致（`x: int = "a"`、注釈付き関数へのリテラル引数・戻り値）を
+  エラーにし、実行時にも注釈違反を検出します。注釈なしは今まで通りです。
+- `finally` と `with` のcloseは、`return` / `break` / `continue` で抜けた場合も実行されます。
+- デコレータ付き関数の再帰呼び出しは装飾後の関数を呼びます。クラス内メソッドにも付けられます。
+- `match` はインデント形式（`case` 節、`case x if cond:` のガード）にも対応します。
+
+## LSP（言語サーバー）
+
+`nexa lsp` で言語サーバーが起動します（stdio、JSON-RPC）。VS Code拡張（`editor/`）はこれを自動で起動し、構文エラー・型注釈のリテラル不一致の診断、補完（キーワード・組み込み・パッケージ名と関数）、ホバー、定義ジャンプ（同一ファイル内）が使えます。サーバーを起動できない場合は従来のローカル補完に切り替わります。
+
+設定（VS Code）: `nexa.lsp.enabled`（既定 true）、`nexa.lsp.command`（既定 `nexa`）、`nexa.lsp.args`（既定 `["lsp"]`）。チェックアウトから直接動かす場合は command を `python3`、args を `["tools/lsp.py"]` にしてください。サーバー単体は `python3 tools/lsp.py` でも起動できます。

@@ -2,6 +2,7 @@
 $ErrorActionPreference = "Stop"
 $repo = if ($env:NEXA_REPO) { $env:NEXA_REPO } else { "dtmpm3485/NEXA" }
 $base = if ($env:NEXA_BASE_URL) { $env:NEXA_BASE_URL } else { "https://github.com/$repo/releases/latest/download" }
+$base = $base.TrimEnd("/")
 $dest = if ($env:NEXA_HOME) { $env:NEXA_HOME } else { Join-Path $HOME ".nexa" }
 $tmp = Join-Path $env:TEMP ("nexa-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $tmp | Out-Null

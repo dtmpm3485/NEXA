@@ -1,0 +1,78 @@
+{
+  "dependencies": {
+    "discord": "*",
+    "flask": "*",
+    "json": "*",
+    "sqlite": "*",
+    "strings": "*"
+  },
+  "format": 1,
+  "packages": {
+    "discord": {
+      "dependencies": {
+        "http": "^1.0.0",
+        "json": "^1.0.0",
+        "websocket": "^1.0.0"
+      },
+      "sha256": "2f5dad10913f0e491e4f8d8e474bdf06ac82f52df3cd934bce344fe1a6163a81",
+      "source": "bundled",
+      "version": "1.4.0"
+    },
+    "flask": {
+      "dependencies": {
+        "fs": "^1.0.0",
+        "json": "^1.0.0"
+      },
+      "sha256": "e418fcdd77fd2d383d90a9607247485b5c1195c7dd4d602ac67029baf7a4620a",
+      "source": "bundled",
+      "version": "1.3.0"
+    },
+    "fs": {
+      "dependencies": {},
+      "sha256": "94a58f1560ec0ad4238781ddb7abef04eee46ab6c94ec0dd73f008c519dd6636",
+      "source": "bundled",
+      "version": "1.2.0"
+    },
+    "http": {
+      "dependencies": {
+        "json": "^1.0.0",
+        "url": "^1.0.0"
+      },
+      "sha256": "a6cc6b66238d0010b47ee57f94e9950894b847c5c3d3d1784b5cf7b692c40878",
+      "source": "bundled",
+      "version": "1.3.0"
+    },
+    "json": {
+      "dependencies": {},
+      "sha256": "d3035ca5bc47d6b54c351ae6b946ef5b538660d38d807edf5fae54d841ae7856",
+      "source": "bundled",
+      "version": "1.2.0"
+    },
+    "sqlite": {
+      "dependencies": {},
+      "sha256": "f210b2e0534d8bbba31b81703a1cad84b6ed7063dfbdaab2dc216602dce5db73",
+      "source": "bundled",
+      "version": "1.2.0"
+    },
+    "strings": {
+      "dependencies": {},
+      "sha256": "d8a1c7ec38b756b28d633d8eb9eae8efdc5d9aa7869ad15145d65ac71b809bff",
+      "source": "bundled",
+      "version": "1.1.0"
+    },
+    "url": {
+      "dependencies": {},
+      "sha256": "644d5f0fa2580071bb126941623826f9b82b81a59f2a38c1b356902ab1fd8469",
+      "source": "bundled",
+      "version": "1.1.0"
+    },
+    "websocket": {
+      "dependencies": {
+        "url": "^1.0.0"
+      },
+      "sha256": "e22d30f53b4ea5d3e47b3687f03cad4e83fb604b2dc230412c59ade10ee70707",
+      "source": "bundled",
+      "version": "1.2.0"
+    }
+  }
+}

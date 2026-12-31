@@ -13,7 +13,7 @@ size_t delimiter(size_t at,const string &wanted){
     }
     return string::npos;
 }
-struct Param {string key;string fallback;bool rest;};
+struct Param {string key;string fallback;bool rest;string type;};
 map<string,vector<Param>> signatures;
 void collectSignatures(){
     size_t old=posi;int row=line;
@@ -24,7 +24,16 @@ void collectSignatures(){
         while(!eat(")")){
             if(params.size()>=256)fail("引数が多すぎます");
             bool rest=eat("*");string key=take();
-            if(eat(":"))take();
+            string ptype;
+            if(eat(":")){
+                int d=0;
+                while(true){
+                    string w=take();ptype+=w;
+                    if(w=="[")++d;
+                    else if(w=="]")--d;
+                    if(d==0&&(peek()==","||peek()==")"||peek()=="="))break;
+                }
+            }
             string val;
             if(eat("=")){
                 bool minus=eat("-");val=take();
@@ -33,7 +42,7 @@ void collectSignatures(){
                 if(minus)val="-"+val;
                 optional=true;
             }else if(optional&&!rest)fail("必須引数を先に指定してください");
-            params.push_back({key,val,rest});
+            params.push_back({key,val,rest,ptype});
             if(rest||!eat(",")){need(")");break;}
         }
         signatures[tokens[j+1].s]=move(params);
@@ -127,7 +136,10 @@ void multiAssign(bool fresh){
     for(size_t i=0;i<names.size();++i){if(i)need(",");expr();}
     if(peek()==",")fail("代入する値が多すぎます");
     for(auto it=names.rbegin();it!=names.rend();++it){
-        if(fresh||findLocal(*it)<0)declare(*it);
-        int k=lookup(*it);writable(k);checkSlot(k);emit(SET,k);
+        bool existed=findLocal(*it)>=0;
+        if(fresh||!existed)declare(*it);
+        int k=lookup(*it);writable(k);checkSlot(k);
+        if(isCellVar(*it)&&!isNonlocalVar(*it)&&!isGlobalVar(*it)&&!existed){emit(MAKE_CELL);emit(SET,k);}
+        else emitVarSet(*it,k);
     }
 }

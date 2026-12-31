@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "discord": "*",
+    "flask": "*",
+    "json": "*",
+    "sqlite": "*",
+    "strings": "*"
+  },
+  "name": "demos",
+  "version": "0.1.0"
+}

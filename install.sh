@@ -3,6 +3,7 @@
 set -eu
 REPO="${NEXA_REPO:-dtmpm3485/NEXA}"
 BASE="${NEXA_BASE_URL:-https://github.com/$REPO/releases/latest/download}"
+BASE="${BASE%/}"
 os="$(uname -s)"
 arch="$(uname -m)"
 platform=""
@@ -37,7 +38,11 @@ trap 'rm -rf "$tmp"' EXIT
 echo "NEXA ($platform) をダウンロード中..."
 curl -fsSL "$BASE/nexa-$platform.zip" -o "$tmp/nexa.zip"
 mkdir -p "$dest"
-unzip -oq "$tmp/nexa.zip" -d "$tmp/unpacked"
+if command -v unzip >/dev/null 2>&1; then
+  unzip -oq "$tmp/nexa.zip" -d "$tmp/unpacked"
+else
+  python3 -m zipfile -e "$tmp/nexa.zip" "$tmp/unpacked"
+fi
 rm -rf "$dest/NEXA"
 cp -r "$tmp/unpacked/NEXA" "$dest/NEXA"
 chmod +x "$dest/NEXA/nexa"

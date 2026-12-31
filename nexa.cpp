@@ -93,7 +93,7 @@ string indentTransform(const string& src){
         }
     };
     static const set<string> headers={"def","fn","if","elif","else","for","while","try",
-        "except","finally","class","with","async","match"};
+        "except","finally","class","with","async","match","case"};
     vector<string> out;
     vector<int> stack{0};
     bool pending=false;int pendingIndent=0;
@@ -125,8 +125,6 @@ string indentTransform(const string& src){
         }
         vector<size_t> colons;scan(code,colons);
         bool isHeader=headers.count(first)&&!colons.empty();
-        // match は既存の波括弧構文のみ（match x { ... }）。コロン形式は対象外
-        if(first=="match")isHeader=false;
         if(isHeader){
             // ヘッダのコロンを選ぶ: 行末コロンなら最後、suite付きなら最初
             size_t trimmedEnd=code.find_last_not_of(" \t");
@@ -314,7 +312,7 @@ bool eat(string s){if(peek()!=s)return false;take();return true;}
 void need(string s){if(!eat(s))fail("「"+s+"」が必要です");}
 string name(){
     auto s=take();
-    static set<string> reserved={"fn","let","if","else","while","repeat","say","print","return","true","false","async","await","try","catch","throw","const","for","in","break","continue","chance","null","match","raise","except","finally","with","lambda","yield","pass","assert","as"};
+    static set<string> reserved={"fn","let","if","else","while","repeat","say","print","return","true","false","async","await","try","catch","throw","const","for","in","break","continue","chance","null","match","raise","except","finally","with","lambda","yield","pass","assert","as","global","nonlocal","case"};
     if(!letterWidth(s,0)||reserved.count(s))fail("識別子が必要です");
     return s;
 }
@@ -387,19 +385,19 @@ I compute(Op,I,I,int);
 void record(){
     string id=name();
     if(builtin.count(id)||funcs.count(id))fail("関数の重複 "+id);
-    need("{");vector<string> fields;vector<int> types;
+    need("{");vector<string> fields;vector<string> types;
     if(!eat("}")){
         do{
             auto key=name();
             if(find(fields.begin(),fields.end(),key)!=fields.end())fail("フィールドの重複 "+key);
-            fields.push_back(key);types.push_back(eat(":")?typeId():-1);
+            fields.push_back(key);types.push_back(eat(":")?typeSpec():"");
             if(fields.size()>256)fail("フィールドが多すぎます");
         }while(eat(","));
         need("}");
     }
     int skip=emit(JMP),count=int(fields.size());
     funcs[id]={int(code.size()),count};
-    for(int i=count-1;i>=0;--i){if(types[i]>=0)emit(CHECK,types[i]);emit(SET,i);}
+    for(int i=count-1;i>=0;--i){if(!types[i].empty())emit(CHECK_SPEC,literal(types[i]));emit(SET,i);}
     for(int i=0;i<count;++i){emit(STR,literal(fields[i]));emit(GET,i);}
     emit(DICT,count);emit(RET);patch(skip);eat(";");
 }
@@ -427,6 +425,17 @@ void externalFunction(){
 #include "reach.hpp"
 void parse(bool interactive=false){
     collectSignatures();strings.push_back("\n");
+    for(size_t j=0;j+1<tokens.size();++j){
+        if(tokens[j].s=="global"||tokens[j].s=="nonlocal"){
+            auto& dest=tokens[j].s=="global"?globalNames:nonlocalNames;
+            size_t at=j+1;
+            while(at<tokens.size()&&identifier(tokens[at].s)){
+                dest.insert(tokens[at].s);
+                if(at+1<tokens.size()&&tokens[at+1].s==",")at+=2;
+                else break;
+            }
+        }
+    }
     while(!peek().empty()){
         if(eat("extern")){externalFunction();continue;}
         if(eat("struct")){record();continue;}
@@ -439,25 +448,36 @@ void parse(bool interactive=false){
         int skip=emit(JMP),saved=slots;slots=0;inFn=true;
         auto savedTypes=move(annotations);annotations.clear();auto savedConst=move(constants);constants.clear();
         auto outer=move(scopes);scopes={{}};
+        auto savedCleanups=move(cleanups);cleanups.clear();
+        fnGlobals.emplace_back();fnNonlocals.emplace_back();fnNonlocalBind.emplace_back();
+        fnCleanupBase.push_back(0);
+        if(!decs.empty()){decoratedNames.insert(id);fnGlobals.back().insert(id);}
+        vector<string> paramNames;
         need("(");
-        if(!eat(")")){do{eat("*");declare(name());if(eat(":"))annotations[slots-1]=typeId();if(eat("=")){eat("-");take();}}while(eat(","));need(")");}
-        returnKind=eat("->")?typeId():-1;
+        if(!eat(")")){do{eat("*");string pname=name();paramNames.push_back(pname);declare(pname);if(eat(":"))annotations[slots-1]=typeSpec();if(eat("=")){eat("-");take();}}while(eat(","));need(")");}
+        returnSpec=eat("->")?typeSpec():"";
         funcs[id]={int(code.size()),slots,asyncFn};
-        for(int i=slots-1;i>=0;i--){if(annotations.count(i))emit(CHECK,annotations[i]);emit(SET,i);}
+        for(int i=slots-1;i>=0;i--){checkSlot(i);emit(SET,i);}
+        for(auto& pname:paramNames)if(nonlocalNames.count(pname)){
+            int k=lookup(pname);emit(GET,k);emit(MAKE_CELL);emit(SET,k);
+        }
         bool isGen=false;genFlags.push_back(&isGen);
         if(eat("=>")){expr();eat(";");}else{block();emit(NIL);}
         genFlags.pop_back();
         if(asyncFn&&isGen)fail("asyncとyieldは併用できません");
         funcs[id].generator=isGen;
-        if(returnKind>=0)emit(CHECK,returnKind);
+        if(!returnSpec.empty())emit(CHECK_SPEC,literal(returnSpec));
         emit(RET);patch(skip);
         annotations=move(savedTypes);constants=move(savedConst);
-        scopes=move(outer);slots=saved;inFn=false;
+        scopes=move(outer);slots=saved;inFn=false;returnSpec="";
+        cleanups=move(savedCleanups);
+        fnGlobals.pop_back();fnNonlocals.pop_back();fnNonlocalBind.pop_back();fnCleanupBase.pop_back();
         if(!decs.empty()){
             if(scopes.back().count(id))fail("変数の重複 "+id);
             declare(id);int slot=lookup(id);
             emitFuncClosure(id);emit(SET,slot);
             applyDecorators(decs,slot);
+            emit(GET,slot);emit(GLOBAL_SET,literal(id));
         }
     }
     emit(END);
@@ -799,6 +819,11 @@ int main(int argc,char** argv){
         home=fs::canonical("/proc/self/exe").parent_path();
 #endif
         if(argc==2&&string(argv[1])=="repl")return console();
+        if(argc>1&&string(argv[1])=="lsp"){
+            auto script=(home/"tools/lsp.py").string();
+            execlp("python3","python3","-I",script.c_str(),(char*)nullptr);
+            throw runtime_error("LSPを起動できません（python3とtools/lsp.pyを確認）");
+        }
         static const set<string> commands={"test","fmt","new","extras","init","install","add","remove","update","list","tree","verify","search","restore","--help","help"};
         if(argc>1&&commands.count(argv[1])){
             project=string(argv[1])=="init"?fs::current_path():rootFor(fs::current_path());
@@ -827,7 +852,13 @@ int main(int argc,char** argv){
         sourceFile=path;loadSource(path);
         if(any_of(tokens.begin(),tokens.end(),[](auto &t){return t.s=="class";}))lowerClasses();
         tokens.push_back({"",line});parse();
-        if(check){cout<<"OK\n";return 0;}
+        if(check){
+            if(!typeErrors.empty()){
+                for(auto& e:typeErrors)cerr<<e<<"\n";
+                return 1;
+            }
+            cout<<"OK\n";return 0;
+        }
         vector<Token>().swap(tokens);vector<Fix>().swap(fixes);
         if(!dynamicMode){
             // Integer-only code satisfies every i64 check by construction.

@@ -316,6 +316,16 @@ struct TaskProgram {
                         for(auto &[k,val]:cl.captured)if(k==int(a))val=self;
                         break;
                     }
+                    case FN_SELF_FROM:{
+                        // a = 元関数スロット | 装飾後スロット<<9
+                        int orig=int(a&511),target=int(a>>9);
+                        auto decorated=r.local(target);
+                        if(r.local(orig).is<Closure>()){
+                            auto &cl=r.local(orig).edit<Closure>();
+                            for(auto &[k,val]:cl.captured)if(k==target)val=decorated;
+                        }
+                        break;
+                    }
                     case GEN_CALL:{
                         size_t argc=size_t(a)&65535;
                         List gargs(argc);

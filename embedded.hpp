@@ -21,7 +21,8 @@ enum Op {NUM,GET,SET,ADD,SUB,MUL,DIV,MOD,EQ,NE,LT,LE,GT,GE,JZ,JMP,CALL,RET,PRINT
     NIL,NOTV,TRUTH,OR_JUMP,AND_JUMP,COALESCE,SAFE_INDEX,SAFE_SKIP,DUP,
     PUSH_ITEM,POP_ITEM,CHANCE,MAKE_FN,INVOKE,IS_MATCH,TO_ITER,PROP,OUTPUT,SLEEP_SEC,RAND_INT,TIME_NOW,
     BYTES_LIT,BYTES_CONV,MAKE_EXC,EXC_MATCH,EXC_STR,WITH_CLOSE,IS_CALLABLE,FN_DEFAULTS,FN_GENERATOR,
-    YIELD,GEN_CALL,GEN_NEXT,GEN_LIST,FN_SELF,IS_INSTANCE};
+    YIELD,GEN_CALL,GEN_NEXT,GEN_LIST,FN_SELF,IS_INSTANCE,
+    MAKE_CELL,CELL_GET,CELL_SET,GLOBAL_GET,GLOBAL_SET,CHECK_SPEC,FN_SELF_FROM};
 struct Ins {Op op; I a; int n;};
 struct Task;
 struct Closure;
@@ -29,6 +30,7 @@ struct Value;
 struct Bytes {string data;};
 struct Exc {string type;string message;};
 struct Generator {shared_ptr<void> state;function<Value(const Value&)> resume;bool done=false;};
+struct Cell {shared_ptr<Value> v;};
 struct NxError : runtime_error {
     string type;string msg;
     NxError(string t,string m):runtime_error(m.empty()?t:t+": "+m),type(t),msg(move(m)){}
@@ -38,7 +40,7 @@ using List=vector<Value>;
 using Dict=map<string,Value>;
 struct Value {
     template<class T> using Storage=conditional_t<is_arithmetic_v<T>,T,shared_ptr<T>>;
-    variant<I,double,bool,Storage<string>,Storage<List>,Storage<Dict>,Storage<Task>,monostate,Storage<Closure>,Storage<Bytes>,Storage<Exc>,Storage<Generator>> data;
+    variant<I,double,bool,Storage<string>,Storage<List>,Storage<Dict>,Storage<Task>,monostate,Storage<Closure>,Storage<Bytes>,Storage<Exc>,Storage<Generator>,Storage<Cell>> data;
     Value():data(I(0)){}
     Value(nullptr_t):data(monostate{}){}
     bool nil()const{return holds_alternative<monostate>(data);}
@@ -60,6 +62,7 @@ struct Value {
         return *p;
     }
     bool truth()const {
+        if(is<Cell>())return as<Cell>().v->truth();
         if(nil())return false;
         if(is<bool>())return as<bool>();
         if(is<I>())return as<I>()!=0;
@@ -71,6 +74,7 @@ struct Value {
         return true;
     }
     string show()const {
+        if(is<Cell>())return as<Cell>().v->show();
         if(nil())return "null";
         if(is<Exc>()){auto &e=as<Exc>();return e.message.empty()?e.type:e.message;}
         if(is<Bytes>()){
@@ -355,6 +359,54 @@ struct Host {
     }
 };
 
+// 型注釈スペック（int / list[int] / Optional[str] / int|None 等）の実行時検査
+inline bool typeSpecMatch(const Value& v,const string& spec){
+    string s;
+    for(char c:spec)if(c!=' '&&c!='\t')s+=c;
+    if(s.empty()||s=="any"||s=="auto")return true;
+    if(v.is<Cell>())return typeSpecMatch(*v.as<Cell>().v,s);
+    // A|B 形式
+    int depth=0;
+    for(size_t i=0;i<s.size();++i){
+        if(s[i]=='[')++depth;
+        else if(s[i]==']')--depth;
+        else if(s[i]=='|'&&depth==0)
+            return typeSpecMatch(v,s.substr(0,i))||typeSpecMatch(v,s.substr(i+1));
+    }
+    auto inner=[&](const string& name)->string{
+        if(s.rfind(name+"[",0)==0&&s.back()==']')return s.substr(name.size()+1,s.size()-name.size()-2);
+        return "";
+    };
+    if(auto t=inner("Optional");!t.empty())return v.nil()||typeSpecMatch(v,t);
+    if(auto t=inner("list");!t.empty()||s.rfind("list[",0)==0){
+        if(!v.is<List>())return false;
+        for(auto& x:v.as<List>())if(!typeSpecMatch(x,t))return false;
+        return true;
+    }
+    if(auto t=inner("array");!t.empty()||s.rfind("array[",0)==0){
+        if(!v.is<List>())return false;
+        for(auto& x:v.as<List>())if(!typeSpecMatch(x,t))return false;
+        return true;
+    }
+    if(auto t=inner("dict");!t.empty()||s.rfind("dict[",0)==0){
+        if(!v.is<Dict>())return false;
+        // dict[str, int] の値側だけ検査
+        auto cut=t.find(',');
+        string vt=cut==string::npos?t:t.substr(cut+1);
+        for(auto& [k,x]:v.as<Dict>())if(!typeSpecMatch(x,vt))return false;
+        return true;
+    }
+    if(s=="int"||s=="i64")return v.is<I>();
+    if(s=="float"||s=="f64")return v.is<double>()||v.is<I>();
+    if(s=="str"||s=="string")return v.is<string>();
+    if(s=="bool")return v.is<bool>();
+    if(s=="bytes")return v.is<Bytes>();
+    if(s=="list"||s=="array")return v.is<List>();
+    if(s=="dict")return v.is<Dict>();
+    if(s=="None"||s=="null")return v.nil();
+    if(s=="lambda"||s=="callable")return v.is<Closure>()||(v.is<Dict>()&&v.as<Dict>().count("__method__"));
+    return true; // 未知の型名は通す（クラス名等）
+}
 inline bool isHandle(const Value& v){
     return v.is<Dict>()&&v.as<Dict>().count("handle")&&v.as<Dict>().count("pkg");
 }
@@ -392,7 +444,36 @@ struct Runtime {
             case GET:s.push_back(local(a));break;
             case SET:local(a)=pop();break;
             case INFER_CHECK:if(s.back().data.index()!=local(a).data.index())throw runtime_error("推論した型と違います");break;
-            case CHECK:if(s.back().data.index()!=size_t(a))throw runtime_error("型が違います");break;
+            case CHECK:if(s.back().data.index()!=size_t(a))throw NxError("TypeError","型が違います");break;
+            case CHECK_SPEC:{
+                if(!typeSpecMatch(s.back(),pool[a]))
+                    throw NxError("TypeError","型が違います（注釈 "+pool[a]+"）");
+                break;
+            }
+            case MAKE_CELL:{auto v=pop();s.emplace_back(Cell{make_shared<Value>(move(v))});break;}
+            case CELL_GET:{
+                auto& obj=local(a);
+                if(obj.is<Cell>())s.push_back(*obj.as<Cell>().v);
+                else s.push_back(obj);
+                break;
+            }
+            case CELL_SET:{
+                auto v=pop();auto& obj=local(a);
+                if(obj.is<Cell>())*obj.as<Cell>().v=move(v);
+                else obj=Cell{make_shared<Value>(move(v))};
+                break;
+            }
+            case GLOBAL_GET:case GLOBAL_SET:{
+                static map<string,Value> globals;
+                static mutex globalsLock;
+                lock_guard<mutex> g(globalsLock);
+                if(op==GLOBAL_GET){
+                    auto it=globals.find(pool[a]);
+                    if(it==globals.end())throw NxError("NameError","未定義のグローバル変数 "+pool[a]);
+                    s.push_back(it->second);
+                }else globals[pool[a]]=pop();
+                break;
+            }
             case STR:s.emplace_back(pool[a]);break;
             case BOOL:s.emplace_back(bool(a));break;
             case REAL:s.emplace_back(stod(pool[a]));break;
@@ -576,7 +657,7 @@ inline const map<string,pair<int,int>>& properties(){
     return arities;
 }
 inline string nxType(const Value& v){
-    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda","bytes","exception","generator"};
+    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda","bytes","exception","generator","cell"};
     return names[v.data.index()];
 }
 inline string trimmed(const string& text){
@@ -1253,6 +1334,16 @@ struct TaskProgram {
                         auto self=r.local(a);
                         auto &cl=r.local(a).edit<Closure>();
                         for(auto &[k,val]:cl.captured)if(k==int(a))val=self;
+                        break;
+                    }
+                    case FN_SELF_FROM:{
+                        // a = 元関数スロット | 装飾後スロット<<9
+                        int orig=int(a&511),target=int(a>>9);
+                        auto decorated=r.local(target);
+                        if(r.local(orig).is<Closure>()){
+                            auto &cl=r.local(orig).edit<Closure>();
+                            for(auto &[k,val]:cl.captured)if(k==target)val=decorated;
+                        }
                         break;
                     }
                     case GEN_CALL:{

@@ -83,13 +83,25 @@ formatter。代替はそれぞれ email / http.server / importlib / ast 等を�
 
 残り:
 
-- `finally` / `with` のcloseは正常終了と例外時に実行されるが、
-  `return` / `break` / `continue` で抜けた場合は実行されない
-- デコレータを付けたトップレベル関数の再帰呼び出しは元の関数を呼ぶ
-  （デコレート後の名前は変数として保持される）
-- クラス内メソッドへのデコレータ、`global` / `nonlocal`、型注釈の静的検査、LSP補完
+- （解消済み）`finally` / `with` のcloseは `return` / `break` / `continue` で
+  抜けた場合も実行される
+- （解消済み）デコレータ付きトップレベル関数の再帰呼び出しは装飾後の関数を呼ぶ。
+  クラス内メソッドへのデコレータにも対応
+- （解消済み）`global` / `nonlocal`（セル方式。既存の値コピーsemanticsは維持）
+- （解消済み）型注釈の静的検査（`nexa check` でリテラル不一致をエラー。
+  `int` / `float` / `str` / `bool` / `bytes` / `list[int]` / `dict[str, int]` /
+  `Optional[str]` / `int | None` 等。実行時にも注釈違反を検出）
+- （解消済み）`match` のインデント形式（`case` 節、ガード `case x if cond:` 対応）
+- LSP（`nexa lsp`）: 診断・補完・hover・definition対応
 - 実機検証: Windows/macOS/Androidバイナリ、実Discord音声、実Telegram本番
-- パッケージレジストリの公開配布（Release未成立、インストーラのダウンロード先なし）
+  （このVMにはqemu/wineが無く代替実行も未実施。依存確認のみ:
+  macOSはlibSystemのみ・最低13.0、Androidはlibdl/libm/libcのみ、
+  linux-arm64はglibc 2.31以下、WindowsはKERNEL32＋UCRTのみ）
+- 公開配布: `tools/package_release.py` で `dist/nexa-<platform>.zip` ×7を生成でき、
+  インストーラ（install.sh / install.ps1、`NEXA_BASE_URL` 差し替え可）の
+  ローカルHTTP実通テスト済み。残りはGitHub Releaseへの手動アップロードと
+  `docs/release.yml` の `.github/workflows/` への手動追加のみ（手順は INSTALL.md）。
+  Releaseが上がるまでインストーラの既定ダウンロード先は未成立
 - 外部依存の未対応: Redis/PostgreSQL/MongoDB等のDBクライアント、Selenium、OpenCV、
   PyTorch/TensorFlow（numpy/pandas/pillow/scipy/matplotlib/pygame/flask/fastapi/mysql/yaml/
   excel/requests/discord音声/crypto/browser/audioはextrasで対応済み）

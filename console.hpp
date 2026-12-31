@@ -22,7 +22,7 @@ int console(){
             code.resize(before);strings.resize(poolSize);slots=oldSlots;
             funcs=move(savedFunctions);scopes=move(savedScopes);annotations=move(savedTypes);
             constants=move(savedConst);signatures=move(savedSignature);
-            loops.clear();protectedDepth=depth=0;returnKind=-1;inFn=false;
+            loops.clear();protectedDepth=depth=0;returnSpec="";inFn=false;
             cerr<<e.what()<<"\n";
         }
     }

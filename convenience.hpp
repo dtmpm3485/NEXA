@@ -21,7 +21,7 @@ inline const map<string,pair<int,int>>& properties(){
     return arities;
 }
 inline string nxType(const Value& v){
-    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda","bytes","exception","generator"};
+    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda","bytes","exception","generator","cell"};
     return names[v.data.index()];
 }
 inline string trimmed(const string& text){

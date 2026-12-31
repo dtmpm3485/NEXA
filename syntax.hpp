@@ -1,7 +1,15 @@
 #pragma once
-map<int,int> annotations;
+map<int,string> annotations;
 set<int> constants;
-int returnKind=-1,protectedDepth=0;
+string returnSpec;
+int protectedDepth=0;
+set<string> globalNames,nonlocalNames,decoratedNames;
+vector<set<string>> fnGlobals,fnNonlocals;
+vector<map<string,int>> fnNonlocalBind;
+vector<string> typeErrors;
+struct Cleanup{int kind;size_t finStart,finEnd;vector<int> withItems;};
+vector<Cleanup> cleanups;
+vector<int> fnCleanupBase;
 vector<bool*> genFlags;      // 現在の関数がyieldを含むか
 vector<int> excSlots;        // except節の例外スロット（bare raise用）
 const set<string>& excTypes(){
@@ -31,13 +39,63 @@ string decodeEscapes(const string& body){
 struct Loop {
     int guards;
     vector<int> exits,continues;
+    int cleanupDepth=0;
 };
 vector<Loop> loops;
-int typeId(){
-    static map<string,int> kinds={{"i64",0},{"f64",1},{"bool",2},{"string",3},{"array",4},{"dict",5},{"bytes",9}};
+string typeSpec(){
     string type=take();
-    if(!kinds.count(type))fail("未定義の型 "+type);
-    return kinds[type];
+    if(!identifier(type))fail("型名が必要です");
+    if(eat("[")){
+        string inner=typeSpec();
+        while(eat(","))inner+=","+typeSpec();
+        need("]");
+        type+="["+inner+"]";
+    }
+    while(eat("|"))type+="|"+typeSpec();
+    return type;
+}
+int typeId(){
+    static map<string,int> kinds={{"i64",0},{"int",0},{"f64",1},{"float",1},{"bool",2},{"string",3},{"str",3},{"array",4},{"list",4},{"dict",5},{"bytes",9}};
+    string type=typeSpec();
+    return kinds.count(type)?kinds[type]:-1;
+}
+// リテラルの型名（静的検査用）。リテラルでなければ空
+string literalKindAt(size_t at){
+    if(at>=tokens.size())return "";
+    string w=tokens[at].s;
+    if(w=="-"&&at+1<tokens.size()&&isdigit((unsigned char)tokens[at+1].s[0]))
+        return tokens[at+1].s.find('.')!=string::npos?"float":"int";
+    if(isdigit((unsigned char)w[0]))return w.find('.')!=string::npos?"float":"int";
+    if(w.size()>=2&&w[0]=='b'&&(w[1]=='"'||w[1]=='\''))return "bytes";
+    if(!w.empty()&&w[0]=='"')return "str";
+    if(w=="true"||w=="false")return "bool";
+    if(w=="null")return "None";
+    if(w=="[")return "list";
+    if(w=="{")return "dict";
+    return "";
+}
+bool specAcceptsLiteral(const string& spec,const string& kind){
+    if(spec.empty()||kind.empty()||spec=="any"||spec=="auto")return true;
+    int depth=0;
+    for(size_t i=0;i<spec.size();++i){
+        if(spec[i]=='[')++depth;
+        else if(spec[i]==']')--depth;
+        else if(spec[i]=='|'&&depth==0)
+            return specAcceptsLiteral(spec.substr(0,i),kind)||specAcceptsLiteral(spec.substr(i+1),kind);
+    }
+    if(spec.rfind("Optional[",0)==0&&spec.back()==']')
+        return kind=="None"||specAcceptsLiteral(spec.substr(9,spec.size()-10),kind);
+    if(spec.rfind("list[",0)==0||spec.rfind("array[",0)==0)return kind=="list";
+    if(spec.rfind("dict[",0)==0)return kind=="dict";
+    static map<string,string> norm={{"i64","int"},{"f64","float"},{"string","str"},{"array","list"},{"null","None"}};
+    string want=norm.count(spec)?norm[spec]:spec;
+    if(want=="float"&&kind=="int")return true;
+    return want==kind;
+}
+void staticTypeCheck(const string& spec,size_t at,const string& what){
+    string kind=literalKindAt(at);
+    if(!kind.empty()&&!specAcceptsLiteral(spec,kind))
+        typeErrors.push_back(to_string(tokens[at].line)+"行目: 型注釈 "+spec+" に "+kind+" リテラルは代入できません（"+what+"）");
 }
 const string& ahead(size_t offset=1){return tokens[min(posi+offset,tokens.size()-1)].s;}
 int findLocal(const string& id){
@@ -45,6 +103,26 @@ int findLocal(const string& id){
     return -1;
 }
 void writable(int k){if(constants.count(k))fail("const は変更できません");}
+bool isGlobalVar(const string& id){
+    if(inFn)return !fnGlobals.empty()&&fnGlobals.back().count(id);
+    return globalNames.count(id)>0;
+}
+bool isNonlocalVar(const string& id){
+    return inFn&&!fnNonlocalBind.empty()&&fnNonlocalBind.back().count(id);
+}
+bool isCellVar(const string& id){return nonlocalNames.count(id)>0;}
+void emitVarGet(const string& id,int k){
+    if(isGlobalVar(id))emit(GLOBAL_GET,literal(id));
+    else if(isNonlocalVar(id))emit(CELL_GET,fnNonlocalBind.back()[id]);
+    else if(isCellVar(id)&&k>=0)emit(CELL_GET,k);
+    else emit(GET,k);
+}
+void emitVarSet(const string& id,int k){
+    if(isGlobalVar(id))emit(GLOBAL_SET,literal(id));
+    else if(isNonlocalVar(id))emit(CELL_SET,fnNonlocalBind.back()[id]);
+    else if(isCellVar(id)&&k>=0)emit(CELL_SET,k);
+    else emit(SET,k);
+}
 void expr(int minPrec=1,bool allowIf=true);
 void statement();
 void matchBody(bool result);
@@ -58,7 +136,7 @@ map<string,pair<int,Op>> ops={
     {"==",{4,EQ}},{"!=",{4,NE}},{"<",{5,LT}},{"<=",{5,LE}},{">",{5,GT}},{">=",{5,GE}},
     {"+",{6,ADD}},{"-",{6,SUB}},{"*",{7,MUL}},{"/",{7,DIV}},{"%",{7,MOD}}
 };
-void checkSlot(int k){if(annotations.count(k)){if(annotations[k]<0)emit(INFER_CHECK,k);else emit(CHECK,annotations[k]);}}
+void checkSlot(int k){if(annotations.count(k)){if(annotations[k]=="auto")emit(INFER_CHECK,k);else if(!annotations[k].empty())emit(CHECK_SPEC,literal(annotations[k]));}}
 int arguments(){
     int count=0;
     if(!eat(")")){
@@ -78,7 +156,7 @@ bool startsLambda(){
     }
     return ahead(i)==")"&&ahead(i+1)=="=>";
 }
-struct ParamInfo{string key;int annotation=-1;string fallback;};
+struct ParamInfo{string key;string annotation;string fallback;};
 string constDefault(){
     bool minus=eat("-");
     string val=take();
@@ -95,15 +173,19 @@ string constDefault(){
 // Keep lexical slot indices inside the closure. Capture only referenced outer values.
 // style: 0 = 既存ラムダ (x => ...), 1 = lambda x: ..., 2 = def（本体はブロック）
 void lambdaExpr(int style=0){
-    int skip=emit(JMP),entry=code.size(),base=slots,oldReturn=returnKind,oldDepth=protectedDepth;
+    int skip=emit(JMP),entry=code.size(),base=slots,oldDepth=protectedDepth;
+    string oldReturn=returnSpec;
     bool saved=inFn;bool isGen=false;
     auto previousLoops=move(loops);loops.clear();protectedDepth=0;
+    auto previousCleanups=move(cleanups);cleanups.clear();
+    fnGlobals.emplace_back();fnNonlocals.emplace_back();fnNonlocalBind.emplace_back();
+    fnCleanupBase.push_back(0);
     auto oldTypes=annotations;auto oldConstants=constants;
-    inFn=true;returnKind=-1;scopes.emplace_back();
+    inFn=true;returnSpec="";scopes.emplace_back();
     vector<ParamInfo> params;
     auto oneParam=[&](){
         ParamInfo info;info.key=name();
-        if(style!=1&&eat(":"))info.annotation=typeId();
+        if(style!=1&&eat(":"))info.annotation=typeSpec();
         if(eat("="))info.fallback=constDefault();
         params.push_back(info);
     };
@@ -122,11 +204,14 @@ void lambdaExpr(int style=0){
     }
     for(auto& info:params){
         declare(info.key);
-        if(info.annotation>=0)annotations[slots-1]=info.annotation;
+        if(!info.annotation.empty())annotations[slots-1]=info.annotation;
     }
     int arity=slots-base;
     for(int k=slots-1;k>=base;--k){checkSlot(k);emit(SET,k);}
-    if(style==2&&eat("->"))returnKind=typeId();
+    for(auto& info:params)if(nonlocalNames.count(info.key)){
+        int k=lookup(info.key);emit(GET,k);emit(MAKE_CELL);emit(SET,k);
+    }
+    if(style==2&&eat("->"))returnSpec=typeSpec();
     genFlags.push_back(&isGen);
     if(style==2){block();emit(NIL);}
     else if(peek()=="{"){block();emit(NIL);}else expr();
@@ -135,7 +220,7 @@ void lambdaExpr(int style=0){
     set<int> captured;
     for(int i=entry;i<int(code.size());++i){
         auto [op,a,n]=code[i];
-        if(a<base&&(op==GET||op==SET||op==LOCAL_INDEX||op==STORE||op==PUSH_ITEM||op==POP_ITEM))captured.insert(int(a));
+        if(a<base&&(op==GET||op==SET||op==LOCAL_INDEX||op==STORE||op==PUSH_ITEM||op==POP_ITEM||op==CELL_GET||op==CELL_SET))captured.insert(int(a));
     }
     for(int k:captured){emit(NUM,k);emit(GET,k);}
     emit(MAKE_FN,(I(entry)<<18)|(I(arity)<<9)|I(captured.size()));
@@ -147,7 +232,9 @@ void lambdaExpr(int style=0){
     if(!spec.empty())emit(FN_DEFAULTS,literal(spec));
     if(isGen)emit(FN_GENERATOR);
     scopes.pop_back();slots=base;annotations=move(oldTypes);constants=move(oldConstants);
-    loops=move(previousLoops);inFn=saved;returnKind=oldReturn;protectedDepth=oldDepth;
+    loops=move(previousLoops);inFn=saved;returnSpec=oldReturn;protectedDepth=oldDepth;
+    cleanups=move(previousCleanups);
+    fnGlobals.pop_back();fnNonlocals.pop_back();fnNonlocalBind.pop_back();fnCleanupBase.pop_back();
 }
 void textExpr(string s){
     bool first=true;string buf;
@@ -291,13 +378,16 @@ void expr(int minPrec,bool allowIf){
         }
     }else{
         string id=name();int n=line;int k=findLocal(id);
-        if(k>=0&&peek()=="."&&(ahead()=="push"||ahead()=="pop")&&ahead(2)=="("){
+        bool plainLocal=k>=0&&!isGlobalVar(id)&&!isNonlocalVar(id)&&!isCellVar(id);
+        if(plainLocal&&peek()=="."&&(ahead()=="push"||ahead()=="pop")&&ahead(2)=="("){
             writable(k);need(".");bool push=take()=="push";need("(");
             if(push)expr();
             need(")");emit(push?PUSH_ITEM:POP_ITEM,k);
-        }else if(k>=0){
-            if(peek()=="["&&delimiter(posi+1,":")==string::npos){take();expr();need("]");emit(LOCAL_INDEX,k,n);}
-            else emit(GET,k,n);
+        }else if(k>=0||isGlobalVar(id)||isNonlocalVar(id)||decoratedNames.count(id)){
+            if(k<0&&decoratedNames.count(id)&&!isGlobalVar(id))emit(GLOBAL_GET,literal(id));
+            else
+            if(plainLocal&&peek()=="["&&delimiter(posi+1,":")==string::npos){take();expr();need("]");emit(LOCAL_INDEX,k,n);}
+            else emitVarGet(id,k);
         }else if(eat("(")){
             if((id=="bytes"||id=="list"||id=="next"||id=="type"||id=="isinstance")&&
                !funcs.count(id)){
@@ -323,6 +413,29 @@ void expr(int minPrec,bool allowIf){
                 if(count>1)fail("例外の引数は0〜1個です",n);
                 emit(MAKE_EXC,(I(literal(id))<<1)|count,n);
             }else{
+            if(signatures.count(id)){
+                // リテラル引数と注釈の静的照合
+                vector<size_t> segStarts;int depth=0;
+                if(peek()!=")")segStarts.push_back(posi);
+                for(size_t at=posi;at<tokens.size();++at){
+                    auto &w=tokens[at].s;
+                    if(w=="("||w=="["||w=="{")++depth;
+                    else if(w==")"||w=="]"||w=="}"){if(depth==0)break;--depth;}
+                    else if(depth==0&&w==",")segStarts.push_back(at+1);
+                }
+                for(size_t si=0;si<segStarts.size();++si){
+                    size_t at=segStarts[si];int paramIndex=int(si);
+                    if(identifier(tokens[at].s)&&at+1<tokens.size()&&tokens[at+1].s=="="){
+                        paramIndex=-1;
+                        for(size_t pi=0;pi<signatures[id].size();++pi)
+                            if(signatures[id][pi].key==tokens[at].s)paramIndex=int(pi);
+                        at+=2;
+                    }
+                    if(paramIndex>=0&&paramIndex<int(signatures[id].size())&&
+                       !signatures[id][paramIndex].type.empty())
+                        staticTypeCheck(signatures[id][paramIndex].type,at,id+" の引数");
+                }
+            }
             int count=callArgs(id);
             if(id=="input"&&count==1){emit(PRINT);emit(INPUT);}
             else if((id=="write"&&count==1)||id=="debug"||id=="warn"||id=="error"||id=="printf"){
@@ -406,6 +519,7 @@ void matchBody(bool result){
     vector<int> ends;bool wildcard=false;
     while(!eat("}")){
         if(wildcard)fail("_ は最後の分岐に置いてください");
+        bool caseForm=eat("case");
         int missed=-1;
         if(eat("_"))wildcard=true;
         else{
@@ -422,8 +536,17 @@ void matchBody(bool result){
             for(int j:success)patch(j);
             missed=emit(JZ);
         }
-        need("=>");
-        if(result)expr();
+        if(caseForm&&eat("if")){
+            expr();emit(TRUTH);
+            int guardMiss=emit(JZ);
+            block();
+            ends.push_back(emit(JMP));
+            patch(guardMiss);
+            if(missed>=0)patch(missed);
+            continue;
+        }
+        if(!caseForm)need("=>");
+        if(result&&!caseForm)expr();
         else if(peek()=="{")block();
         else statement();
         ends.push_back(emit(JMP));
@@ -434,7 +557,7 @@ void matchBody(bool result){
     for(int j:ends)patch(j);
 }
 void loopBody(int start,int stop,int counter=-1,int last=-1,int delta=1){
-    loops.push_back({protectedDepth,{},{}});
+    loops.push_back({protectedDepth,{},{},int(cleanups.size())});
     block();
     for(int j:loops.back().continues)patch(j);
     if(counter>=0){
@@ -458,21 +581,25 @@ void forLoop(){
         int counter=allocSlot(),end=allocSlot();
         emit(CHECK,0);emit(SET,counter);expr();emit(CHECK,0);emit(SET,end);
         declare(first);int item=lookup(first);constants.insert(item);
+        if(isCellVar(first)){emit(NIL);emit(MAKE_CELL);emit(SET,item);}
         int start=code.size();
         emit(GET,counter);emit(GET,end);emit(closed?LE:LT);int stop=emit(JZ);
-        emit(GET,counter);emit(SET,item);
+        emit(GET,counter);emit(isCellVar(first)?CELL_SET:SET,item);
         loopBody(start,stop,counter,closed?end:-1);
     }else{
         int source=allocSlot(),i=allocSlot();
         emit(TO_ITER);emit(SET,source);emit(NUM,0);emit(SET,i);
         declare(first);int item=lookup(first);constants.insert(item);
+        if(isCellVar(first)){emit(NIL);emit(MAKE_CELL);emit(SET,item);}
         int start=code.size();
         emit(GET,i);emit(GET,source);emit(LENGTH);emit(LT);int stop=emit(JZ);
+        string itemName=first;
         if(!second.empty()){
-            emit(GET,i);emit(SET,item);
-            declare(second);item=lookup(second);constants.insert(item);
+            emit(GET,i);emit(isCellVar(first)?CELL_SET:SET,item);
+            declare(second);item=lookup(second);constants.insert(item);itemName=second;
+            if(isCellVar(second)){emit(NIL);emit(MAKE_CELL);emit(SET,item);}
         }
-        emit(GET,i);emit(LOCAL_INDEX,source);emit(SET,item);
+        emit(GET,i);emit(LOCAL_INDEX,source);emit(isCellVar(itemName)?CELL_SET:SET,item);
         loopBody(start,stop,i);
     }
     scopes.pop_back();
@@ -490,26 +617,59 @@ void branch(bool chance){
     }else patch(skip);
 }
 void assignment(){
-    auto id=name();int k=lookup(id);writable(k);
+    auto id=name();
+    bool global=isGlobalVar(id),nonlocal=isNonlocalVar(id);
+    int k=(global&&findLocal(id)<0)?-1:lookup(id);
+    if(k>=0)writable(k);
+    bool plain=!global&&!nonlocal&&!isCellVar(id);
     bool indexed=true;
     if(eat(".")){
         string key=take();if(!identifier(key))fail("フィールド名が必要です");
         emit(STR,literal(key));
     }else if(eat("[")){expr();need("]");}
     else indexed=false;
+    int objSlot=k,keySlot=-1;
+    if(indexed&&!plain){
+        keySlot=allocSlot();emit(SET,keySlot);
+        objSlot=allocSlot();emitVarGet(id,k);emit(SET,objSlot);
+        emit(GET,keySlot);
+    }
     auto op=take();
-    if(op=="=")expr();
-    else{
+    if(op=="="){
+        if(!indexed)staticTypeCheck(annotations.count(k)?annotations[k]:"",posi,id);
+        expr();
+    }else{
         static map<string,Op> compounds={{"+=",ADD},{"-=",SUB},{"*=",MUL},{"/=",DIV},{"%=",MOD},{"++",ADD},{"--",SUB}};
         if(!compounds.count(op))fail("代入演算子が必要です");
-        if(indexed){emit(DUP);emit(LOCAL_INDEX,k);}
-        else emit(GET,k);
+        if(indexed){emit(DUP);emit(LOCAL_INDEX,objSlot);}
+        else emitVarGet(id,k);
         if(op=="++"||op=="--")emit(NUM,1);
         else expr();
         emit(compounds.at(op));
     }
-    if(indexed)emit(STORE,k);
-    else{checkSlot(k);emit(SET,k);}
+    if(indexed){
+        emit(STORE,objSlot);
+        if(!plain){emit(GET,objSlot);emitVarSet(id,k);}
+    }else{
+        if(k>=0)checkSlot(k);
+        emitVarSet(id,k);
+    }
+}
+// return/break/continue で抜ける時に finally / with close を実行する
+void emitCleanups(int fromDepth){
+    for(int i=int(cleanups.size())-1;i>=fromDepth;--i){
+        Cleanup c=cleanups[i];
+        if(c.kind<=2)emit(UNPROTECT);
+        if(c.kind==0||c.kind==3){
+            cleanups.erase(cleanups.begin()+i);
+            size_t saved=posi;posi=c.finStart;block();posi=saved;
+            cleanups.insert(cleanups.begin()+i,c);
+        }else if(c.kind==1){
+            for(int j=int(c.withItems.size())-1;j>=0;--j){
+                emit(GET,c.withItems[j]);emit(WITH_CLOSE);emit(DISCARD);
+            }
+        }
+    }
 }
 // try / except / finally / catch
 void tryStatement(){
@@ -536,10 +696,14 @@ void tryStatement(){
     auto parseFinally=[&](){
         size_t saved=posi;posi=finallyStart;block();posi=saved;
     };
-    int handler=emit(PROTECT);++protectedDepth;block();--protectedDepth;emit(UNPROTECT);
+    int handler=emit(PROTECT);++protectedDepth;
+    cleanups.push_back({finallyStart!=string::npos?0:2,finallyStart,finallyEnd,{}});
+    block();
+    --protectedDepth;emit(UNPROTECT);
     if(finallyStart!=string::npos)parseFinally();
     vector<int> endJumps{emit(JMP)};
     patch(handler);
+    if(!cleanups.empty())cleanups.back().kind=finallyStart!=string::npos?3:4;
     vector<int> clauseEnds;
     bool anyClause=false,alwaysMatch=false;
     while(peek()=="except"||peek()=="catch"){
@@ -583,6 +747,7 @@ void tryStatement(){
         emit(RAISE);
     }
     for(int j:clauseEnds)patch(j);
+    cleanups.pop_back();
     if(finallyStart!=string::npos){
         parseFinally();
         posi=finallyEnd;
@@ -600,7 +765,11 @@ void withStatement(){
         declare(bind);int slot=lookup(bind);
         emit(SET,slot);items.push_back(slot);
     }while(eat(","));
-    int handler=emit(PROTECT);++protectedDepth;block();--protectedDepth;emit(UNPROTECT);
+    int handler=emit(PROTECT);++protectedDepth;
+    cleanups.push_back({1,string::npos,string::npos,items});
+    block();
+    cleanups.pop_back();
+    --protectedDepth;emit(UNPROTECT);
     for(int i=int(items.size())-1;i>=0;--i){
         emit(GET,items[i]);emit(WITH_CLOSE);emit(DISCARD);
     }
@@ -619,10 +788,34 @@ void defStatement(){
     declare(id);int slot=lookup(id);
     lambdaExpr(2);
     emit(SET,slot);emit(FN_SELF,slot);
-    applyDecorators(decs,slot);
+    if(!decs.empty()){
+        int orig=allocSlot();emit(GET,slot);emit(SET,orig);
+        applyDecorators(decs,slot);
+        emit(FN_SELF_FROM,orig|(slot<<9));
+    }
 }
 void statement(){
-    if(peek()=="let"&&ahead(2)==","){take();multiAssign(true);}
+    if(peek()=="global"||peek()=="nonlocal"){
+        bool isGlobal=take()=="global";
+        do{
+            string id=name();
+            if(isGlobal){
+                globalNames.insert(id);
+                if(inFn&&!fnGlobals.empty())fnGlobals.back().insert(id);
+            }else{
+                nonlocalNames.insert(id);
+                if(!inFn)fail("nonlocal は関数内専用です");
+                fnNonlocals.back().insert(id);
+                int found=-1;
+                for(int si=int(scopes.size())-2;si>=0;--si)
+                    if(scopes[si].count(id)){found=scopes[si][id];break;}
+                if(found<0)fail("nonlocal 対象がありません "+id);
+                fnNonlocalBind.back()[id]=found;
+                scopes.back()[id]=found;
+            }
+        }while(eat(","));
+    }
+    else if(peek()=="let"&&ahead(2)==","){take();multiAssign(true);}
     else if(identifier(peek())&&ahead()==",")multiAssign(false);
     else if(eat("try"))tryStatement();
     else if(eat("with"))withStatement();
@@ -642,22 +835,27 @@ void statement(){
     else if(peek()=="break"||peek()=="continue"){
         string which=take();
         if(loops.empty())fail(which+" はループ内専用です");
-        for(int j=loops.back().guards;j<protectedDepth;++j)emit(UNPROTECT);
+        emitCleanups(loops.back().cleanupDepth);
         auto &dest=which=="break"?loops.back().exits:loops.back().continues;
         dest.push_back(emit(JMP));
     }else if(peek()=="let"||peek()=="const"){
         bool immutable=take()=="const";
-        string id=name();int annotation=-1;
-        if(eat(":"))annotation=eat("auto")?-2:typeId();
+        string id=name();string annotation;
+        if(eat(":"))annotation=typeSpec();
         need("=");
         bool rebind=!immutable&&scopes.back().count(id)&&peek()==id&&(ahead()=="."||ahead()=="?.");
         if(rebind)writable(lookup(id));
+        if(!annotation.empty())staticTypeCheck(annotation,posi,id);
         expr();
         if(rebind)scopes.back()[id]=allocSlot();else declare(id);
         int k=lookup(id);
         if(immutable)constants.insert(k);
-        if(annotation==-2)annotations[k]=-2;
-        if(annotation>=0){annotations[k]=annotation;emit(CHECK,annotation);}
+        if(!annotation.empty()){
+            annotations[k]=annotation;
+            if(annotation!="auto")emit(CHECK_SPEC,literal(annotation));
+        }
+        if(isGlobalVar(id)){emit(DUP);emit(GLOBAL_SET,literal(id));}
+        if(isCellVar(id)&&!isNonlocalVar(id))emit(MAKE_CELL);
         emit(SET,k);
     }else if(eat("print")||eat("say")){
         need("(");bool first=true;
@@ -684,13 +882,40 @@ void statement(){
     }else if(eat("return")){
         if(!inFn)fail("return は関数内専用です");
         if(peek()=="}"||peek()==";"||peek()=="else"||peek()=="except"||
-           peek()=="finally"||peek()=="catch"||peek().empty())emit(NIL);
-        else expr();
-        if(returnKind>=0)emit(CHECK,returnKind);emit(RET);
+           peek()=="finally"||peek()=="catch"||peek().empty()){
+            if(!returnSpec.empty())staticTypeCheck(returnSpec,posi,"戻り値");
+            emit(NIL);
+        }else{
+            if(!returnSpec.empty())staticTypeCheck(returnSpec,posi,"戻り値");
+            expr();
+        }
+        if(!returnSpec.empty())emit(CHECK_SPEC,literal(returnSpec));
+        emitCleanups(fnCleanupBase.empty()?0:fnCleanupBase.back());
+        emit(RET);
     }else if(peek()=="await"||peek()=="yield"||peek()=="lambda"||ahead()=="("||(ahead()=="."&&ahead(3)=="(")){
         expr();emit(DISCARD);
-    }else if(ahead()=="="&&findLocal(peek())<0){
-        string id=name();need("=");expr();declare(id);emit(SET,lookup(id));
+    }else if(identifier(peek())&&ahead()==":"&&findLocal(peek())<0&&
+             [&]{size_t at=posi+2;int d=0;
+                 while(at<tokens.size()){
+                     auto &w=tokens[at].s;
+                     if(w=="[")++d;else if(w=="]")--d;
+                     else if(d==0&&(w=="="||w==";"||w=="}"||w.empty()))break;
+                     ++at;
+                 }
+                 return at<tokens.size()&&tokens[at].s=="=";}()){
+        string id=name();need(":");string annotation=typeSpec();need("=");
+        staticTypeCheck(annotation,posi,id);
+        expr();declare(id);int k=lookup(id);
+        annotations[k]=annotation;
+        if(annotation!="auto")emit(CHECK_SPEC,literal(annotation));
+        if(isGlobalVar(id)){emit(DUP);emit(GLOBAL_SET,literal(id));}
+        if(isCellVar(id)&&!isNonlocalVar(id))emit(MAKE_CELL);
+        emit(SET,k);
+    }else if(ahead()=="="&&findLocal(peek())<0&&!isNonlocalVar(peek())){
+        string id=name();need("=");expr();declare(id);int k=lookup(id);
+        if(isGlobalVar(id)){emit(DUP);emit(GLOBAL_SET,literal(id));}
+        if(isCellVar(id))emit(MAKE_CELL);
+        emit(SET,k);
     }else assignment();
     eat(";");
 }
