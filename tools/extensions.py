@@ -110,17 +110,18 @@ def convert_in(v):
     if isinstance(v,dict):return {k:convert_in(x) for k,x in v.items()}
     return v
 def convert_out(v,depth=0):
-    import datetime,decimal,fractions,enum,base64
     if depth>60:raise ValueError('データが深すぎます')
     if v is None or isinstance(v,(str,bool)):return v
     if isinstance(v,int):return int(v)
     if isinstance(v,float):return float(v)
-    if isinstance(v,bytes):return {'type':'bytes','base64':base64.b64encode(v).decode()}
-    if isinstance(v,(datetime.datetime,datetime.date,datetime.time)):return v.isoformat()
-    if isinstance(v,(decimal.Decimal,fractions.Fraction,Path)):return str(v)
-    if isinstance(v,enum.Enum):return convert_out(v.value,depth+1)
+    if isinstance(v,bytes):return v
     if isinstance(v,(list,tuple,set,frozenset)):return [convert_out(x,depth+1) for x in v]
     if isinstance(v,dict):return {str(k):convert_out(x,depth+1) for k,x in v.items()}
+    mod=type(v).__module__
+    if mod=='datetime':return v.isoformat()
+    if mod in ('decimal','fractions','pathlib'):return str(v)
+    if mod=='enum' or type(v).__bases__ and type(v).__bases__[0].__module__=='enum':
+        return convert_out(v.value,depth+1)
     if hasattr(v,'to_dict') and type(v).__name__=='DataFrame':
         return convert_out(v.to_dict('records'),depth+1)
     if hasattr(v,'tolist') and hasattr(v,'shape'):
@@ -819,10 +820,9 @@ EXTRA['pygame'].update({'draw_text':pg_text,'play_music':pg_music,'play_sound':p
  'stop_music':lambda:__import__('pygame').mixer.music.stop() or True})
 EXTRA['mysql'].update({'pool_query':mysql_pool_query})
 # --- handle operators / indexing / attribute access (language-level) ---
-import operator as _operator
-_BINOPS={'+':_operator.add,'-':_operator.sub,'*':_operator.mul,'/':_operator.truediv,
- '%':_operator.mod,'==':_operator.eq,'!=':_operator.ne,'<':_operator.lt,'<=':_operator.le,
- '>':_operator.gt,'>=':_operator.ge}
+_BINOPS={'+':lambda a,b:a+b,'-':lambda a,b:a-b,'*':lambda a,b:a*b,'/':lambda a,b:a/b,
+ '%':lambda a,b:a%b,'==':lambda a,b:a==b,'!=':lambda a,b:a!=b,'<':lambda a,b:a<b,
+ '<=':lambda a,b:a<=b,'>':lambda a,b:a>b,'>=':lambda a,b:a>=b}
 def _convert_keep(v,pkg):
     if type(v).__name__ in ('DataFrame','Series'):return _register(v,pkg)
     if hasattr(v,'tolist') and getattr(v,'ndim',0)>0:return _register(v,pkg)
@@ -842,6 +842,17 @@ def _dunder_method(pkg,handle,name,args):
     _current_pkg[0]=pkg
     fn=getattr(_handle_obj(handle),name)
     converted=convert_in(args)
+    # 登録系メソッドを関数なしで呼んだらデコレータ用マーカーを返す
+    if name in ('command','on','event','callback','route','get','post','use','slash_command'):
+        import inspect
+        try:
+            params=[p for p in inspect.signature(fn).parameters.values()
+                    if p.kind in (p.POSITIONAL_ONLY,p.POSITIONAL_OR_KEYWORD)]
+            required=sum(1 for p in params if p.default is p.empty)
+        except (TypeError,ValueError):
+            required=0
+        if required and len(converted)==required-1:
+            return {'__method__':name,'__handle__':handle,'__bound_args__':list(args)}
     try:
         return _convert_keep(fn(*converted),pkg)
     except TypeError:
@@ -979,9 +990,10 @@ EXTRA['fastapi'].update({'FastAPI':_fastapi_app})
 # Bridge: call/attr/new/method/prop/dispose/functions + handle operators.
 # Frequently used modules also get thin convenience wrappers below.
 # pickle: only load data from trusted sources (arbitrary code execution risk).
-import base64 as _b64
-def _sl_b64(raw):return _b64.b64encode(raw).decode()
-def _sl_unb64(text):return _b64.b64decode(text)
+def _sl_b64(raw):
+    import base64;return base64.b64encode(raw).decode()
+def _sl_unb64(text):
+    import base64;return base64.b64decode(text)
 def _sl_argparse(spec,argv):
     import argparse
     parser=argparse.ArgumentParser()

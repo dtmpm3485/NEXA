@@ -1,12 +1,45 @@
 """Optional library host. One process per NEXA program, loaded on first use."""
-import sys,os,struct,socket,io,json,time,random,math,re
-import urllib.parse as parse
-from pathlib import Path
+import sys,os
+# 遅延import: 使うパッケージの分だけ読み込む（ホストのメモリ削減）
+class _Lazy:
+    def __init__(self,alias,module):
+        object.__setattr__(self,'_alias',alias)
+        object.__setattr__(self,'_module',module)
+    def _load(self):
+        import importlib
+        mod=importlib.import_module(object.__getattribute__(self,'_module'))
+        globals()[object.__getattribute__(self,'_alias')]=mod
+        return mod
+    def __getattr__(self,name):
+        return getattr(self._load(),name)
+    def __call__(self,*args,**kwargs):
+        return self._load()(*args,**kwargs)
+struct=_Lazy('struct','struct')
+socket=_Lazy('socket','socket')
+io=_Lazy('io','io')
+json=_Lazy('json','json')
+time=_Lazy('time','time')
+random=_Lazy('random','random')
+math=_Lazy('math','math')
+re=_Lazy('re','re')
+parse=_Lazy('parse','urllib.parse')
+class _LazyPath:
+    def _load(self):
+        from pathlib import Path as _P
+        globals()['Path']=_P
+        return _P
+    def __call__(self,*args,**kwargs):
+        return self._load()(*args,**kwargs)
+    def __getattr__(self,name):
+        return getattr(self._load(),name)
+Path=_LazyPath()
 sys.path.insert(0,str(Path(__file__).resolve().parent/'vendor'))
 MAX=32*1024*1024
 def encode(v,depth=0):
     if depth>100:raise ValueError('データが深すぎます')
     if v is None:return b'n0:'
+    if isinstance(v,bytes):
+        return b'y'+str(len(v)).encode()+b':'+v
     if isinstance(v,str):
         b=v.encode();return b's'+str(len(b)).encode()+b':'+b
     if type(v)==bool:return b'b1:' if v else b'b0:'
@@ -32,6 +65,7 @@ def decode(f):
     if typ==b'b':return bool(n)
     if typ==b'i':return n
     if typ==b's':return f.read(n).decode()
+    if typ==b'y':return f.read(n)
     if typ==b'l':return [decode(f) for _ in range(n)]
     if typ==b'd':return {decode(f):decode(f) for _ in range(n)}
     if typ==b'c':return _make_callback(n)
@@ -48,7 +82,15 @@ def _make_callback(cid):
             if not header:raise ValueError('コールバック接続終了')
             size=struct.unpack('=I',header)[0]
             frame=stream.read(size)
-            if frame[:1]==b'E':raise ValueError(decode(io.BytesIO(frame[1:])))
+            if frame[:1]==b'E':
+                text=decode(io.BytesIO(frame[1:]))
+                if isinstance(text,str) and '\x1f' in text:
+                    name,msg=text.split('\x1f',1)
+                    cls=globals().get(name) or getattr(__builtins__,'get',lambda k:None)(name) if isinstance(__builtins__,dict) else getattr(__builtins__,name,None)
+                    if isinstance(cls,type) and issubclass(cls,BaseException):
+                        raise cls(msg)
+                    raise RuntimeError(text)
+                raise ValueError(text)
             if frame[:1]==b'R':return decode(io.BytesIO(frame[1:]))
             # コールバック実行中の入れ子ホスト呼び出しに応答する
             f=io.BytesIO(frame);op=decode(f);nested=decode(f)
@@ -1244,14 +1286,23 @@ def discord_method(handle,name,args):
     if key in _bots:
         bot=_bots[key]
         if name=='command':
+            if len(args)==1:
+                return {'__method__':name,'__handle__':handle,'__bound_args__':list(args)}
             bot['commands'][args[0]]=args[1];return True
         if name in ('slash_command','slash'):
             if len(args)>=3:bot['slash'][args[0]]={'description':args[1],'fn':args[2]}
-            else:bot['slash'][args[0]]={'description':args[0],'fn':args[1]}
+            elif len(args)==2 and callable(args[1]):
+                bot['slash'][args[0]]={'description':args[0],'fn':args[1]}
+            else:
+                return {'__method__':name,'__handle__':handle,'__bound_args__':list(args)}
             return True
         if name in ('event','on'):
+            if len(args)==1:
+                return {'__method__':name,'__handle__':handle,'__bound_args__':list(args)}
             bot['events'][args[0]]=args[1];return True
         if name=='every':
+            if len(args)==1:
+                return {'__method__':name,'__handle__':handle,'__bound_args__':list(args)}
             bot['tasks'].append((float(args[0]),args[1]));return True
         if name=='run':
             return _bot_run(bot,args[0] if args else None)
@@ -1917,6 +1968,7 @@ API['http'].update({'post_multipart':_http_multipart,'stream_to_file':_http_stre
 # --- bytes / secrets / shlex / fnmatch / ipaddress / compress / itertools / xml ---
 # バイト列は既存cryptoと同じくbase64文字列で受け渡す。
 def _b64d(s):
+    if isinstance(s,(bytes,bytearray)):return bytes(s)
     import base64
     return base64.b64decode(s,validate=True)
 def _b64e(b):
@@ -2162,10 +2214,9 @@ def _execute(op,args):
         if len(result)>MAX:raise ValueError('応答サイズ上限')
         return result
     except ModuleNotFoundError as e:
-        return b'e'+encode(f'{op}: {e.name} が必要です。nexa extras {pkg}')[1:]
+        return b'e'+encode('ModuleNotFoundError\x1f'+f'{op}: {e.name} が必要です。nexa extras {pkg}')[1:]
     except Exception as e:
-        text=str(e) if type(e)==ValueError else type(e).__name__+': '+str(e)
-        return b'e'+encode(str(op)+': '+text)[1:]
+        return b'e'+encode(type(e).__name__+'\x1f'+str(op)+': '+str(e))[1:]
 def serve(fd):
     sock=Pipe() if fd=="pipes" else socket.socket(fileno=fd)
     with sock,sock.makefile('rb') as stream:

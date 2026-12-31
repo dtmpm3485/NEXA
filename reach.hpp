@@ -2,7 +2,7 @@
 int edgeBits(Op op){
     switch(op){
         case MAKE_FN:return 18;
-        case LAUNCH:return 16;
+        case LAUNCH:case GEN_CALL:return 16;
         case JMP:case JZ:case PROTECT:case SAFE_SKIP:case AND_JUMP:case OR_JUMP:
         case COALESCE:case CALL:return 0;
         default:return -1;

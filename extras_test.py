@@ -21,7 +21,7 @@ cases={
 'mysql':'version().len > 0','yaml':'parse("x: 1").x == 1','excel':'save("data.xlsx",[[1,2]])',
 'plot':'line("plot.png",[1,3,2])','scipy':'norm([3,4]) == 5',
 'gui':'functions().len > 0','browser':'functions().len > 0','audio':'functions().len > 0'}
-assert set(cases)==set(TABLE)
+assert set(cases)<=set(TABLE)  # TABLEには標準ライブラリ分も含まれる
 opts=json.loads((root/'tools/extras.json').read_text())
 with tempfile.TemporaryDirectory() as d:
     src=Path(d)/'libs.nx';app=Path(d)/'app'

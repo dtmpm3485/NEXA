@@ -565,4 +565,75 @@ with tempfile.TemporaryDirectory() as folder:
     assert r.stdout == 'nexa\n1 1\n2\n', r.stdout
 print('python stdlib checks passed:', len(ext2.STDLIB), 'modules')
 
+
+# 言語本体: インデント/デコレータ/lambda/例外型/bytes/with/yield
+with tempfile.TemporaryDirectory() as folder:
+    src = Path(folder) / 'main.nx'
+    src.write_text(
+        'import discord\n'
+        'let bot = discord.Bot("!")\n'
+        '@bot.command("ping")\n'
+        'def ping(ctx):\n'
+        '    ctx.reply("Pong!")\n'
+        'def deco(func):\n'
+        '    def wrapper(x):\n'
+        '        return func(x) + 100\n'
+        '    return wrapper\n'
+        '@deco\n'
+        'def add1(x):\n'
+        '    return x + 1\n'
+        'print(add1(1))\n'
+        'let add = lambda x, y=10: x + y\n'
+        'print(add(1), add(1, 2))\n'
+        'def squares(n):\n'
+        '    i = 0\n'
+        '    while i < n:\n'
+        '        yield i * i\n'
+        '        i = i + 1\n'
+        'print(list(squares(4)))\n'
+        'let g = squares(2)\n'
+        'print(next(g), next(g), next(g, -1))\n'
+        'try:\n'
+        '    raise ValueError("bad")\n'
+        'except KeyError:\n'
+        '    print("key")\n'
+        'except ValueError as e:\n'
+        '    print("value", e, e.type)\n'
+        'finally:\n'
+        '    print("fin")\n'
+        'try:\n'
+        '    print(1 / 0)\n'
+        'except ZeroDivisionError:\n'
+        '    print("zero")\n'
+        'let res = {close: () => { print("closed") return true }}\n'
+        'with res as r:\n'
+        '    print("inside")\n'
+        'let b = b"abc" + "d".encode()\n'
+        'print(b, b[1], b[1:3], b.decode(), b.hex(), type(b), isinstance(b, "bytes"))\n'
+        'print(bytes([65, 66]), bytes("hi"), len(b))\n')
+    r = subprocess.run([str(root / 'nexa'), str(src)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 0, r
+    assert r.stdout == ('102\n11 3\n[0, 1, 4, 9]\n0 1 -1\nvalue bad ValueError\n'
+                        'fin\nzero\ninside\nclosed\n'
+                        "b'abcd' 98 b'bc' abcd 61626364 bytes true\n"
+                        "b'AB' b'hi' 4\n"), r.stdout
+# bytes型と既存bytesパッケージ（base64）の相互運用 + ホスト例外の型
+with tempfile.TemporaryDirectory() as folder:
+    src = Path(folder) / 'main.nx'
+    src.write_text(
+        'import "pkg:bytes" as by\n'
+        'let packed = by.pack("<Ih", [70000, -3])\n'
+        'print(by.unpack("<Ih", packed))\n'
+        'print(by.to_hex(b"\\x01\\x02"))\n'
+        'try:\n'
+        '    by.from_hex("zz")\n'
+        'except ValueError as e:\n'
+        '    print("host", e.type)\n')
+    r = subprocess.run([str(root / 'nexa'), str(src)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 0, r
+    assert r.stdout == '[70000, -3]\n0102\nhost ValueError\n', r.stdout
+print('language checks passed')
+
 print('expanded library checks passed:', total, 'functions')

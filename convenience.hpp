@@ -15,12 +15,13 @@ inline const map<string,pair<int,int>>& properties(){
         {"upper",{0,0}},{"lower",{0,0}},{"split",{1,1}},{"join",{1,1}},
         {"replace",{2,2}},{"contains",{1,1}},{"startsWith",{1,1}},{"endsWith",{1,1}},
         {"abs",{0,0}},{"round",{0,1}},{"reverse",{0,0}},{"comma",{0,0}},{"floor",{0,0}},{"ceil",{0,0}},
-        {"first",{0,0}},{"last",{0,0}},{"sum",{0,0}},{"keys",{0,0}},{"values",{0,0}}
+        {"first",{0,0}},{"last",{0,0}},{"sum",{0,0}},{"keys",{0,0}},{"values",{0,0}},
+        {"decode",{0,1}},{"encode",{0,1}},{"message",{0,0}}
     };
     return arities;
 }
 inline string nxType(const Value& v){
-    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda"};
+    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda","bytes","exception","generator"};
     return names[v.data.index()];
 }
 inline string trimmed(const string& text){
@@ -69,12 +70,74 @@ inline string radixText(I n,int base,I width,bool prefix=true,bool caps=false){
     return (n<0?"-":"")+pre+digits;
 }
 inline Value property(const Value &v,const string &key,const List &args,bool called,bool safe){
+    if(v.is<Exc>()){
+        if(key=="type")return v.as<Exc>().type;
+        if(key=="message")return v.as<Exc>().message;
+        if(key=="str")return v.show();
+    }
+    if(key=="decode"){
+        if(v.is<Bytes>())return v.as<Bytes>().data;
+        if(v.is<string>())return v;
+        throw typeError("decodeはbytes専用です");
+    }
+    if(key=="encode"){
+        if(v.is<string>())return Bytes{v.as<string>()};
+        if(v.is<Bytes>())return v;
+        throw typeError("encodeは文字列専用です");
+    }
+    if(v.is<Bytes>()&&key=="hex"){
+        string out;char buf[4];
+        for(unsigned char c:v.as<Bytes>().data){snprintf(buf,sizeof buf,"%02x",c);out+=buf;}
+        return out;
+    }
+    if(v.is<Bytes>()&&key=="base64"){
+        static const char chars[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        unsigned x=0;int bits=0;string out;
+        for(unsigned char c:v.as<Bytes>().data){
+            x=(x<<8)|c;bits+=8;
+            while(bits>=6){bits-=6;out+=chars[(x>>bits)&63];}
+        }
+        if(bits)out+=chars[(x<<(6-bits))&63];
+        while(out.size()%4)out+='=';
+        return out;
+    }
+    if(v.is<Bytes>()&&(key=="len"||key=="length"))return I(v.as<Bytes>().data.size());
+    if(v.is<Bytes>()&&key=="empty")return v.as<Bytes>().data.empty();
+    if(v.is<Bytes>()&&key=="type")return string("bytes");
+    if(v.is<Bytes>()&&key=="str")return v.show();
+    if(v.is<Bytes>()&&key=="reverse"){
+        auto &d=v.as<Bytes>().data;return Bytes{string(d.rbegin(),d.rend())};
+    }
+    if(v.is<Bytes>()&&key=="slice"){
+        auto &d=v.as<Bytes>().data;I length=I(d.size());
+        I step=args.size()<3?1:args[2].as<I>();
+        if(!step)throw NxError("ValueError","スライスの間隔は0にできません");
+        auto bound=[&](int i,I fallback){
+            if(args[i].nil())return fallback;
+            I x=args[i].as<I>();if(x<0)x+=length;
+            return step>0?clamp(x,I(0),length):clamp(x,I(-1),length-1);
+        };
+        I i=bound(0,step>0?0:length-1),stop=bound(1,step>0?length:-1);
+        string out;
+        for(;step>0?i<stop:i>stop;){
+            out+=d[size_t(i)];
+            if(step>length||step<-length)break;
+            i+=step;
+        }
+        return Bytes{out};
+    }
+    if(v.is<Bytes>()&&key=="contains"){
+        auto &d=v.as<Bytes>().data;
+        if(args.at(0).is<Bytes>())return d.find(args.at(0).as<Bytes>().data)!=string::npos;
+        if(args.at(0).is<I>())return d.find(char(args.at(0).as<I>()))!=string::npos;
+        throw typeError("containsの引数が不正です");
+    }
     if(!called&&v.is<Dict>()){
         const auto &dict=v.as<Dict>();auto it=dict.find(key);
         if(it!=dict.end())return it->second;
         if(key!="keys"&&key!="values"&&key!="len"&&key!="length"&&key!="empty"&&key!="type"&&key!="str"){
             if(safe)return nullptr;
-            throw runtime_error("キーがありません");
+            throw NxError("KeyError","キーがありません: "+key);
         }
     }
     if(key=="slice"){

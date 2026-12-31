@@ -239,26 +239,42 @@ let handler = m => {
 ### クラス
 
 ```nexa
-class Animal {
-    fn init(name) { this.name = name }
-    fn speak() { return this.name + "が鳴く" }
-}
-class Dog extends Animal {
-    fn speak() { return this.name + "が吠える" }
-}
-let d = Dog("ポチ")
-print(d.speak())
+class Point:
+    let x: i64
+    let y: i64
+    def sum(self):
+        return self.x + self.y
+
+let p = Point(3, 4)
+print(p.sum())
 ```
+
+継承は `class Dog: Animal:`（波括弧形式では `class Dog: Animal { ... }`）。
+フィールドは `let 名前: 型` で宣言し、コンストラクタ引数はフィールド順です。
 
 ### 例外
 
 ```nexa
-try {
-    throw "エラー発生"
-} catch e {
-    print("捕まえた: {e}")
-}
+try:
+    raise ValueError("bad")
+except KeyError:
+    print("key")
+except ValueError as e:
+    print("value", e, e.type)   # e.type は "ValueError"
+finally:
+    print("fin")
 ```
+
+- 組み込み例外型: `ValueError` / `TypeError` / `KeyError` / `IndexError` /
+  `ZeroDivisionError` / `RuntimeError` / `OSError`（`IOError`）/ `NameError` /
+  `AttributeError` / `Exception` など。`except (ValueError, KeyError):` の複数指定、
+  `except:`（全捕捉）、節内での `raise`（再送出）も使えます
+- ランタイムエラーにも型が付きます（ゼロ除算→`ZeroDivisionError`、
+  キー無し→`KeyError`、添字範囲外→`IndexError`、型不一致→`TypeError`）。
+  Pythonホスト側の例外も型名を引き継ぎます
+- 旧来の `try { ... } catch e { ... }` も使えます（`e` はメッセージ文字列）
+- 注意: `finally` は正常終了と例外時に実行されます。`return` / `break` /
+  `continue` で抜けた場合は実行されません
 
 ### 非同期
 
@@ -303,6 +319,41 @@ print(re.search("l+", "hello"), random.randint(1, 6))
 ```
 
 - `def` / `elif` / `True` / `False` / `None` / `and` / `or` / `not`
+- **インデントブロック**: `def f(x):` / `if cond:` / `for x in xs:` / `while cond:` /
+  `try:` / `except:` / `finally:` / `class X:` / `with expr as name:` の後に字下げ。
+  既存の `{}` ブロックと混在できます。タブは8カラムとして数えます
+- **デコレータ**: `@bot.command("ping")` のように `def` の直前に書けます。
+  戻り値が呼び出し可能でなければ元の関数を保持するので、登録系デコレータ
+  （discord / telegram / flask / fastapi）もそのまま使えます
+- **`lambda x: expr`**（複数引数・定数のデフォルト引数対応）
+- **`bytes` 型**: `b"abc"`、`bytes([65, 66])`、`bytes("hi")`、添字で整数、
+  スライスでbytes、`+` 連結、`.hex()`、`.decode()`、文字列の `.encode()`、
+  `type(b)` は `"bytes"`。既存の `pkg:bytes`（base64文字列）と相互運用できます
+- **`with` 文**: ブロック終了時に `close` / `dispose` があれば呼びます
+  （例外時も。`return` で抜けた場合は呼ばれません）
+- **ジェネレータ**: 関数内の `yield` でジェネレータになります。
+  `next(g)` / `next(g, 既定値)` / `list(g)` / `for v in g:` が使えます
+  （`for` は有限分を実体化します。無限ジェネレータは `next` で回してください）
+- `pass` / `assert 条件, "メッセージ"` / `#` コメント / `'単一引用符'` 文字列
+
+```nexa
+import discord
+let bot = discord.Bot("!")
+
+@bot.command("ping")
+def ping(ctx):
+    ctx.reply("Pong!")
+
+def squares(n):
+    i = 0
+    while i < n:
+        yield i * i
+        i = i + 1
+
+print(list(squares(4)))        # [0, 1, 4, 9]
+let b = b"abc" + "d".encode()
+print(b, b[1], b.decode())     # b'abcd' 98 abcd
+```
 - `import discord` 形式（`import "pkg:discord" as discord` と同じ）。`re`→regex、`os`→env、`sys`→system、`sqlite3`→sqlite、`subprocess`→process、`pathlib`→path、`datetime`→date、`urllib`→url も変換されます
 - 関数名もPython式: `json.loads/dumps`、`re.search/match/sub/findall`、`random.randint/random/uniform`、`time.time/strftime/strptime`
 

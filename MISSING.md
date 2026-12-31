@@ -66,12 +66,29 @@ formatter。代替はそれぞれ email / http.server / importlib / ast 等を�
 
 ## 残っている不足（言語・配布側）
 
-- インデントブロック（`:`＋字下げ）、デコレータ（`@bot.command()`）、`lambda x:` 表記
-- 例外の型分け（今は文字列で返る）
-- `bytes` 型そのもの（現状はbase64文字列で受け渡し）
-- Pythonホストのメモリ（PSS約20MB）。遅延import分割で削減可能
+2026-12-31に以下を実装済み:
+
+- インデントブロック（`def f(x):`＋字下げ。`{}`形式と混在可、タブは8カラム）
+- デコレータ（`@bot.command("ping")` 等。登録系は元の関数を保持）
+- `lambda x: expr`（複数引数・定数デフォルト）
+- 例外の型分け（`raise ValueError(...)` / `except ValueError as e:` /
+  `except (A, B):` / `finally:`。ランタイム・ホスト例外にも型付き）
+- `bytes` 型（`b"..."` リテラル、添字・スライス・連結・`.hex()`・`.decode()`・
+  `.encode()`。既存 `pkg:bytes` のbase64文字列と相互運用）
+- `with` 文（終了時に `close` / `dispose` を呼ぶ）
+- ジェネレータ `yield`（`next` / `list` / `for`。`for` は有限分を実体化するので
+  無限ジェネレータは `next` で回すこと）
+- Pythonホストの遅延import（worker単体PSS約8.8MB→約7.2MB、
+  extensions込み約10.4MB→約8.6MB。実測は環境で変動する）
+
+残り:
+
+- `finally` / `with` のcloseは正常終了と例外時に実行されるが、
+  `return` / `break` / `continue` で抜けた場合は実行されない
+- デコレータを付けたトップレベル関数の再帰呼び出しは元の関数を呼ぶ
+  （デコレート後の名前は変数として保持される）
+- クラス内メソッドへのデコレータ、`global` / `nonlocal`、型注釈の静的検査、LSP補完
 - 実機検証: Windows/macOS/Androidバイナリ、実Discord音声、実Telegram本番
-- 型注釈の静的検査、LSP補完
 - パッケージレジストリの公開配布（Release未成立、インストーラのダウンロード先なし）
 - 外部依存の未対応: Redis/PostgreSQL/MongoDB等のDBクライアント、Selenium、OpenCV、
   PyTorch/TensorFlow（numpy/pandas/pillow/scipy/matplotlib/pygame/flask/fastapi/mysql/yaml/

@@ -39,15 +39,180 @@ int line=1;
 void fail(string msg,int n=0){
     throw runtime_error(to_string(n?n:line)+"行目: "+msg);
 }
+
+// Python式インデントブロックを波括弧へ変換する前処理。
+// タブは8カラムとして数える。文字列・コメント・括弧内のコロンは対象外。
+// 閉じ括弧は前の行末へ付けるので行番号は変わらない。
+string indentTransform(const string& src){
+    vector<string> lines;string cur;
+    for(char c:src){if(c=='\n'){lines.push_back(cur);cur.clear();}else cur+=c;}
+    lines.push_back(cur);
+    auto indentOf=[](const string& t){
+        int col=0;size_t i=0;
+        while(i<t.size()&&(t[i]==' '||t[i]=='\t')){col+=t[i]=='\t'?8-(col%8):1;++i;}
+        return pair<int,size_t>{col,i};
+    };
+    auto stripComment=[](const string& t){
+        bool inS=false,inD=false;
+        for(size_t i=0;i<t.size();++i){
+            char c=t[i];
+            if(c=='\\'&&(inS||inD)){++i;continue;}
+            if(c=='\''&&!inD)inS=!inS;
+            else if(c=='"'&&!inS)inD=!inD;
+            else if(!inS&&!inD&&c=='#'&&!(i&&isalnum((unsigned char)t[i-1])))return t.substr(0,i);
+            else if(!inS&&!inD&&c=='/'&&i+1<t.size()&&t[i+1]=='/')return t.substr(0,i);
+        }
+        return t;
+    };
+    // 括弧・波括弧の文脈を追い、行頭深度のコロン位置を返す。
+    // 辞書リテラル内の行はインデント処理の対象外にする。
+    int parenDepth=0;
+    vector<char> braceCtx; // 'b'=ブロック 'd'=辞書
+    auto scan=[&](const string& t,vector<size_t>& colons){
+        bool inS=false,inD=false;
+        int localParen=0,localBrace=0;
+        string prevWord;char prevChar=0;
+        for(size_t i=0;i<t.size();++i){
+            char c=t[i];
+            if(c=='\\'&&(inS||inD)){++i;continue;}
+            if(c=='\''&&!inD){inS=!inS;prevChar=c;continue;}
+            if(c=='"'&&!inS){inD=!inD;prevChar=c;continue;}
+            if(inS||inD)continue;
+            if(isalnum((unsigned char)c)||c=='_'){prevWord+=c;prevChar=c;continue;}
+            if(c=='('||c=='['){++parenDepth;++localParen;}
+            else if(c==')'||c==']'){--parenDepth;--localParen;}
+            else if(c=='{'){
+                bool dict=prevWord=="return"||
+                    (prevChar&&string("=(:,[!&|+-*/%<>?").find(prevChar)!=string::npos&&
+                     !(prevChar=='>'&&i>=2&&t[i-2]=='='));
+                braceCtx.push_back(dict?'d':'b');++localBrace;
+            }
+            else if(c=='}'){if(!braceCtx.empty())braceCtx.pop_back();--localBrace;}
+            else if(c==':'&&localParen==0&&localBrace==0)colons.push_back(i);
+            if(c!=' '&&c!='\t'){prevChar=c;if(!isalnum((unsigned char)c))prevWord.clear();}
+        }
+    };
+    static const set<string> headers={"def","fn","if","elif","else","for","while","try",
+        "except","finally","class","with","async","match"};
+    vector<string> out;
+    vector<int> stack{0};
+    bool pending=false;int pendingIndent=0;
+    for(auto& raw:lines){
+        string line=raw;
+        if(!line.empty()&&line.back()=='\r')line.pop_back();
+        string code=stripComment(line);
+        auto [indent,bodyPos]=indentOf(code);
+        string body=code.substr(bodyPos);
+        bool blank=body.find_first_not_of(" \t")==string::npos;
+        if(blank||parenDepth>0||(!braceCtx.empty()&&braceCtx.back()=='d')){
+            vector<size_t> c;scan(code,c);
+            out.push_back(line);continue;
+        }
+        // 継続節（else等）はブロックを閉じてから開く
+        string first;
+        {size_t i=0;while(i<body.size()&&(isalnum((unsigned char)body[i])||body[i]=='_'))first+=body[i++];}
+        int closes=0;
+        while(stack.size()>1&&indent<stack.back()){
+            stack.pop_back();++closes;
+            if(!braceCtx.empty()&&braceCtx.back()=='b')braceCtx.pop_back();
+        }
+        if(closes&&!out.empty()){
+            for(int i=0;i<closes;++i)out.back()+=" }";
+        }
+        if(pending){
+            if(indent<=pendingIndent)fail("インデントされたブロックが必要です");
+            stack.push_back(indent);pending=false;
+        }
+        vector<size_t> colons;scan(code,colons);
+        bool isHeader=headers.count(first)&&!colons.empty();
+        // match は既存の波括弧構文のみ（match x { ... }）。コロン形式は対象外
+        if(first=="match")isHeader=false;
+        if(isHeader){
+            // ヘッダのコロンを選ぶ: 行末コロンなら最後、suite付きなら最初
+            size_t trimmedEnd=code.find_last_not_of(" \t");
+            bool endsColon=trimmedEnd!=string::npos&&code[trimmedEnd]==':'&&
+                find(colons.begin(),colons.end(),trimmedEnd)!=colons.end();
+            size_t colon=endsColon?colons.back():colons.front();
+            // def/class は引数リストの後のコロン
+            if(first=="def"||first=="fn"||first=="class"||first=="async"){
+                size_t paren=code.find('(');
+                if(paren!=string::npos){
+                    int dd=0;size_t close=string::npos;
+                    for(size_t i=paren;i<code.size();++i){
+                        if(code[i]=='(')++dd;
+                        else if(code[i]==')'&&--dd==0){close=i;break;}
+                    }
+                    if(close!=string::npos){
+                        for(size_t c:colons)if(c>close){colon=c;break;}
+                    }
+                }
+            }
+            string head=line.substr(0,colon);
+            string suite=colon+1<line.size()?line.substr(colon+1):"";
+            // 旧形式 class Item : Base { ... } は変換しない
+            if(first=="class"&&suite.find('{')!=string::npos){
+                out.push_back(line);continue;
+            }"";
+            string suiteCode=stripComment(suite);
+            if(first=="class"){
+                // class X(Parent): -> class X: Parent {
+                size_t paren=head.find('(');
+                if(paren!=string::npos){
+                    size_t close=head.rfind(')');
+                    string namePart=head.substr(0,paren);
+                    string parent=close>paren?head.substr(paren+1,close-paren-1):"";
+                    auto a=parent.find_first_not_of(" \t"),b=parent.find_last_not_of(" \t");
+                    parent=a==string::npos?"":parent.substr(a,b-a+1);
+                    head=namePart+(parent.empty()?"":": "+parent);
+                }
+            }
+            if(suiteCode.find_first_not_of(" \t")==string::npos){
+                out.push_back(head+" {");
+                braceCtx.push_back('b');
+                pending=true;pendingIndent=indent;
+            }else{
+                out.push_back(head+" { "+suite+" }");
+            }
+            continue;
+        }
+        out.push_back(line);
+    }
+    if(pending)fail("インデントされたブロックが必要です");
+    int closes=int(stack.size())-1;
+    if(closes&&!out.empty())for(int i=0;i<closes;++i)out.back()+=" }";
+    string result;
+    for(size_t i=0;i<out.size();++i){if(i)result+='\n';result+=out[i];}
+    return result;
+}
+
 void lex(string src){
+    src=indentTransform(src);
     size_t i=0;
     while(i<src.size()){
         size_t b=i;
         unsigned char c=src[i++];
         if(isspace(c)){line+=c=='\n';continue;}
         if(c=='/' && src[i]=='/'){while(i<src.size() && src[i]!='\n') i++;continue;}
+        if(c=='#'){while(i<src.size() && src[i]!='\n') i++;continue;}
         if(c==0xe3&&src.compare(b,3,"　")==0){i=b+3;continue;}
-        if(auto w=letterWidth(src,b)){
+        if(c=='b'&&(src[i]=='"'||src[i]=='\'')){
+            char quote=src[i++];
+            while(i<src.size() && src[i]!=quote){
+                if(src[i]=='\n'||!src[i]) fail("bytesリテラルが不正です");
+                if(src[i]=='\\'){
+                    i++;
+                    if(i>=src.size()||string("nt\"\\'rx0").find(src[i])==string::npos) fail("未対応のエスケープ");
+                    if(src[i]=='x'){
+                        if(i+2>=src.size()||!isxdigit((unsigned char)src[i+1])||!isxdigit((unsigned char)src[i+2]))
+                            fail("\\x の後には16進数2桁が必要です");
+                        i+=2;
+                    }
+                }
+                i++;
+            }
+            if(i==src.size()) fail("bytesリテラルを閉じてください");
+            i++;
+        }else if(auto w=letterWidth(src,b)){
             i=b+w;
             while(auto step=letterWidth(src,i,true))i+=step;
         }else if(isdigit(c)){
@@ -66,12 +231,35 @@ void lex(string src){
                     ++i;digits();
                 }
             }
-        }else if(c=='"'){
-            while(i<src.size() && src[i]!='"'){
+        }else if(c=='b'&&(src[i]=='"'||src[i]=='\'')){
+            char quote=src[i++];
+            while(i<src.size() && src[i]!=quote){
+                if(src[i]=='\n'||!src[i]) fail("bytesリテラルが不正です");
+                if(src[i]=='\\'){
+                    i++;
+                    if(i>=src.size()||string("nt\"\\'rx0").find(src[i])==string::npos) fail("未対応のエスケープ");
+                    if(src[i]=='x'){
+                        if(i+2>=src.size()||!isxdigit((unsigned char)src[i+1])||!isxdigit((unsigned char)src[i+2]))
+                            fail("\\x の後には16進数2桁が必要です");
+                        i+=2;
+                    }
+                }
+                i++;
+            }
+            if(i==src.size()) fail("bytesリテラルを閉じてください");
+            i++;
+        }else if(c=='"'||c=='\''){
+            char quote=c;
+            while(i<src.size() && src[i]!=quote){
                 if(src[i]=='\n'||!src[i]) fail("文字列が不正です");
                 if(src[i]=='\\'){
                     i++;
-                    if(i>=src.size()||string("nt\"\\").find(src[i])==string::npos) fail("未対応のエスケープ");
+                    if(i>=src.size()||string("nt\"\\'rx0").find(src[i])==string::npos) fail("未対応のエスケープ");
+                    if(src[i]=='x'){
+                        if(i+2>=src.size()||!isxdigit((unsigned char)src[i+1])||!isxdigit((unsigned char)src[i+2]))
+                            fail("\\x の後には16進数2桁が必要です");
+                        i+=2;
+                    }
                 }
                 i++;
             }
@@ -82,9 +270,17 @@ void lex(string src){
             if(pairs.count(src.substr(b,2))){
                 ++i;
                 if(c=='.'&&src[i]=='=')++i;
-            }else if(string("+-*/%(){}[];,=:<>!.|").find(c)==string::npos)fail("使用できない文字です");
+            }else if(string("+-*/%(){}[];,=:<>!.|@").find(c)==string::npos)fail("使用できない文字です");
         }
         string word=src.substr(b,i-b);
+        if(word.size()>=2&&word[0]=='\''){
+            string norm="\"";
+            for(size_t k=1;k+1<word.size();++k){
+                if(word[k]=='"'&&word[k-1]!='\\')norm+="\\\"";
+                else norm+=word[k];
+            }
+            word=norm+"\"";
+        }
         // Python表記のエイリアス
         if(word=="True")word="true";
         else if(word=="False")word="false";
@@ -118,7 +314,7 @@ bool eat(string s){if(peek()!=s)return false;take();return true;}
 void need(string s){if(!eat(s))fail("「"+s+"」が必要です");}
 string name(){
     auto s=take();
-    static set<string> reserved={"fn","let","if","else","while","repeat","say","print","return","true","false","async","await","try","catch","throw","const","for","in","break","continue","chance","null","match"};
+    static set<string> reserved={"fn","let","if","else","while","repeat","say","print","return","true","false","async","await","try","catch","throw","const","for","in","break","continue","chance","null","match","raise","except","finally","with","lambda","yield","pass","assert","as"};
     if(!letterWidth(s,0)||reserved.count(s))fail("識別子が必要です");
     return s;
 }
@@ -137,7 +333,7 @@ int emit(Op op,I a=0,int n=0){
     code.push_back({op,a,n?n:line});return int(code.size())-1;
 }
 void patch(int i){code[i].a=code.size();}
-struct Func {int addr,argc;bool async=false;};
+struct Func {int addr,argc;bool async=false;bool generator=false;};
 bool taskMode=false;
 map<string,Func> funcs;
 struct Fix {int pc;string id;int argc;};
@@ -234,6 +430,8 @@ void parse(bool interactive=false){
     while(!peek().empty()){
         if(eat("extern")){externalFunction();continue;}
         if(eat("struct")){record();continue;}
+        vector<int> decs;
+        if(peek()=="@")decs=parseDecorators();
         bool asyncFn=eat("async");
         if(asyncFn)need("fn");
         else if(!eat("fn")){statement();continue;}
@@ -246,11 +444,21 @@ void parse(bool interactive=false){
         returnKind=eat("->")?typeId():-1;
         funcs[id]={int(code.size()),slots,asyncFn};
         for(int i=slots-1;i>=0;i--){if(annotations.count(i))emit(CHECK,annotations[i]);emit(SET,i);}
-        if(eat("=>")){expr();eat(";");}else{block();emit(NUM);}
+        bool isGen=false;genFlags.push_back(&isGen);
+        if(eat("=>")){expr();eat(";");}else{block();emit(NIL);}
+        genFlags.pop_back();
+        if(asyncFn&&isGen)fail("asyncとyieldは併用できません");
+        funcs[id].generator=isGen;
         if(returnKind>=0)emit(CHECK,returnKind);
         emit(RET);patch(skip);
         annotations=move(savedTypes);constants=move(savedConst);
         scopes=move(outer);slots=saved;inFn=false;
+        if(!decs.empty()){
+            if(scopes.back().count(id))fail("変数の重複 "+id);
+            declare(id);int slot=lookup(id);
+            emitFuncClosure(id);emit(SET,slot);
+            applyDecorators(decs,slot);
+        }
     }
     emit(END);
     for(auto f:fixes){
@@ -259,6 +467,7 @@ void parse(bool interactive=false){
         if(funcs[f.id].argc!=f.argc)fail("引数の数が違います "+f.id,ins.n);
         ins.a=funcs[f.id].addr;
         if(funcs[f.id].async){ins.op=LAUNCH;ins.a=(ins.a<<16)|f.argc;}
+        else if(funcs[f.id].generator){ins.op=GEN_CALL;ins.a=(ins.a<<16)|f.argc;}
     }
     if(interactive)return;
     removeDead();

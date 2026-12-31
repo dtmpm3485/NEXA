@@ -19,16 +19,26 @@ using I=int64_t;
 enum Op {NUM,GET,SET,ADD,SUB,MUL,DIV,MOD,EQ,NE,LT,LE,GT,GE,JZ,JMP,CALL,RET,PRINT,TXT,END,
     STR,REAL,BOOL,LIST,DICT,INDEX,STORE,LENGTH,INPUT,READ,WRITE,CONVERT,DISCARD,CHECK,LOCAL_INDEX,FILL,FOREIGN,HOST,INFER_CHECK,FAST,LAUNCH,WAIT_ONE,WAIT_ALL,DONE,WORKER,PAUSE_MS,PROTECT,UNPROTECT,RAISE,
     NIL,NOTV,TRUTH,OR_JUMP,AND_JUMP,COALESCE,SAFE_INDEX,SAFE_SKIP,DUP,
-    PUSH_ITEM,POP_ITEM,CHANCE,MAKE_FN,INVOKE,IS_MATCH,TO_ITER,PROP,OUTPUT,SLEEP_SEC,RAND_INT,TIME_NOW};
+    PUSH_ITEM,POP_ITEM,CHANCE,MAKE_FN,INVOKE,IS_MATCH,TO_ITER,PROP,OUTPUT,SLEEP_SEC,RAND_INT,TIME_NOW,
+    BYTES_LIT,BYTES_CONV,MAKE_EXC,EXC_MATCH,EXC_STR,WITH_CLOSE,IS_CALLABLE,FN_DEFAULTS,FN_GENERATOR,
+    YIELD,GEN_CALL,GEN_NEXT,GEN_LIST,FN_SELF,IS_INSTANCE};
 struct Ins {Op op; I a; int n;};
 struct Task;
 struct Closure;
 struct Value;
+struct Bytes {string data;};
+struct Exc {string type;string message;};
+struct Generator {shared_ptr<void> state;function<Value(const Value&)> resume;bool done=false;};
+struct NxError : runtime_error {
+    string type;string msg;
+    NxError(string t,string m):runtime_error(m.empty()?t:t+": "+m),type(t),msg(move(m)){}
+};
+inline NxError typeError(string msg){return NxError("TypeError",move(msg));}
 using List=vector<Value>;
 using Dict=map<string,Value>;
 struct Value {
     template<class T> using Storage=conditional_t<is_arithmetic_v<T>,T,shared_ptr<T>>;
-    variant<I,double,bool,Storage<string>,Storage<List>,Storage<Dict>,Storage<Task>,monostate,Storage<Closure>> data;
+    variant<I,double,bool,Storage<string>,Storage<List>,Storage<Dict>,Storage<Task>,monostate,Storage<Closure>,Storage<Bytes>,Storage<Exc>,Storage<Generator>> data;
     Value():data(I(0)){}
     Value(nullptr_t):data(monostate{}){}
     bool nil()const{return holds_alternative<monostate>(data);}
@@ -39,7 +49,7 @@ struct Value {
     template<class T> Value(T t):data(store(move(t))){}
     template<class T> bool is()const{return holds_alternative<Storage<T>>(data);}
     template<class T> const T& as()const {
-        if(!is<T>())throw runtime_error("型が違います");
+        if(!is<T>())throw typeError("型が違います");
         if constexpr(is_arithmetic_v<T>)return get<T>(data);
         else return *get<Storage<T>>(data);
     }
@@ -53,10 +63,30 @@ struct Value {
         if(nil())return false;
         if(is<bool>())return as<bool>();
         if(is<I>())return as<I>()!=0;
-        return as<double>()!=0;
+        if(is<double>())return as<double>()!=0;
+        if(is<string>())return !as<string>().empty();
+        if(is<Bytes>())return !as<Bytes>().data.empty();
+        if(is<List>())return !as<List>().empty();
+        if(is<Dict>())return !as<Dict>().empty();
+        return true;
     }
     string show()const {
         if(nil())return "null";
+        if(is<Exc>()){auto &e=as<Exc>();return e.message.empty()?e.type:e.message;}
+        if(is<Bytes>()){
+            string out="b'";
+            for(unsigned char c:as<Bytes>().data){
+                if(c=='\\')out+="\\\\";
+                else if(c=='\'')out+="\\'";
+                else if(c=='\n')out+="\\n";
+                else if(c=='\t')out+="\\t";
+                else if(c=='\r')out+="\\r";
+                else if(c>=32&&c<127)out+=char(c);
+                else{char buf[8];snprintf(buf,sizeof buf,"\\x%02x",c);out+=buf;}
+            }
+            return out+"'";
+        }
+        if(is<Generator>())return "<generator>";
         if(is<Closure>())return "<lambda>";
         if(is<Task>())return "<task>";
         if(is<I>())return to_string(as<I>());
@@ -70,7 +100,7 @@ struct Value {
         return out+(is<List>()?"]":"}");
     }
 };
-struct Closure {size_t entry;int arity;vector<pair<int,Value>> captured;};
+struct Closure {size_t entry;int arity;vector<pair<int,Value>> captured;vector<Value> defaults;bool generator=false;};
 inline Value binary(Op op,const Value &x,const Value &y){
     if((op==EQ||op==NE)&&(x.nil()||y.nil()))return I((x.nil()==y.nil())==(op==EQ));
     if(op==MUL&&x.is<string>()&&y.is<I>()){
@@ -85,11 +115,33 @@ inline Value binary(Op op,const Value &x,const Value &y){
         if(op==EQ)return I(a==b);
         if(op==NE)return I(a!=b);
     }
+    if(x.is<Bytes>()||y.is<Bytes>()){
+        if(op==EQ||op==NE){
+            bool same=x.is<Bytes>()&&y.is<Bytes>()&&x.as<Bytes>().data==y.as<Bytes>().data;
+            return I(same==(op==EQ));
+        }
+        if(x.is<Bytes>()&&y.is<Bytes>()){
+            auto &a=x.as<Bytes>().data,&b=y.as<Bytes>().data;
+            if(op==ADD)return Bytes{a+b};
+            if(op==LT)return I(a<b);
+            if(op==LE)return I(a<=b);
+            if(op==GT)return I(a>b);
+            if(op==GE)return I(a>=b);
+        }
+        if(op==MUL&&x.is<Bytes>()&&y.is<I>()){
+            auto& src=x.as<Bytes>().data;I n=y.as<I>();
+            if(src.empty()||n<=0)return Bytes{};
+            if(uint64_t(n)>268435456/src.size())throw NxError("OverflowError","bytesが長すぎます");
+            string out;out.reserve(src.size()*n);while(n-->0)out+=src;return Bytes{out};
+        }
+        if(op==MUL&&x.is<I>()&&y.is<Bytes>())return binary(op,y,x);
+        throw typeError("bytesの演算が不正です");
+    }
     if(x.is<bool>()&&y.is<bool>()&&(op==EQ||op==NE))
         return I((x.truth()==y.truth())==(op==EQ));
     if(x.is<I>()&&y.is<I>()){
         I a=x.as<I>(),b=y.as<I>();
-        if((op==DIV||op==MOD)&&(!b||(a==INT64_MIN&&b==-1)))throw runtime_error("除算エラー");
+        if((op==DIV||op==MOD)&&(!b||(a==INT64_MIN&&b==-1)))throw NxError("ZeroDivisionError","除算エラー");
         switch(op){
             case ADD:return I(uint64_t(a)+b);
             case SUB:return I(uint64_t(a)-b);
@@ -105,9 +157,14 @@ inline Value binary(Op op,const Value &x,const Value &y){
             default:break;
         }
     }
-    auto number=[](const Value& v){return v.is<I>()?double(v.as<I>()):v.as<double>();};
+    auto number=[](const Value& v){
+        if(v.is<I>())return double(v.as<I>());
+        if(v.is<double>())return v.as<double>();
+        if(v.is<bool>())return v.truth()?1.0:0.0;
+        throw typeError("数値が必要です");
+    };
     double a=number(x),b=number(y);
-    if((op==DIV||op==MOD)&&!b)throw runtime_error("除算エラー");
+    if((op==DIV||op==MOD)&&!b)throw NxError("ZeroDivisionError","除算エラー");
     switch(op){
         case ADD:return a+b;
         case SUB:return a-b;
@@ -227,6 +284,8 @@ struct Host {
         }else if(v.is<Dict>()){
             auto &d=v.as<Dict>();out+="d"+to_string(d.size())+":";
             for(auto &[k,x]:d){pack(out,Value(k),depth+1);pack(out,x,depth+1);}
+        }else if(v.is<Bytes>()){
+            auto &s=v.as<Bytes>().data;out+="y"+to_string(s.size())+":"+s;
         }else if(v.is<string>()){
             auto &s=v.as<string>();out+="s"+to_string(s.size())+":"+s;
         }else if(v.is<double>()){
@@ -245,9 +304,14 @@ struct Host {
         if(tag=='b')return token=="1";
         size_t count=stoull(token);
         if(count>b.size()-pos)throw runtime_error("応答サイズエラー");
-        if(tag=='s'||tag=='e'){
+        if(tag=='s'||tag=='e'||tag=='y'){
             auto s=b.substr(pos,count);pos+=count;
-            if(tag=='e')throw runtime_error(s);
+            if(tag=='y')return Bytes{s};
+            if(tag=='e'){
+                auto cut=s.find('\x1f');
+                if(cut!=string::npos)throw NxError(s.substr(0,cut),s.substr(cut+1));
+                throw NxError("RuntimeError",s);
+            }
             return s;
         }
         if(tag=='l'){List l;while(count--)l.push_back(unpack(b,pos,depth+1));return l;}
@@ -280,8 +344,10 @@ struct Host {
             try{
                 if(!onCallback)throw runtime_error("コールバック未対応の実行経路です");
                 reply="R";pack(reply,onCallback(callbacks.at(id),move(cargs)));
+            }catch(const NxError& e){
+                reply="E";pack(reply,Value(e.type+"\x1f"+string(e.what())));
             }catch(const exception& e){
-                reply="E";pack(reply,Value(string(e.what())));
+                reply="E";pack(reply,Value(string("RuntimeError\x1f")+e.what()));
             }
             uint32_t m=reply.size();
             transfer((char*)&m,4,true);transfer(reply.data(),reply.size(),true);
@@ -360,13 +426,29 @@ struct Runtime {
                         s.push_back(obj.as<Dict>().at(key.as<string>()));
                     else
                         s.push_back(hostOp(obj,"__index__",List{obj,key}));
+                }else if(obj.is<Bytes>()){
+                    auto &v=obj.as<Bytes>().data;I i=key.as<I>();
+                    if(i<0)i+=I(v.size());
+                    if(i<0||size_t(i)>=v.size())throw NxError("IndexError","bytesの範囲外");
+                    s.emplace_back(I((unsigned char)v[size_t(i)]));
+                }else if(obj.is<string>()){
+                    auto &v=obj.as<string>();I i=key.as<I>();
+                    // 文字列添字はUTF-8文字単位ではなくバイト単位の1文字を返す
+                    size_t pos=0;vector<size_t> offs;
+                    for(size_t j=0;j<v.size();++j)if((v[j]&192)!=128)offs.push_back(j);
+                    if(i<0)i+=I(offs.size());
+                    if(i<0||size_t(i)>=offs.size())throw NxError("IndexError","文字列の範囲外");
+                    pos=offs[size_t(i)];
+                    size_t end=size_t(i)+1<offs.size()?offs[size_t(i)+1]:v.size();
+                    s.emplace_back(v.substr(pos,end-pos));
                 }else if(obj.is<List>()){
-                    auto &v=obj.as<List>();size_t i=key.as<I>();
-                    if(i>=v.size())throw runtime_error("配列の範囲外");
-                    s.push_back(v[i]);
+                    auto &v=obj.as<List>();I i=key.as<I>();
+                    if(i<0)i+=I(v.size());
+                    if(i<0||size_t(i)>=v.size())throw NxError("IndexError","配列の範囲外");
+                    s.push_back(v[size_t(i)]);
                 }else{
                     auto &d=obj.as<Dict>();auto &k=key.as<string>();
-                    auto it=d.find(k);if(it==d.end())throw runtime_error("キーがありません");
+                    auto it=d.find(k);if(it==d.end())throw NxError("KeyError","キーがありません: "+k);
                     s.push_back(it->second);
                 }
                 break;
@@ -376,12 +458,15 @@ struct Runtime {
                 if(isHandle(obj)){
                     hostOp(obj,"__setindex__",List{obj,key,value});
                     s.push_back(value);
+                }else if(obj.is<Bytes>()){
+                    throw typeError("bytesは変更できません");
                 }else if(obj.is<List>()){
-                    auto &v=obj.edit<List>();size_t i=key.as<I>();
-                    if(i>=v.size())throw runtime_error("配列の範囲外");
-                    v[i]=move(value);
+                    auto &v=obj.edit<List>();I i=key.as<I>();
+                    if(i<0)i+=I(v.size());
+                    if(i<0||size_t(i)>=v.size())throw NxError("IndexError","配列の範囲外");
+                    v[size_t(i)]=move(value);
                 }else{
-                    if(!obj.is<Dict>())throw runtime_error("辞書が必要です");
+                    if(!obj.is<Dict>())throw typeError("辞書が必要です");
                     obj.edit<Dict>()[key.as<string>()]=move(value);
                 }
                 break;
@@ -389,6 +474,7 @@ struct Runtime {
             case LENGTH:{
                 auto v=pop();
                 if(isHandle(v))s.push_back(hostOp(v,"__len__",List{v}));
+                else if(v.is<Bytes>())s.emplace_back(I(v.as<Bytes>().data.size()));
                 else s.emplace_back(I(v.is<List>()?v.as<List>().size():v.is<Dict>()?v.as<Dict>().size():v.as<string>().size()));
                 break;
             }
@@ -403,6 +489,54 @@ struct Runtime {
                 ofstream f(path.as<string>(),ios::binary);f<<t;f.close();
                 if(!f)throw runtime_error("書き込み失敗");
                 s.emplace_back(true);break;
+            }
+            case BYTES_LIT:s.emplace_back(Bytes{pool[a]});break;
+            case BYTES_CONV:{
+                List args(a);while(a)args[--a]=pop();
+                if(args.empty()){s.emplace_back(Bytes{});break;}
+                if(args.size()>1&&args[1].is<string>()&&
+                   args[1].as<string>()!="utf-8"&&args[1].as<string>()!="utf8")
+                    throw NxError("LookupError","未対応のエンコーディングです");
+                auto &v=args[0];
+                if(v.is<Bytes>())s.push_back(v);
+                else if(v.is<string>())s.emplace_back(Bytes{v.as<string>()});
+                else if(v.is<I>()){
+                    if(v.as<I>()<0||v.as<I>()>268435456)throw NxError("ValueError","bytesの長さが範囲外です");
+                    s.emplace_back(Bytes{string(size_t(v.as<I>()),'\0')});
+                }else if(v.is<List>()){
+                    string out;
+                    for(auto &x:v.as<List>()){
+                        I n=x.as<I>();
+                        if(n<0||n>255)throw NxError("ValueError","bytesの要素は0〜255です");
+                        out+=char(n);
+                    }
+                    s.emplace_back(Bytes{out});
+                }else throw typeError("bytesに変換できません");
+                break;
+            }
+            case MAKE_EXC:{
+                auto msg=(a&1)?pop().show():string();
+                s.emplace_back(Exc{pool[size_t(a>>1)],msg});
+                break;
+            }
+            case IS_INSTANCE:{
+                auto want=pop().as<string>();auto v=pop();
+                string got=v.is<Exc>()?v.as<Exc>().type:
+                    v.is<Bytes>()?"bytes":v.is<string>()?"string":v.is<I>()?"i64":
+                    v.is<double>()?"f64":v.is<bool>()?"bool":v.is<List>()?"array":
+                    v.is<Dict>()?"dict":v.nil()?"null":v.is<Closure>()?"lambda":
+                    v.is<Generator>()?"generator":"task";
+                bool hit=want==got||want=="Exception"&&v.is<Exc>()||
+                    (want=="int"&&v.is<I>())||(want=="float"&&v.is<double>())||
+                    (want=="str"&&v.is<string>())||(want=="list"&&v.is<List>())||
+                    (want=="dict"&&v.is<Dict>())||(want=="bool"&&v.is<bool>())||
+                    ((want=="OSError"&&got=="IOError")||(want=="IOError"&&got=="OSError"));
+                s.emplace_back(hit);break;
+            }
+            case IS_CALLABLE:{
+                auto v=pop();
+                s.emplace_back(v.is<Closure>()||(v.is<Dict>()&&v.as<Dict>().count("__method__")));
+                break;
             }
             default:{
                 auto b=pop();auto &x=s.back();
