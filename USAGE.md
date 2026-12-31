@@ -1,0 +1,478 @@
+# NEXA 使い方ガイド
+
+NEXA は「Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さ」を目指す自作プログラミング言語です。
+本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1152関数のライブラリが付属します。
+
+- [インストール](#インストール)
+- [ターミナルでの使い方](#ターミナルでの使い方)
+- [最初のプログラム](#最初のプログラム)
+- [言語の基本](#言語の基本)
+- [パッケージの使い方](#パッケージの使い方)
+- [Discord Bot](#discord-bot)
+- [Telegram Bot](#telegram-bot)
+- [Webアプリ](#webアプリ)
+- [numpy / pandas](#numpy--pandas)
+- [プロジェクト作成とパッケージ管理](#プロジェクト作成とパッケージ管理)
+- [実行ファイル化（build）](#実行ファイル化build)
+- [VS Code](#vs-code)
+- [よくあるエラー](#よくあるエラー)
+
+## インストール
+
+### 自動判別インストーラ（推奨）
+
+Linux / macOS / Android（Termux）:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dtmpm3485/NEXA/main/install.sh | sh
+```
+
+Windows（PowerShell）:
+
+```powershell
+irm https://raw.githubusercontent.com/dtmpm3485/NEXA/main/install.ps1 | iex
+```
+
+OSとCPUを自動判別して、合うビルドをダウンロードします。
+Linux/macOSでは `~/.local/bin/nexa`、Termuxでは `$PREFIX/bin/nexa`、Windowsでは `%USERPROFILE%\.nexa\NEXA` に入り、PATHにも追加されます。
+新しいターミナルを開いて `nexa --help` が出れば完了です。
+
+### 手動インストール
+
+[Releases](https://github.com/dtmpm3485/NEXA/releases) から自分の環境のzipをダウンロードして展開します。
+
+| 環境 | zip |
+|---|---|
+| Linux x86_64 | `nexa-linux-x64.zip` |
+| Linux ARM64 | `nexa-linux-arm64.zip` |
+| macOS Apple Silicon | `nexa-macos-arm64.zip` |
+| macOS Intel | `nexa-macos-x64.zip` |
+| Windows x64 | `nexa-windows-x64.zip` |
+| Android / Termux（ARM64） | `nexa-android.zip` |
+| Android / Termux（ARMv7） | `nexa-android-armv7a.zip` |
+
+展開したフォルダの中で使います。実行ファイルの隣に `tools` と `registry` が必要なので、フォルダごと置いてください。
+
+```bash
+cd NEXA
+chmod +x nexa
+./nexa --help
+```
+
+Windowsは `nexa.exe --help` です。未署名のため、WindowsではSmartScreen警告、macOSでは「開発元を確認できません」が出る場合があります。
+macOSは右クリック→「開く」、または `xattr -d com.apple.quarantine nexa` で解除できます。
+
+### Pythonについて
+
+素の言語機能（変数・関数・クラス・非同期など）はPythonなしで動きます。
+`pkg:` パッケージ（discord、numpy、flaskなど）を使う場合だけ Python 3 が必要です。
+
+- Termux: `pkg install python`
+- Windows: python.org からインストールし、`python.exe` がPATHにある状態にする
+- macOS / Linux: `python3` が入っていればOK
+
+追加ライブラリ（numpyなど）は `nexa extras` で入れます（後述）。
+
+## ターミナルでの使い方
+
+```bash
+nexa file.nx            # ファイルを実行
+nexa run file.nx        # 同じ
+nexa check file.nx      # 実行せず構文チェックだけ
+nexa repl               # 対話モード（1行ずつ試せる）
+nexa new myapp          # 新規プロジェクト作成
+nexa build file.nx -o app   # 単体実行ファイルに変換
+nexa test               # テスト実行
+nexa fmt file.nx        # 整形
+nexa --help             # ヘルプ
+nexa --version          # バージョン
+```
+
+パッケージ管理:
+
+```bash
+nexa init                       # プロジェクト初期化
+nexa search discord             # パッケージ検索
+nexa list                       # 導入済み一覧
+nexa install discord            # インストール
+nexa install discord@^1.0.0     # バージョン指定
+nexa install --github owner/repo  # GitHubから直接
+nexa update                     # 更新
+nexa remove discord             # 削除
+nexa extras numpy pandas        # Python側の追加ライブラリを導入
+```
+
+オプション:
+
+```bash
+nexa file.nx --frozen     # ロックファイルどおりに実行（再現性重視）
+nexa file.nx -I ./lib     # importの検索パスを追加
+```
+
+## 最初のプログラム
+
+`hello.nx` を作ります。
+
+```nexa
+print("こんにちは、NEXA")
+let name = "世界"
+print("こんにちは、{name}")
+```
+
+```bash
+nexa hello.nx
+```
+
+文字列の中の `{name}` は変数の中身に置き換わります（文字列補間）。
+
+## 言語の基本
+
+### 変数と型
+
+```nexa
+let age = 18          // 変更できる変数
+const rate = 20       // 定数
+age = 19
+print(age, rate)
+```
+
+型は自動で決まります。整数・小数・真偽値・文字列・配列・辞書が基本です。
+
+```nexa
+let n = 255
+print(n.hex)          // 0xff（変換プロパティ）
+print("42".int + 1)   // 43
+print(3.14.str)       // "3.14"
+```
+
+### 条件分岐
+
+```nexa
+let age = 18
+print("成人" if age >= 18 else "未成年")
+
+if age >= 20 {
+    print("二十歳以上")
+} else if age >= 18 {
+    print("成人")
+} else {
+    print("未成年")
+}
+```
+
+### ループ
+
+```nexa
+for i in 1..=10 {          // 1から10まで（含む）
+    print(i)
+}
+for i in 1..10 { }         // 1から9まで（含まない）
+let items = ["りんご", "みかん"]
+for item in items {
+    print(item)
+}
+let count = 0
+while count < 3 {
+    count = count + 1
+}
+```
+
+確率分岐 `chance` もあります。
+
+```nexa
+const rate = 20
+let hits = []
+for i in 1..=10 {
+    chance rate% { hits.push(i) }
+}
+print("会心の一撃は{hits.len}回", hits)
+```
+
+### 配列と辞書
+
+```nexa
+let a = [3, 1, 2]
+a.push(4)
+print(a.len, a[0], a[-1])     // 4 3 4（負の添字は後ろから）
+print(a.sort)                 // 並び替え
+print(a[1..3])                // スライス
+
+let user = {name: "あ", age: 18}
+print(user.name, user["age"])
+print(user.contains("name"))  // true
+print(user.keys)
+```
+
+多重代入・入れ替え・展開:
+
+```nexa
+let a, b = 10, 20
+a, b = b, a
+print(a, b)                   // 20 10
+```
+
+### 関数とラムダ
+
+```nexa
+fn greet(name, suffix = "!") {
+    return "こんにちは、{name}{suffix}"
+}
+print(greet("世界"))
+print(greet("NEXA", "。"))
+
+let double = x => x * 2
+print(double(21))             // 42
+
+let nums = [1, 2, 3]
+print(nums.map(x => x * 10))
+```
+
+ブロックラムダ（複数行）:
+
+```nexa
+let handler = m => {
+    print(m)
+    return true
+}
+```
+
+### クラス
+
+```nexa
+class Animal {
+    fn init(name) { this.name = name }
+    fn speak() { return this.name + "が鳴く" }
+}
+class Dog extends Animal {
+    fn speak() { return this.name + "が吠える" }
+}
+let d = Dog("ポチ")
+print(d.speak())
+```
+
+### 例外
+
+```nexa
+try {
+    throw "エラー発生"
+} catch e {
+    print("捕まえた: {e}")
+}
+```
+
+### 非同期
+
+```nexa
+async fn work(n) {
+    sleep_ms(300)
+    return n * 2
+}
+let t1 = work(1)
+let t2 = work(2)
+print(await t1, await t2)     // 並行に走る
+```
+
+`NEXA_THREADS` 環境変数でワーカー数（1〜32、既定4）を変えられます。
+
+### モジュール
+
+```nexa
+import "lib/util.nx" as util
+print(util.add(1, 2))
+```
+
+import文はファイルの先頭に書きます。
+
+## パッケージの使い方
+
+`pkg:` で付属パッケージを読み込みます。67パッケージ・1152関数あります。
+全一覧は [LIBRARIES.md](LIBRARIES.md)、関数リファレンスは [API.md](API.md) を見てください。
+
+```nexa
+import "pkg:math" as math
+import "pkg:json" as json
+import "pkg:fs" as fs
+import "pkg:http" as http
+
+print(math.sqrt(144))                       // 12
+let data = json.parse("{\"a\": 1}")
+print(data.a)
+fs.write("out.txt", "hello")
+let res = http.get("https://example.com")
+print(res.status)
+```
+
+主なパッケージ:
+
+| 分野 | パッケージ |
+|---|---|
+| 基本 | math, strings, collections, time, random, regex, json, csv, fs, path, env |
+| ネット | http, requests, websocket, tcp, udp, url, discord, telegram |
+| Web | flask, fastapi |
+| データ | numpy, pandas, scipy, plot, excel, sqlite, mysql, yaml |
+| 画像・ゲーム | pillow, pygame, gui, audio, browser |
+| その他 | process（外部コマンド）, crypto（暗号）, logging, args（引数解析）, tasks（並行実行）, zip, gzip |
+
+Python製ライブラリ（numpy等）は初回に導入が必要です。
+
+```bash
+nexa extras numpy pandas pillow
+```
+
+## Discord Bot
+
+discord.py相当の操作ができます。Botフレームワーク層で短く書けます。
+
+```nexa
+import "pkg:discord" as botlib
+
+let bot = botlib.new_bot("!")
+bot = botlib.command(bot, "ping", ctx => { botlib.ctx_reply(ctx, "Pong!") return true })
+bot = botlib.slash_command(bot, "hello", ctx => { botlib.ctx_reply(ctx, "こんにちは") return true })
+bot = botlib.on(bot, "message", m => { print(m.content) return true })
+bot = botlib.every(bot, 3600, b => { print("1時間経過") return true })
+
+botlib.run_bot(bot, botlib.intents().guild_messages + botlib.intents().message_content)
+```
+
+注意点:
+
+- 登録関数（`command` など）は新しいbotを返すので、必ず再代入してください（`bot = botlib.command(bot, ...)`）
+- ハンドラはブロックラムダ `ctx => { ... return true }` で書きます
+- トークンは環境変数 `DISCORD_BOT_TOKEN` に入れてください
+- 音声（ボイスチャンネル再生・録音）を使う場合は `nexa extras discord` が必要です
+
+低レベルAPIも使えます: メッセージ編集・削除・リアクション・embed・ボタン・セレクト・モーダル・スレッド・ロール・kick/ban・Webhook・履歴取得・キャッシュ・シャーディングなど171関数。任意のエンドポイントは `botlib.api(method, path, data)` で叩けます。
+
+## Telegram Bot
+
+```nexa
+import "pkg:telegram" as tg
+
+let bot = tg.new_bot()
+bot = tg.command(bot, "start", ctx => { tg.ctx_reply(ctx, "はじめまして") return true })
+tg.run_polling(bot)
+```
+
+トークンは環境変数 `TELEGRAM_BOT_TOKEN` です。Webhook受信は `tg.run_webhook(bot, 8080)`。
+低レベルAPIは55関数＋ `tg.api(method, params)` でBot API全メソッドに届きます。
+
+## Webアプリ
+
+flask / fastapi パッケージで動的ルートが書けます。ハンドラは並行実行されるので、重い処理があっても他が止まりません。
+
+```nexa
+import "pkg:flask" as web
+
+let app = web.new_app()
+app = web.get_route(app, "/hello/<name>", req => web.json_response({hello: req.params.name, query: req.query}))
+app = web.post_route(app, "/echo", req => web.text_response(req.body))
+web.run_app(app, 8000)
+```
+
+```bash
+nexa app.nx
+# 別ターミナルで
+curl "http://127.0.0.1:8000/hello/nexa?x=1"
+```
+
+パスパラメータは `<name>` 形式です（`{name}` は文字列補間と衝突するため使えません）。
+ミドルウェア `web.use(app, handler)`、静的ファイル `web.static_files(app, "/static", "public")`、Cookie、OpenAPI生成 `web.openapi(app, "タイトル")` もあります。
+
+## numpy / pandas
+
+ブリッジハンドルに演算子・添字・メソッドがそのまま使えます。
+
+```nexa
+import "pkg:numpy" as np
+import "pkg:pandas" as pd
+
+let a = np.new("array", [[1, 2, 3]], {})
+let b = a + 10
+print(b[0], b[-1], b.len, a.sum())        // 11 13 3 / 6
+
+let df = pd.new("DataFrame", [{x: [1, 5, 9], y: [2, 4, 6]}], {})
+print(df[df.x > 3].y.sum())               // 10
+print(df.apply(row => row[0] * 2, {axis: 1}).tolist())   // [2, 10, 18]
+```
+
+NEXAのラムダをPython側のコールバックとして渡せます（`apply` の例）。
+本家モジュールの関数へは `call / attr / new / method / prop` でも届きます。
+
+```nexa
+print(np.call("linalg.norm", [[3, 4]], {}))
+```
+
+## プロジェクト作成とパッケージ管理
+
+```bash
+nexa new myapp
+cd myapp
+nexa run
+```
+
+プロジェクトでは `nexa.json`（依存宣言）と `nexa.lock`（ロック）でパッケージを管理します。
+
+```bash
+nexa install discord@^1.4.0
+nexa install --github owner/repo --ref v1.0.0
+nexa update
+nexa remove discord
+nexa restore --frozen     # ロックどおりに復元
+```
+
+## 実行ファイル化（build）
+
+NEXAが入っていない環境でも動く単体実行ファイルを作れます。
+
+```bash
+nexa build app.nx -o app
+./app
+nexa build app.nx -o app --size     # サイズ優先
+nexa build app.nx -o app --release  # 最適化
+```
+
+WindowsではMinGW-w64（gcc.exe / g++.exe）が必要です。
+
+## VS Code
+
+`editor/` に補完データと拡張（`nexa-language.vsix`）が入っています。
+VS Codeの「拡張機能 → … → VSIXからインストール」で入れると、シンタックスハイライトとパッケージ関数の補完が効きます。
+
+## よくあるエラー
+
+**`pkg:` パッケージが動かない**
+Python 3 が入っているか確認してください。numpy等は `nexa extras numpy` で導入が必要です。
+
+**登録したハンドラが動かない（Discord/Telegram/Web）**
+登録関数は新しいbot/appを返します。再代入を忘れていないか確認してください。
+
+```nexa
+bot = botlib.command(bot, "ping", ctx => { ... })   // 再代入必須
+```
+
+**ラムダでエラーになる**
+1行ラムダに文（printなど）は書けません。ブロックラムダにしてください。
+
+```nexa
+let f = m => { print(m) return true }
+```
+
+**辞書の中にラムダを直接書くとパースエラー**
+先に変数へ入れてから辞書に入れてください。
+
+**importが「未宣言の間接依存」になる**
+パッケージの `main.nx` 内で他パッケージを使う場合は、manifestに依存宣言が必要です。import文はファイル先頭に置いてください。
+
+**Windows / macOSで起動がブロックされる**
+未署名バイナリのためです。WindowsはSmartScreenの「詳細情報 → 実行」、macOSは右クリック→「開く」か `xattr -d com.apple.quarantine nexa`。
+
+## ドキュメント一覧
+
+- [START.md](START.md) — はじめに（端末別の起動・新文法）
+- [USAGE.md](USAGE.md) — このガイド
+- [LIBRARIES.md](LIBRARIES.md) — 全67パッケージ一覧
+- [API.md](API.md) — 関数リファレンス
+- [EXTRA.md](EXTRA.md) — 追加ライブラリの説明
+- `demos/` — 実行できるサンプル集（discord、telegram、web、voice、offlineなど）
+- `examples/` — 言語機能のサンプル集
