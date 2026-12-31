@@ -363,6 +363,11 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `hash.blake2b(a)`
 - `hash.hmac_sha256(a, b)`
 - `hash.file_sha256(a)`
+- `hash.hmac_md5(a, b)`
+- `hash.hmac_sha1(a, b)`
+- `hash.hmac_sha512(a, b)`
+- `hash.hash_bytes(a, b)`
+- `hash.hmac_bytes(a, b, c)`
 
 ## url
 
@@ -548,6 +553,21 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `crypto.rsa_keypair(a)`
 - `crypto.rsa_sign(a, b)`
 - `crypto.rsa_verify(a, b, c)`
+- `crypto.aes_cbc_encrypt(a, b, c)`
+- `crypto.aes_cbc_decrypt(a, b, c)`
+- `crypto.aes_cbc_encrypt_bytes(a, b, c)`
+- `crypto.aes_cbc_decrypt_bytes(a, b, c)`
+- `crypto.aes_ecb_encrypt(a, b)`
+- `crypto.aes_ecb_decrypt(a, b)`
+- `crypto.aes_ecb_encrypt_bytes(a, b)`
+- `crypto.aes_ecb_decrypt_bytes(a, b)`
+- `crypto.aes_ctr_encrypt(a, b, c)`
+- `crypto.aes_ctr_decrypt(a, b, c)`
+- `crypto.aes_ctr_encrypt_bytes(a, b, c)`
+- `crypto.aes_ctr_decrypt_bytes(a, b, c)`
+- `crypto.jwt_sign(a, b)`
+- `crypto.jwt_verify(a, b)`
+- `crypto.jwt_decode(a)`
 
 ## logging
 
@@ -570,6 +590,114 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `tasks.result(a)`
 - `tasks.wait(a, b)`
 - `tasks.sleep(a)`
+
+## bytes
+
+- `bytes.from_string(a)`
+- `bytes.to_string(a)`
+- `bytes.from_list(a)`
+- `bytes.to_list(a)`
+- `bytes.from_hex(a)`
+- `bytes.to_hex(a)`
+- `bytes.from_base64(a)`
+- `bytes.to_base64(a)`
+- `bytes.length(a)`
+- `bytes.concat(a)`
+- `bytes.slice(a, b, c)`
+- `bytes.get(a, b)`
+- `bytes.find(a, b)`
+- `bytes.contains(a, b)`
+- `bytes.replace(a, b, c)`
+- `bytes.repeat(a, b)`
+- `bytes.reverse(a)`
+- `bytes.zero(a)`
+- `bytes.xor(a, b)`
+- `bytes.pack(a, b)`
+- `bytes.unpack(a, b)`
+- `bytes.calcsize(a)`
+- `bytes.read_int(a, b, c, d, e)`
+- `bytes.write_int(a, b, c, d)`
+- `bytes.read_u8(a, b)`
+- `bytes.write_u8(a)`
+- `bytes.read_i8(a, b)`
+- `bytes.write_i8(a)`
+- `bytes.read_u16le(a, b)`
+- `bytes.write_u16le(a)`
+- `bytes.read_u16be(a, b)`
+- `bytes.write_u16be(a)`
+- `bytes.read_i16le(a, b)`
+- `bytes.write_i16le(a)`
+- `bytes.read_u32le(a, b)`
+- `bytes.write_u32le(a)`
+- `bytes.read_u32be(a, b)`
+- `bytes.write_u32be(a)`
+- `bytes.read_i32le(a, b)`
+- `bytes.write_i32le(a)`
+- `bytes.read_i32be(a, b)`
+- `bytes.write_i32be(a)`
+- `bytes.read_u64le(a, b)`
+- `bytes.write_u64le(a)`
+- `bytes.read_u64be(a, b)`
+- `bytes.write_u64be(a)`
+- `bytes.read_i64le(a, b)`
+- `bytes.write_i64le(a)`
+
+## secrets
+
+- `secrets.token_hex(a)`
+- `secrets.token_urlsafe(a)`
+- `secrets.token_bytes(a)`
+- `secrets.randbelow(a)`
+- `secrets.choice(a)`
+- `secrets.compare_digest(a, b)`
+
+## shlex
+
+- `shlex.split(a)`
+- `shlex.join(a)`
+- `shlex.quote(a)`
+
+## fnmatch
+
+- `fnmatch.match(a, b)`
+- `fnmatch.filter(a, b)`
+- `fnmatch.translate(a)`
+
+## ipaddress
+
+- `ipaddress.parse(a)`
+- `ipaddress.network(a)`
+- `ipaddress.is_private(a)`
+- `ipaddress.is_loopback(a)`
+- `ipaddress.version(a)`
+- `ipaddress.contains(a, b)`
+
+## compress
+
+- `compress.zlib_compress(a)`
+- `compress.zlib_decompress(a)`
+- `compress.gzip_compress(a)`
+- `compress.gzip_decompress(a)`
+- `compress.bz2_compress(a)`
+- `compress.bz2_decompress(a)`
+- `compress.lzma_compress(a)`
+- `compress.lzma_decompress(a)`
+
+## itertools
+
+- `itertools.permutations(a, b)`
+- `itertools.combinations(a, b)`
+- `itertools.product(a, b)`
+- `itertools.chain(a, b)`
+- `itertools.accumulate(a)`
+- `itertools.pairwise(a)`
+- `itertools.repeat(a, b)`
+
+## xml
+
+- `xml.parse(a)`
+- `xml.escape(a)`
+- `xml.unescape(a)`
 
 ## requests
 

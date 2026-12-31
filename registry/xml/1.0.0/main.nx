@@ -1,0 +1,3 @@
+fn parse(a) { return __host("xml.parse", [a]) }
+fn escape(a) { return __host("xml.escape", [a]) }
+fn unescape(a) { return __host("xml.unescape", [a]) }

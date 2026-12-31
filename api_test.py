@@ -464,4 +464,49 @@ with tempfile.TemporaryDirectory() as folder:
                        capture_output=True, timeout=90)
     assert r.returncode == 0, r
     assert r.stdout == '1 8\n10 007 2\n2 x\ntrue hello true\n', r.stdout
+
+# bytes / crypto modes / JWT / small stdlib packages
+B=w.API['bytes']
+assert B['to_string'](B['from_string']('héllo'))=='héllo'
+assert B['to_hex'](B['from_list']([0,255,16]))=='00ff10'
+assert B['to_list'](B['from_hex']('dead'))==[222,173]
+packed=B['pack']('<Ih', [70000,-3]); assert B['unpack']('<Ih',packed)==[70000,-3]
+packed=B['pack']('>2sB',[B['from_string']('ab'),7])
+assert B['unpack']('>2sB',packed)==[B['from_string']('ab'),7]
+assert B['read_u32le'](B['write_u32le'](305419896),0)==305419896
+assert B['read_i32be'](B['write_i32be'](-5),0)==-5
+assert B['length'](B['concat']([B['from_string']('a'),B['zero'](2)]))==3
+assert B['find'](B['from_string']('hello'),B['from_string']('ll'))==2
+C=w.API['crypto']
+tok=C['jwt_sign']({'sub':'42','exp':9999999999},'secret')
+assert C['jwt_verify'](tok,'secret')['sub']=='42'
+assert C['jwt_decode'](tok)['sub']=='42'
+try:
+    C['jwt_verify'](tok,'wrong'); raise AssertionError('jwt')
+except ValueError: pass
+try:
+    import cryptography  # noqa
+    key=C['random_key'](); iv=w.API['bytes']['zero'](16)
+    for enc,dec,args in [('aes_cbc_encrypt','aes_cbc_decrypt',(key,iv)),
+                         ('aes_ctr_encrypt','aes_ctr_decrypt',(key,iv)),
+                         ('aes_ecb_encrypt','aes_ecb_decrypt',(key,))]:
+        assert C[dec](*args,C[enc](*args,'hello aes'))=='hello aes',enc
+    raw=B['from_hex']('00ff10')
+    assert C['aes_cbc_decrypt_bytes'](key,iv,C['aes_cbc_encrypt_bytes'](key,iv,raw))==raw
+except ModuleNotFoundError:
+    pass  # extras未導入環境ではAES系をスキップ
+assert w.API['hash']['hmac_sha512']('k','v')!=w.API['hash']['hmac_sha1']('k','v')
+assert w.API['hash']['hash_bytes']('sha256',B['from_string']('x'))==w.API['hash']['sha256']('x')
+assert len(w.API['secrets']['token_hex'](8))==16
+assert w.API['secrets']['randbelow'](1)==0
+assert w.API['shlex']['split']('a "b c"')==['a','b c']
+assert w.API['fnmatch']['match']('a.txt','*.txt')
+assert w.API['ipaddress']['is_private']('192.168.1.1')
+assert w.API['ipaddress']['contains']('10.0.0.0/8','10.1.2.3')
+for name in ('zlib','gzip','bz2','lzma'):
+    assert w.API['compress'][name+'_decompress'](w.API['compress'][name+'_compress']('hello'))=='hello'
+assert w.API['itertools']['combinations']([1,2,3],2)==[[1,2],[1,3],[2,3]]
+assert w.API['xml']['parse']('<a x="1"><b>hi</b></a>')['children'][0]['text']=='hi'
+print('bytes/crypto/stdlib checks passed')
+
 print('expanded library checks passed:', total, 'functions')

@@ -1,7 +1,7 @@
 # NEXA 使い方ガイド
 
 NEXA は「Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さ」を目指す自作プログラミング言語です。
-本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1172関数のライブラリが付属します。
+本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、75パッケージ・1276関数のライブラリが付属します。
 
 - [インストール](#インストール)
 - [ターミナルでの使い方](#ターミナルでの使い方)
@@ -308,7 +308,7 @@ print(re.search("l+", "hello"), random.randint(1, 6))
 
 ## パッケージの使い方
 
-`pkg:` で付属パッケージを読み込みます。67パッケージ・1172関数あります。
+`pkg:` で付属パッケージを読み込みます。75パッケージ・1276関数あります。
 全一覧は [LIBRARIES.md](LIBRARIES.md)、関数リファレンスは [API.md](API.md) を見てください。
 
 ```nexa
@@ -496,8 +496,21 @@ let f = m => { print(m) return true }
 
 - [START.md](START.md) — はじめに（端末別の起動・新文法）
 - [USAGE.md](USAGE.md) — このガイド
-- [LIBRARIES.md](LIBRARIES.md) — 全67パッケージ一覧
+- [LIBRARIES.md](LIBRARIES.md) — 全75パッケージ一覧
 - [API.md](API.md) — 関数リファレンス
 - [EXTRA.md](EXTRA.md) — 追加ライブラリの説明
 - `demos/` — 実行できるサンプル集（discord、telegram、web、voice、offlineなど）
 - `examples/` — 言語機能のサンプル集
+
+## バイト列と暗号
+
+```nexa
+import bytes
+import crypto
+let packed = bytes.pack("<Ih", [70000, -3])
+print(bytes.unpack("<Ih", packed), bytes.to_hex(packed))
+let token = crypto.jwt_sign({sub: "42"}, "secret")
+print(crypto.jwt_verify(token, "secret").sub)
+```
+
+バイト列はbase64文字列で受け渡します。AES-CBC/ECB/CTRは `nexa extras crypto` が必要です。JWTはHS256のみ、追加導入なしで使えます。

@@ -1,0 +1,48 @@
+fn from_string(a) { return __host("bytes.from_string", [a]) }
+fn to_string(a) { return __host("bytes.to_string", [a]) }
+fn from_list(a) { return __host("bytes.from_list", [a]) }
+fn to_list(a) { return __host("bytes.to_list", [a]) }
+fn from_hex(a) { return __host("bytes.from_hex", [a]) }
+fn to_hex(a) { return __host("bytes.to_hex", [a]) }
+fn from_base64(a) { return __host("bytes.from_base64", [a]) }
+fn to_base64(a) { return __host("bytes.to_base64", [a]) }
+fn length(a) { return __host("bytes.length", [a]) }
+fn concat(a) { return __host("bytes.concat", [a]) }
+fn slice(a, b, c) { return __host("bytes.slice", [a, b, c]) }
+fn get(a, b) { return __host("bytes.get", [a, b]) }
+fn find(a, b) { return __host("bytes.find", [a, b]) }
+fn contains(a, b) { return __host("bytes.contains", [a, b]) }
+fn replace(a, b, c) { return __host("bytes.replace", [a, b, c]) }
+fn repeat(a, b) { return __host("bytes.repeat", [a, b]) }
+fn reverse(a) { return __host("bytes.reverse", [a]) }
+fn zero(a) { return __host("bytes.zero", [a]) }
+fn xor(a, b) { return __host("bytes.xor", [a, b]) }
+fn pack(a, b) { return __host("bytes.pack", [a, b]) }
+fn unpack(a, b) { return __host("bytes.unpack", [a, b]) }
+fn calcsize(a) { return __host("bytes.calcsize", [a]) }
+fn read_int(a, b, c, d, e) { return __host("bytes.read_int", [a, b, c, d, e]) }
+fn write_int(a, b, c, d) { return __host("bytes.write_int", [a, b, c, d]) }
+fn read_u8(a, b) { return __host("bytes.read_u8", [a, b]) }
+fn write_u8(a) { return __host("bytes.write_u8", [a]) }
+fn read_i8(a, b) { return __host("bytes.read_i8", [a, b]) }
+fn write_i8(a) { return __host("bytes.write_i8", [a]) }
+fn read_u16le(a, b) { return __host("bytes.read_u16le", [a, b]) }
+fn write_u16le(a) { return __host("bytes.write_u16le", [a]) }
+fn read_u16be(a, b) { return __host("bytes.read_u16be", [a, b]) }
+fn write_u16be(a) { return __host("bytes.write_u16be", [a]) }
+fn read_i16le(a, b) { return __host("bytes.read_i16le", [a, b]) }
+fn write_i16le(a) { return __host("bytes.write_i16le", [a]) }
+fn read_u32le(a, b) { return __host("bytes.read_u32le", [a, b]) }
+fn write_u32le(a) { return __host("bytes.write_u32le", [a]) }
+fn read_u32be(a, b) { return __host("bytes.read_u32be", [a, b]) }
+fn write_u32be(a) { return __host("bytes.write_u32be", [a]) }
+fn read_i32le(a, b) { return __host("bytes.read_i32le", [a, b]) }
+fn write_i32le(a) { return __host("bytes.write_i32le", [a]) }
+fn read_i32be(a, b) { return __host("bytes.read_i32be", [a, b]) }
+fn write_i32be(a) { return __host("bytes.write_i32be", [a]) }
+fn read_u64le(a, b) { return __host("bytes.read_u64le", [a, b]) }
+fn write_u64le(a) { return __host("bytes.write_u64le", [a]) }
+fn read_u64be(a, b) { return __host("bytes.read_u64be", [a, b]) }
+fn write_u64be(a) { return __host("bytes.write_u64be", [a]) }
+fn read_i64le(a, b) { return __host("bytes.read_i64le", [a, b]) }
+fn write_i64le(a) { return __host("bytes.write_i64le", [a]) }

@@ -1,0 +1,7 @@
+fn permutations(a, b) { return __host("itertools.permutations", [a, b]) }
+fn combinations(a, b) { return __host("itertools.combinations", [a, b]) }
+fn product(a, b) { return __host("itertools.product", [a, b]) }
+fn chain(a, b) { return __host("itertools.chain", [a, b]) }
+fn accumulate(a) { return __host("itertools.accumulate", [a]) }
+fn pairwise(a) { return __host("itertools.pairwise", [a]) }
+fn repeat(a, b) { return __host("itertools.repeat", [a, b]) }

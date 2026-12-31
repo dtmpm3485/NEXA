@@ -89,7 +89,7 @@ fmt はインデントと行末を整えて .nx を上書きします。test は
 
 ## ライブラリ
 
-67パッケージ、1172関数のNEXA用インターフェースです。API.md に従来の28種類、EXTRA.md に追加の39種類を記載しました。discord は173関数（任意エンドポイント用の api 含む）、telegram は Bot API の主要操作、Python系パッケージは call / new / method 等の汎用ブリッジで本家モジュールの関数・クラスへ届きます。discord には Botフレームワーク層（on / command / run_bot 等）と音声（DAVE対応、davey と ffmpeg が必要）もあります。flask / fastapi は new_app / get_route / run_app で動的ルートが書け、telegram にもBot層があります。ハンドルは演算子・添字・メソッドがそのまま書け、NEXAのラムダをPython側コールバックとして渡すこともできます。Python 3.11以上を推奨します。次のように利用できます。
+75パッケージ、1276関数のNEXA用インターフェースです。API.md に従来の28種類、EXTRA.md に追加の39種類を記載しました。discord は173関数（任意エンドポイント用の api 含む）、telegram は Bot API の主要操作、Python系パッケージは call / new / method 等の汎用ブリッジで本家モジュールの関数・クラスへ届きます。discord には Botフレームワーク層（on / command / run_bot 等）と音声（DAVE対応、davey と ffmpeg が必要）もあります。flask / fastapi は new_app / get_route / run_app で動的ルートが書け、telegram にもBot層があります。ハンドルは演算子・添字・メソッドがそのまま書け、NEXAのラムダをPython側コールバックとして渡すこともできます。Python 3.11以上を推奨します。次のように利用できます。
 
     import stats
     print(stats.mean([10,20,30]))

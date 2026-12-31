@@ -1,0 +1,6 @@
+fn parse(a) { return __host("ipaddress.parse", [a]) }
+fn network(a) { return __host("ipaddress.network", [a]) }
+fn is_private(a) { return __host("ipaddress.is_private", [a]) }
+fn is_loopback(a) { return __host("ipaddress.is_loopback", [a]) }
+fn version(a) { return __host("ipaddress.version", [a]) }
+fn contains(a, b) { return __host("ipaddress.contains", [a, b]) }

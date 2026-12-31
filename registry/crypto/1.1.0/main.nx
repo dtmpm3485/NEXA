@@ -1,0 +1,26 @@
+fn random_bytes(a) { return __host("crypto.random_bytes", [a]) }
+fn random_key() { return __host("crypto.random_key", []) }
+fn pbkdf2(a, b, c) { return __host("crypto.pbkdf2", [a, b, c]) }
+fn compare(a, b) { return __host("crypto.compare", [a, b]) }
+fn xchacha_encrypt(a, b) { return __host("crypto.xchacha_encrypt", [a, b]) }
+fn xchacha_decrypt(a, b) { return __host("crypto.xchacha_decrypt", [a, b]) }
+fn aes_gcm_encrypt(a, b) { return __host("crypto.aes_gcm_encrypt", [a, b]) }
+fn aes_gcm_decrypt(a, b) { return __host("crypto.aes_gcm_decrypt", [a, b]) }
+fn rsa_keypair(a) { return __host("crypto.rsa_keypair", [a]) }
+fn rsa_sign(a, b) { return __host("crypto.rsa_sign", [a, b]) }
+fn rsa_verify(a, b, c) { return __host("crypto.rsa_verify", [a, b, c]) }
+fn aes_cbc_encrypt(a, b, c) { return __host("crypto.aes_cbc_encrypt", [a, b, c]) }
+fn aes_cbc_decrypt(a, b, c) { return __host("crypto.aes_cbc_decrypt", [a, b, c]) }
+fn aes_cbc_encrypt_bytes(a, b, c) { return __host("crypto.aes_cbc_encrypt_bytes", [a, b, c]) }
+fn aes_cbc_decrypt_bytes(a, b, c) { return __host("crypto.aes_cbc_decrypt_bytes", [a, b, c]) }
+fn aes_ecb_encrypt(a, b) { return __host("crypto.aes_ecb_encrypt", [a, b]) }
+fn aes_ecb_decrypt(a, b) { return __host("crypto.aes_ecb_decrypt", [a, b]) }
+fn aes_ecb_encrypt_bytes(a, b) { return __host("crypto.aes_ecb_encrypt_bytes", [a, b]) }
+fn aes_ecb_decrypt_bytes(a, b) { return __host("crypto.aes_ecb_decrypt_bytes", [a, b]) }
+fn aes_ctr_encrypt(a, b, c) { return __host("crypto.aes_ctr_encrypt", [a, b, c]) }
+fn aes_ctr_decrypt(a, b, c) { return __host("crypto.aes_ctr_decrypt", [a, b, c]) }
+fn aes_ctr_encrypt_bytes(a, b, c) { return __host("crypto.aes_ctr_encrypt_bytes", [a, b, c]) }
+fn aes_ctr_decrypt_bytes(a, b, c) { return __host("crypto.aes_ctr_decrypt_bytes", [a, b, c]) }
+fn jwt_sign(a, b) { return __host("crypto.jwt_sign", [a, b]) }
+fn jwt_verify(a, b) { return __host("crypto.jwt_verify", [a, b]) }
+fn jwt_decode(a) { return __host("crypto.jwt_decode", [a]) }

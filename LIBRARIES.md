@@ -1,4 +1,4 @@
-# 既存28パッケージ、508関数（フレームワーク層含む）。追加39パッケージ・640関数は EXTRA.md を参照してください。合計67パッケージ、1172関数です。
+# 既存36パッケージ（フレームワーク層含む）。追加39パッケージは EXTRA.md を参照してください。合計75パッケージ、1276関数です。
 
 import requests で requests.get(url) などを利用できます。戻り値の text は body、status_code は status と同じ値です。転送やタイムアウトの制限は http と共通です。
 
@@ -69,3 +69,14 @@ python.call と discord.register、discord.reply の使い方は V6.md を参照
 - ブリッジのハンドルは演算子（+ - * / % == != < <= > >=）、添字、スライス、属性、メソッド呼び出しがそのまま書けます。例: a + 10、df[df.x > 3]、df.y.sum()。
 - NEXAのラムダをPython側コールバックとして渡せます。例: df.apply(row => row[0] * 2, {axis: 1})。末尾の辞書はキーワード引数として渡ります。
 - Web / Discord / Telegram のハンドラは並行実行されます。重いハンドラが他のリクエストやイベントを止めません。
+
+## bytes / crypto拡張 / 標準ライブラリ相当（2026-12-31追加）
+
+バイト列は既存cryptoと同じくbase64文字列で受け渡します。
+
+- `bytes`: 文字列/リスト/hex/base64相互変換、struct風 `pack`/`unpack`（`bBhHiIqQfd`、`< > !`、`s`）、`read_u32le`等の整数LE/BE読み書き、連結・スライス・検索・置換・xor
+- `crypto` 1.1.0: AES-CBC/ECB/CTR（PKCS7、鍵/IVはbase64、文字列版とbytes版）、JWT HS256 `jwt_sign`/`jwt_verify`/`jwt_decode`
+- `hash` 1.2.0: HMAC-MD5/SHA1/SHA512、バイト列ハッシュ/HMAC
+- 新規: `secrets`（安全な乱数トークン）、`shlex`、`fnmatch`、`ipaddress`、`compress`（zlib/gzip/bz2/lzma）、`itertools`、`xml`
+
+不足分は [MISSING.md](MISSING.md) にまとめています。

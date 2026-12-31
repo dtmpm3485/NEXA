@@ -975,7 +975,7 @@ if __name__=='__main__':
         known={sig.split('(')[0] for sig in sigs}
         for key,fn in EXTRA[name].items():
             if key in known or key.startswith('__'):continue
-            params=','.join(inspect.signature(fn).parameters)
+            params=','.join(k for k,v in inspect.signature(fn).parameters.items() if v.default is inspect.Parameter.empty and v.kind in (v.POSITIONAL_ONLY,v.POSITIONAL_OR_KEYWORD))
             sigs.append(f'{key}({params})')
         for sig in sigs:
             key,params=sig[:-1].split('(',1)

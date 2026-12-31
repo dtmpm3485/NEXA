@@ -1,7 +1,7 @@
 # NEXA
 
 Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さを目指す自作プログラミング言語。
-本体はC++17実装の単体バイナリ（約0.5MB）で、67パッケージ・1172関数のライブラリが付属します。
+本体はC++17実装の単体バイナリ（約0.5MB）で、75パッケージ・1276関数のライブラリが付属します。
 
 ```nexa
 print("こんにちは、NEXA")
@@ -68,7 +68,7 @@ print(df[df.x > 3].y.sum())   // 10
 
 - [USAGE.md](USAGE.md) — 使い方ガイド（全部入り）
 - [START.md](START.md) — はじめに
-- [LIBRARIES.md](LIBRARIES.md) — 全67パッケージ一覧
+- [LIBRARIES.md](LIBRARIES.md) — 全75パッケージ一覧
 - [API.md](API.md) — 関数リファレンス
 - `demos/` `examples/` — 実行できるサンプル集
 

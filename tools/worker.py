@@ -1914,6 +1914,229 @@ API['discord'].update({'oauth_url':_discord_oauth_url,'oauth_token':_discord_oau
 API['http'].update({'post_multipart':_http_multipart,'stream_to_file':_http_stream,
  'retry_get':_http_retry_get})
 
+# --- bytes / secrets / shlex / fnmatch / ipaddress / compress / itertools / xml ---
+# バイト列は既存cryptoと同じくbase64文字列で受け渡す。
+def _b64d(s):
+    import base64
+    return base64.b64decode(s,validate=True)
+def _b64e(b):
+    import base64
+    return base64.b64encode(bytes(b)).decode()
+def _bytes_pack(fmt,values):
+    import struct
+    if not re.fullmatch(r'[<>=!@]?(\d*[bBhHiIqQfd]|\d*s|x)+',fmt or ''):
+        raise ValueError('未対応の書式です: '+str(fmt))
+    args=[]
+    vi=0
+    for count,ch in re.findall(r'(\d*)([bBhHiIqQfdsx])',fmt):
+        if ch=='x':continue
+        if ch=='s':
+            args.append(_b64d(values[vi]));vi+=1
+        else:
+            n=int(count or 1)
+            for _ in range(n):args.append(values[vi]);vi+=1
+    return _b64e(struct.pack(fmt,*args))
+def _bytes_unpack(fmt,data):
+    import struct
+    if not re.fullmatch(r'[<>=!@]?(\d*[bBhHiIqQfd]|\d*s|x)+',fmt or ''):
+        raise ValueError('未対応の書式です: '+str(fmt))
+    out=list(struct.unpack(fmt,_b64d(data)))
+    # s はbase64文字列に戻す
+    idx=0
+    for count,ch in re.findall(r'(\d*)([bBhHiIqQfdsx])',fmt):
+        if ch=='x':continue
+        if ch=='s':out[idx]=_b64e(out[idx]);idx+=1
+        else:idx+=int(count or 1)
+    return out
+def _read_int(data,offset,size,endian,signed):
+    raw=_b64d(data)
+    return int.from_bytes(raw[int(offset):int(offset)+size],endian,signed=signed)
+def _write_int(value,size,endian,signed):
+    return _b64e(int(value).to_bytes(size,endian,signed=signed))
+def _mk_read(size,endian,signed=False):
+    return lambda data,offset:_read_int(data,offset,size,endian,signed)
+def _mk_write(size,endian,signed=False):
+    return lambda value:_write_int(value,size,endian,signed)
+API['bytes']={
+ 'from_string':lambda s:_b64e(s.encode()),
+ 'to_string':lambda b:_b64d(b).decode(),
+ 'from_list':lambda xs:_b64e(bytes(int(x)&0xFF for x in xs)),
+ 'to_list':lambda b:list(_b64d(b)),
+ 'from_hex':lambda h:_b64e(bytes.fromhex(h)),
+ 'to_hex':lambda b:_b64d(b).hex(),
+ 'from_base64':lambda b:_b64e(_b64d(b)),
+ 'to_base64':lambda b:_b64e(_b64d(b)),
+ 'length':lambda b:len(_b64d(b)),
+ 'concat':lambda parts:_b64e(b''.join(_b64d(p) for p in parts)),
+ 'slice':lambda b,start,end:_b64e(_b64d(b)[int(start):int(end)]),
+ 'get':lambda b,i:_b64d(b)[int(i)],
+ 'find':lambda b,sub:_b64d(b).find(_b64d(sub)),
+ 'contains':lambda b,sub:_b64d(sub) in _b64d(b),
+ 'replace':lambda b,old,new:_b64e(_b64d(b).replace(_b64d(old),_b64d(new))),
+ 'repeat':lambda b,n:_b64e(_b64d(b)*int(n)),
+ 'reverse':lambda b:_b64e(_b64d(b)[::-1]),
+ 'zero':lambda n:_b64e(bytes(int(n))),
+ 'xor':lambda a,b:_b64e(bytes(x^y for x,y in zip(_b64d(a),_b64d(b)))),
+ 'pack':_bytes_pack,'unpack':_bytes_unpack,
+ 'calcsize':lambda fmt:__import__('struct').calcsize(fmt),
+ 'read_int':_read_int,'write_int':_write_int,
+ 'read_u8':_mk_read(1,'little'),'write_u8':_mk_write(1,'little'),
+ 'read_i8':_mk_read(1,'little',True),'write_i8':_mk_write(1,'little',True),
+ 'read_u16le':_mk_read(2,'little'),'write_u16le':_mk_write(2,'little'),
+ 'read_u16be':_mk_read(2,'big'),'write_u16be':_mk_write(2,'big'),
+ 'read_i16le':_mk_read(2,'little',True),'write_i16le':_mk_write(2,'little',True),
+ 'read_u32le':_mk_read(4,'little'),'write_u32le':_mk_write(4,'little'),
+ 'read_u32be':_mk_read(4,'big'),'write_u32be':_mk_write(4,'big'),
+ 'read_i32le':_mk_read(4,'little',True),'write_i32le':_mk_write(4,'little',True),
+ 'read_i32be':_mk_read(4,'big',True),'write_i32be':_mk_write(4,'big',True),
+ 'read_u64le':_mk_read(8,'little'),'write_u64le':_mk_write(8,'little'),
+ 'read_u64be':_mk_read(8,'big'),'write_u64be':_mk_write(8,'big'),
+ 'read_i64le':_mk_read(8,'little',True),'write_i64le':_mk_write(8,'little',True),
+}
+def _aes_mode(mode,key_b64,iv_b64,data,encrypt,raw):
+    try:
+        from cryptography.hazmat.primitives.ciphers import Cipher,algorithms,modes
+        from cryptography.hazmat.primitives import padding as _pad
+    except ModuleNotFoundError:
+        raise ModuleNotFoundError('cryptography',name='cryptography')
+    key=_b64d(key_b64)
+    plain=_b64d(data) if raw else data.encode()
+    if mode=='ecb':m=modes.ECB()
+    elif mode=='cbc':m=modes.CBC(_b64d(iv_b64))
+    else:m=modes.CTR(_b64d(iv_b64))
+    cipher=Cipher(algorithms.AES(key),m)
+    if encrypt:
+        if mode in ('cbc','ecb'):
+            p=_pad.PKCS7(128).padder();plain=p.update(plain)+p.finalize()
+        enc=cipher.encryptor();out=enc.update(plain)+enc.finalize()
+        return _b64e(out)
+    dec=cipher.decryptor();out=dec.update(_b64d(data))+dec.finalize()
+    if mode in ('cbc','ecb'):
+        u=_pad.PKCS7(128).unpadder();out=u.update(out)+u.finalize()
+    return _b64e(out) if raw else out.decode()
+def _jwt_b64(raw):
+    import base64
+    return base64.urlsafe_b64encode(raw).rstrip(b'=').decode()
+def _jwt_unb64(s):
+    import base64
+    return base64.urlsafe_b64decode(s+'='*(-len(s)%4))
+def _jwt_sign(payload,secret):
+    import hashlib,hmac
+    head=_jwt_b64(json.dumps({'alg':'HS256','typ':'JWT'},separators=(',',':')).encode())
+    body=_jwt_b64(json.dumps(payload,separators=(',',':'),ensure_ascii=False).encode())
+    sig=hmac.new(secret.encode(),f'{head}.{body}'.encode(),hashlib.sha256).digest()
+    return f'{head}.{body}.{_jwt_b64(sig)}'
+def _jwt_verify(token,secret):
+    import hashlib,hmac
+    parts=str(token).split('.')
+    if len(parts)!=3:raise ValueError('JWTの形式が不正です')
+    head=json.loads(_jwt_unb64(parts[0]))
+    if head.get('alg')!='HS256':raise ValueError('未対応のalgです')
+    expect=hmac.new(secret.encode(),f'{parts[0]}.{parts[1]}'.encode(),hashlib.sha256).digest()
+    if not hmac.compare_digest(expect,_jwt_unb64(parts[2])):
+        raise ValueError('JWTの署名が一致しません')
+    payload=json.loads(_jwt_unb64(parts[1]))
+    if 'exp' in payload and time.time()>payload['exp']:
+        raise ValueError('JWTの有効期限切れです')
+    return payload
+API['crypto'].update({
+ 'aes_cbc_encrypt':lambda k,iv,p:_aes_mode('cbc',k,iv,p,True,False),
+ 'aes_cbc_decrypt':lambda k,iv,d:_aes_mode('cbc',k,iv,d,False,False),
+ 'aes_cbc_encrypt_bytes':lambda k,iv,p:_aes_mode('cbc',k,iv,p,True,True),
+ 'aes_cbc_decrypt_bytes':lambda k,iv,d:_aes_mode('cbc',k,iv,d,False,True),
+ 'aes_ecb_encrypt':lambda k,p:_aes_mode('ecb',k,'',p,True,False),
+ 'aes_ecb_decrypt':lambda k,d:_aes_mode('ecb',k,'',d,False,False),
+ 'aes_ecb_encrypt_bytes':lambda k,p:_aes_mode('ecb',k,'',p,True,True),
+ 'aes_ecb_decrypt_bytes':lambda k,d:_aes_mode('ecb',k,'',d,False,True),
+ 'aes_ctr_encrypt':lambda k,iv,p:_aes_mode('ctr',k,iv,p,True,False),
+ 'aes_ctr_decrypt':lambda k,iv,d:_aes_mode('ctr',k,iv,d,False,False),
+ 'aes_ctr_encrypt_bytes':lambda k,iv,p:_aes_mode('ctr',k,iv,p,True,True),
+ 'aes_ctr_decrypt_bytes':lambda k,iv,d:_aes_mode('ctr',k,iv,d,False,True),
+ 'jwt_sign':_jwt_sign,'jwt_verify':_jwt_verify,
+ 'jwt_decode':lambda t:json.loads(_jwt_unb64(str(t).split('.')[1])),
+})
+def _hmac_algo(algo,key,text):
+    import hashlib,hmac
+    return hmac.new(utf8(key),utf8(text),getattr(hashlib,algo)).hexdigest()
+API['hash'].update({
+ 'hmac_md5':lambda k,t:_hmac_algo('md5',k,t),
+ 'hmac_sha1':lambda k,t:_hmac_algo('sha1',k,t),
+ 'hmac_sha512':lambda k,t:_hmac_algo('sha512',k,t),
+ 'hash_bytes':lambda name,b:__import__('hashlib').new(name,_b64d(b)).hexdigest(),
+ 'hmac_bytes':lambda name,k,b:__import__('hmac').new(_b64d(k),_b64d(b),
+    getattr(__import__('hashlib'),name)).hexdigest(),
+})
+API['secrets']={
+ 'token_hex':lambda n:__import__('secrets').token_hex(int(n)),
+ 'token_urlsafe':lambda n:__import__('secrets').token_urlsafe(int(n)),
+ 'token_bytes':lambda n:_b64e(__import__('secrets').token_bytes(int(n))),
+ 'randbelow':lambda n:__import__('secrets').randbelow(int(n)),
+ 'choice':lambda xs:__import__('secrets').choice(xs),
+ 'compare_digest':lambda a,b:__import__('secrets').compare_digest(str(a),str(b)),
+}
+API['shlex']={
+ 'split':lambda s:__import__('shlex').split(s),
+ 'join':lambda xs:__import__('shlex').join([str(x) for x in xs]),
+ 'quote':lambda s:__import__('shlex').quote(s),
+}
+API['fnmatch']={
+ 'match':lambda name,pat:__import__('fnmatch').fnmatch(name,pat),
+ 'filter':lambda names,pat:__import__('fnmatch').filter(names,pat),
+ 'translate':lambda pat:__import__('fnmatch').translate(pat),
+}
+def _ip_parse(text):
+    import ipaddress
+    ip=ipaddress.ip_address(text)
+    return {'address':str(ip),'version':ip.version,'is_private':ip.is_private,
+            'is_loopback':ip.is_loopback,'is_global':ip.is_global,
+            'is_multicast':ip.is_multicast,'is_reserved':ip.is_reserved,
+            'compressed':ip.compressed,'exploded':ip.exploded}
+def _ip_network(text):
+    import ipaddress
+    net=ipaddress.ip_network(text,strict=False)
+    return {'network':str(net),'netmask':str(net.netmask),
+            'broadcast':str(net.broadcast_address),'num_addresses':net.num_addresses,
+            'prefixlen':net.prefixlen,'version':net.version}
+API['ipaddress']={
+ 'parse':_ip_parse,'network':_ip_network,
+ 'is_private':lambda s:__import__('ipaddress').ip_address(s).is_private,
+ 'is_loopback':lambda s:__import__('ipaddress').ip_address(s).is_loopback,
+ 'version':lambda s:__import__('ipaddress').ip_address(s).version,
+ 'contains':lambda net,ip:__import__('ipaddress').ip_address(ip) in
+    __import__('ipaddress').ip_network(net,strict=False),
+}
+def _comp(mod,text):
+    return _b64e(__import__(mod).compress(text.encode()))
+def _decomp(mod,data):
+    return __import__(mod).decompress(_b64d(data)).decode()
+API['compress']={
+ 'zlib_compress':lambda t:_comp('zlib',t),'zlib_decompress':lambda d:_decomp('zlib',d),
+ 'gzip_compress':lambda t:_comp('gzip',t),'gzip_decompress':lambda d:_decomp('gzip',d),
+ 'bz2_compress':lambda t:_comp('bz2',t),'bz2_decompress':lambda d:_decomp('bz2',d),
+ 'lzma_compress':lambda t:_comp('lzma',t),'lzma_decompress':lambda d:_decomp('lzma',d),
+}
+API['itertools']={
+ 'permutations':lambda xs,r:[list(p) for p in __import__('itertools').permutations(xs,int(r))],
+ 'combinations':lambda xs,r:[list(p) for p in __import__('itertools').combinations(xs,int(r))],
+ 'product':lambda a,b:[list(p) for p in __import__('itertools').product(a,b)],
+ 'chain':lambda a,b:list(a)+list(b),
+ 'accumulate':lambda xs:list(__import__('itertools').accumulate(xs)),
+ 'pairwise':lambda xs:[list(p) for p in __import__('itertools').pairwise(xs)],
+ 'repeat':lambda v,n:[v]*int(n),
+}
+def _xml_parse(text):
+    import xml.etree.ElementTree as ET
+    def conv(el):
+        out={'tag':el.tag,'attrs':dict(el.attrib),'text':(el.text or '').strip(),
+             'children':[conv(c) for c in el]}
+        return out
+    return conv(ET.fromstring(text))
+API['xml']={
+ 'parse':_xml_parse,
+ 'escape':lambda s:__import__('xml.sax.saxutils',fromlist=['escape']).escape(s),
+ 'unescape':lambda s:__import__('xml.sax.saxutils',fromlist=['unescape']).unescape(s),
+}
+
 # Python名エイリアス
 API['json'].update({'loads':API['json']['parse'],'dumps':API['json']['stringify']})
 API['regex'].update({'search':lambda pattern,s:(re.search(pattern,s).group(0) if re.search(pattern,s) else None),'match':API['regex']['matches'],

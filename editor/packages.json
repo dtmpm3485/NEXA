@@ -43,6 +43,56 @@
     "dispose",
     "functions"
   ],
+  "bytes": [
+    "from_string",
+    "to_string",
+    "from_list",
+    "to_list",
+    "from_hex",
+    "to_hex",
+    "from_base64",
+    "to_base64",
+    "length",
+    "concat",
+    "slice",
+    "get",
+    "find",
+    "contains",
+    "replace",
+    "repeat",
+    "reverse",
+    "zero",
+    "xor",
+    "pack",
+    "unpack",
+    "calcsize",
+    "read_int",
+    "write_int",
+    "read_u8",
+    "write_u8",
+    "read_i8",
+    "write_i8",
+    "read_u16le",
+    "write_u16le",
+    "read_u16be",
+    "write_u16be",
+    "read_i16le",
+    "write_i16le",
+    "read_u32le",
+    "write_u32le",
+    "read_u32be",
+    "write_u32be",
+    "read_i32le",
+    "write_i32le",
+    "read_i32be",
+    "write_i32be",
+    "read_u64le",
+    "write_u64le",
+    "read_u64be",
+    "write_u64be",
+    "read_i64le",
+    "write_i64le"
+  ],
   "calendar": [
     "leap",
     "weekday",
@@ -115,6 +165,16 @@
     "dispose",
     "functions"
   ],
+  "compress": [
+    "zlib_compress",
+    "zlib_decompress",
+    "gzip_compress",
+    "gzip_decompress",
+    "bz2_compress",
+    "bz2_decompress",
+    "lzma_compress",
+    "lzma_decompress"
+  ],
   "convert": [
     "integer",
     "float",
@@ -151,7 +211,22 @@
     "aes_gcm_decrypt",
     "rsa_keypair",
     "rsa_sign",
-    "rsa_verify"
+    "rsa_verify",
+    "aes_cbc_encrypt",
+    "aes_cbc_decrypt",
+    "aes_cbc_encrypt_bytes",
+    "aes_cbc_decrypt_bytes",
+    "aes_ecb_encrypt",
+    "aes_ecb_decrypt",
+    "aes_ecb_encrypt_bytes",
+    "aes_ecb_decrypt_bytes",
+    "aes_ctr_encrypt",
+    "aes_ctr_decrypt",
+    "aes_ctr_encrypt_bytes",
+    "aes_ctr_decrypt_bytes",
+    "jwt_sign",
+    "jwt_verify",
+    "jwt_decode"
   ],
   "csv": [
     "parse",
@@ -163,7 +238,9 @@
     "parse_delim",
     "stringify_delim",
     "read_dicts_file",
-    "write_dicts_file"
+    "write_dicts_file",
+    "loads",
+    "dumps"
   ],
   "date": [
     "add",
@@ -217,6 +294,8 @@
     "functions"
   ],
   "discord": [
+    "Bot",
+    "bot",
     "me",
     "send",
     "recent",
@@ -448,6 +527,7 @@
     "render_template",
     "sign_cookie",
     "verify_cookie",
+    "FastAPI",
     "new_app",
     "route",
     "get_route",
@@ -487,6 +567,7 @@
     "render_template",
     "sign_cookie",
     "verify_cookie",
+    "Flask",
     "new_app",
     "route",
     "get_route",
@@ -503,6 +584,11 @@
     "static_files",
     "set_cookie",
     "openapi"
+  ],
+  "fnmatch": [
+    "match",
+    "filter",
+    "translate"
   ],
   "fractions": [
     "reduce",
@@ -606,7 +692,12 @@
     "sha3_256",
     "blake2b",
     "hmac_sha256",
-    "file_sha256"
+    "file_sha256",
+    "hmac_md5",
+    "hmac_sha1",
+    "hmac_sha512",
+    "hash_bytes",
+    "hmac_bytes"
   ],
   "heap": [
     "largest",
@@ -670,6 +761,23 @@
     "dispose",
     "functions"
   ],
+  "ipaddress": [
+    "parse",
+    "network",
+    "is_private",
+    "is_loopback",
+    "version",
+    "contains"
+  ],
+  "itertools": [
+    "permutations",
+    "combinations",
+    "product",
+    "chain",
+    "accumulate",
+    "pairwise",
+    "repeat"
+  ],
   "json": [
     "parse",
     "stringify",
@@ -679,7 +787,9 @@
     "read_file",
     "write_file",
     "get_path",
-    "merge"
+    "merge",
+    "loads",
+    "dumps"
   ],
   "logging": [
     "set_level",
@@ -936,7 +1046,10 @@
     "choices",
     "boolean",
     "bytes_base64",
-    "gauss"
+    "gauss",
+    "randint",
+    "random",
+    "uniform"
   ],
   "regex": [
     "matches",
@@ -949,7 +1062,12 @@
     "count",
     "groups",
     "named_groups",
-    "find_iter"
+    "find_iter",
+    "search",
+    "match",
+    "sub",
+    "findall",
+    "fullmatch"
   ],
   "requests": [
     "response",
@@ -979,6 +1097,19 @@
     "prop",
     "dispose",
     "functions"
+  ],
+  "secrets": [
+    "token_hex",
+    "token_urlsafe",
+    "token_bytes",
+    "randbelow",
+    "choice",
+    "compare_digest"
+  ],
+  "shlex": [
+    "split",
+    "join",
+    "quote"
   ],
   "sqlite": [
     "execute",
@@ -1146,6 +1277,7 @@
     "send_document_file",
     "send_audio_file",
     "send_video_file",
+    "Bot",
     "new_bot",
     "on",
     "command",
@@ -1186,7 +1318,10 @@
     "now_tz",
     "parts",
     "add_days",
-    "weekday"
+    "weekday",
+    "time",
+    "strftime",
+    "strptime"
   ],
   "toml": [
     "parse",
@@ -1257,6 +1392,11 @@
     "close_client",
     "stop_server",
     "clients"
+  ],
+  "xml": [
+    "parse",
+    "escape",
+    "unescape"
   ],
   "yaml": [
     "parse",

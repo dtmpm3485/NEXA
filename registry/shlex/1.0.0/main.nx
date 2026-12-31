@@ -1,0 +1,3 @@
+fn split(a) { return __host("shlex.split", [a]) }
+fn join(a) { return __host("shlex.join", [a]) }
+fn quote(a) { return __host("shlex.quote", [a]) }

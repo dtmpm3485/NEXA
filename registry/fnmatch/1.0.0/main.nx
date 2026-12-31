@@ -1,0 +1,3 @@
+fn match(a, b) { return __host("fnmatch.match", [a, b]) }
+fn filter(a, b) { return __host("fnmatch.filter", [a, b]) }
+fn translate(a) { return __host("fnmatch.translate", [a]) }

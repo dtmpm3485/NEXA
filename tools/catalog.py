@@ -7,7 +7,7 @@ docs=['# ライブラリ関数一覧','', '各行は import "pkg:名前" as 別�
       'discord は REST の主要操作に加え、api(method,path,data) で任意の Discord API エンドポイントを呼べます。','']
 for pkg,functions in API.items():
     version='1.4.0' if pkg=='discord' else '1.0.0' if pkg in {
-        'process','crypto','logging','args','tasks'} else '1.3.0' if pkg in {
+        'process','logging','args','tasks','bytes','secrets','shlex','fnmatch','ipaddress','compress','itertools','xml'} else '1.1.0' if pkg=='crypto' else '1.2.0' if pkg=='hash' else '1.3.0' if pkg in {
         'tcp','http'} else '1.2.0' if pkg in {
         'csv','json','regex','time','sqlite','websocket','math','fs'} else '1.1.0'
     path=root/'registry'/pkg/version;path.mkdir(parents=True,exist_ok=True)

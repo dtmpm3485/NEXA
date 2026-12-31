@@ -1,0 +1,8 @@
+fn zlib_compress(a) { return __host("compress.zlib_compress", [a]) }
+fn zlib_decompress(a) { return __host("compress.zlib_decompress", [a]) }
+fn gzip_compress(a) { return __host("compress.gzip_compress", [a]) }
+fn gzip_decompress(a) { return __host("compress.gzip_decompress", [a]) }
+fn bz2_compress(a) { return __host("compress.bz2_compress", [a]) }
+fn bz2_decompress(a) { return __host("compress.bz2_decompress", [a]) }
+fn lzma_compress(a) { return __host("compress.lzma_compress", [a]) }
+fn lzma_decompress(a) { return __host("compress.lzma_decompress", [a]) }
