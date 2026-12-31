@@ -1,7 +1,7 @@
 # NEXA 使い方ガイド
 
 NEXA は「Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さ」を目指す自作プログラミング言語です。
-本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1154関数のライブラリが付属します。
+本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1172関数のライブラリが付属します。
 
 - [インストール](#インストール)
 - [ターミナルでの使い方](#ターミナルでの使い方)
@@ -283,9 +283,32 @@ print(util.add(1, 2))
 
 import文はファイルの先頭に書きます。
 
+## Python表記
+
+Pythonと同じ書き方が使えます。
+
+```nexa
+import json
+import re
+import random
+
+def greet(name) {
+    if name == None { return "名無し" }
+    elif name == "x" { return "エックス" }
+    else { return "こんにちは " + name }
+}
+print(True and not False, len([1, 2, 3]), str(42))
+print(json.loads(json.dumps({a: 1})).a)
+print(re.search("l+", "hello"), random.randint(1, 6))
+```
+
+- `def` / `elif` / `True` / `False` / `None` / `and` / `or` / `not`
+- `import discord` 形式（`import "pkg:discord" as discord` と同じ）。`re`→regex、`os`→env、`sys`→system、`sqlite3`→sqlite、`subprocess`→process、`pathlib`→path、`datetime`→date、`urllib`→url も変換されます
+- 関数名もPython式: `json.loads/dumps`、`re.search/match/sub/findall`、`random.randint/random/uniform`、`time.time/strftime/strptime`
+
 ## パッケージの使い方
 
-`pkg:` で付属パッケージを読み込みます。67パッケージ・1154関数あります。
+`pkg:` で付属パッケージを読み込みます。67パッケージ・1172関数あります。
 全一覧は [LIBRARIES.md](LIBRARIES.md)、関数リファレンスは [API.md](API.md) を見てください。
 
 ```nexa
@@ -350,37 +373,36 @@ bot.run()
 ## Telegram Bot
 
 ```nexa
-import "pkg:telegram" as tg
+import telegram
 
-let bot = tg.new_bot()
-bot = tg.command(bot, "start", ctx => { tg.ctx_reply(ctx, "はじめまして") return true })
-tg.run_polling(bot)
+let bot = telegram.Bot()
+bot.command("start", ctx => ctx.reply("はじめまして"))
+bot.on("message", m => m.reply(m.text))
+bot.run_polling()
 ```
 
-トークンは環境変数 `TELEGRAM_BOT_TOKEN` です。Webhook受信は `tg.run_webhook(bot, 8080)`。
-低レベルAPIは55関数＋ `tg.api(method, params)` でBot API全メソッドに届きます。
+トークンは環境変数 `TELEGRAM_BOT_TOKEN` です。`ctx.reply / ctx.send / ctx.args / ctx.chat_id` が使えます。
 
 ## Webアプリ
 
-flask / fastapi パッケージで動的ルートが書けます。ハンドラは並行実行されるので、重い処理があっても他が止まりません。
+Flask / FastAPI と同じ書き方です。辞書を返すとJSON、文字列を返すとHTMLになります。
 
 ```nexa
-import "pkg:flask" as web
+import flask
 
-let app = web.new_app()
-app = web.get_route(app, "/hello/<name>", req => web.json_response({hello: req.params.name, query: req.query}))
-app = web.post_route(app, "/echo", req => web.text_response(req.body))
-web.run_app(app, 8000)
+let app = flask.Flask("app")
+app.get("/hello/<name>", req => { return {hello: req.params.name, q: req.query} })
+app.post("/echo", req => req.body)
+app.run(8000)
 ```
 
 ```bash
 nexa app.nx
-# 別ターミナルで
 curl "http://127.0.0.1:8000/hello/nexa?x=1"
 ```
 
-パスパラメータは `<name>` 形式です（`{name}` は文字列補間と衝突するため使えません）。
-ミドルウェア `web.use(app, handler)`、静的ファイル `web.static_files(app, "/static", "public")`、Cookie、OpenAPI生成 `web.openapi(app, "タイトル")` もあります。
+`req.params / req.query / req.body / req.method / req.headers`、`req.json()` が使えます。
+パスパラメータは `<name>` 形式です（`{name}` は文字列補間と衝突するため）。
 
 ## numpy / pandas
 

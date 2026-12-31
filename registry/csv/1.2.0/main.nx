@@ -8,3 +8,5 @@ fn parse_delim(a, b) { return __host("csv.parse_delim", [a, b]) }
 fn stringify_delim(a, b) { return __host("csv.stringify_delim", [a, b]) }
 fn read_dicts_file(a) { return __host("csv.read_dicts_file", [a]) }
 fn write_dicts_file(a, b, c) { return __host("csv.write_dicts_file", [a, b, c]) }
+fn loads(a) { return __host("csv.loads", [a]) }
+fn dumps(a) { return __host("csv.dumps", [a]) }

@@ -54,6 +54,7 @@ fn send_photo_file(c,p,t) => __host("telegram.send_photo_file", [c,p,t])
 fn send_document_file(c,p,t) => __host("telegram.send_document_file", [c,p,t])
 fn send_audio_file(c,p,t) => __host("telegram.send_audio_file", [c,p,t])
 fn send_video_file(c,p,t) => __host("telegram.send_video_file", [c,p,t])
+fn Bot() => __host("telegram.Bot", [])
 // Telegram Bot framework layer (registration-function form).
 fn new_bot() { return {handlers: {}, commands: {}, callbacks: {}} }
 fn on(bot, name, handler) { let h = bot.handlers h[name] = handler bot.handlers = h return bot }

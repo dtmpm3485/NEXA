@@ -20,6 +20,7 @@ fn parse_multipart(body,content_type) => __host("fastapi.parse_multipart", [body
 fn render_template(template,values) => __host("fastapi.render_template", [template,values])
 fn sign_cookie(secret,value) => __host("fastapi.sign_cookie", [secret,value])
 fn verify_cookie(secret,signed) => __host("fastapi.verify_cookie", [secret,signed])
+fn FastAPI() => __host("fastapi.FastAPI", [])
 import "pkg:fs" as fslib
 // Dynamic web framework layer: route handlers receive a request dict.
 fn new_app() { return {routes: [], middleware: []} }

@@ -9,3 +9,8 @@ fn count(a, b) { return __host("regex.count", [a, b]) }
 fn groups(a, b) { return __host("regex.groups", [a, b]) }
 fn named_groups(a, b) { return __host("regex.named_groups", [a, b]) }
 fn find_iter(a, b) { return __host("regex.find_iter", [a, b]) }
+fn search(a, b) { return __host("regex.search", [a, b]) }
+fn match(a, b) { return __host("regex.match", [a, b]) }
+fn sub(a, b, c) { return __host("regex.sub", [a, b, c]) }
+fn findall(a, b) { return __host("regex.findall", [a, b]) }
+fn fullmatch(a, b) { return __host("regex.fullmatch", [a, b]) }

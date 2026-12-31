@@ -43,12 +43,17 @@ def _make_callback(cid):
         sock,stream=_channel['sock'],_channel['stream']
         payload=b'C'+encode(cid)+encode([convert_callback_arg(a) for a in args])
         sock.sendall(struct.pack('=I',len(payload))+payload)
-        header=stream.read(4)
-        if not header:raise ValueError('コールバック接続終了')
-        size=struct.unpack('=I',header)[0]
-        frame=stream.read(size)
-        if frame[:1]==b'E':raise ValueError(decode(io.BytesIO(frame[1:])))
-        return decode(io.BytesIO(frame[1:]))
+        while True:
+            header=stream.read(4)
+            if not header:raise ValueError('コールバック接続終了')
+            size=struct.unpack('=I',header)[0]
+            frame=stream.read(size)
+            if frame[:1]==b'E':raise ValueError(decode(io.BytesIO(frame[1:])))
+            if frame[:1]==b'R':return decode(io.BytesIO(frame[1:]))
+            # コールバック実行中の入れ子ホスト呼び出しに応答する
+            f=io.BytesIO(frame);op=decode(f);nested=decode(f)
+            result=_execute(op,nested)
+            sock.sendall(struct.pack('=I',len(result))+result)
     return callback
 def convert_callback_arg(v):
     try:
@@ -1267,7 +1272,12 @@ def discord_attr(handle,name):
                 'channel_id':event.get('channel_id',''),'guild_id':event.get('guild_id',''),
                 'author_id':event.get('author_id',''),'id':event.get('id',''),'name':event.get('name','')}
         if name in values:return values[name]
-    if key in _bots and name=='prefix':return _bots[key]['prefix']
+    if key in _bots:
+        if name=='prefix':return _bots[key]['prefix']
+        if name in ('command','slash_command','slash','event','on','every','run'):
+            return {'__method__':name,'__handle__':handle}
+    if key in _ctxs and name in ('send','reply','defer','followup'):
+        return {'__method__':name,'__handle__':handle}
     raise ValueError(f'{name} はありません')
 
 API={
@@ -1904,6 +1914,35 @@ API['discord'].update({'oauth_url':_discord_oauth_url,'oauth_token':_discord_oau
 API['http'].update({'post_multipart':_http_multipart,'stream_to_file':_http_stream,
  'retry_get':_http_retry_get})
 
+# Python名エイリアス
+API['json'].update({'loads':API['json']['parse'],'dumps':API['json']['stringify']})
+API['regex'].update({'search':lambda pattern,s:(re.search(pattern,s).group(0) if re.search(pattern,s) else None),'match':API['regex']['matches'],
+ 'sub':API['regex']['replace'],'findall':API['regex']['find_all'],'fullmatch':API['regex']['full_match']})
+API['random'].update({'randint':API['random']['integer'],'random':API['random']['unit'],
+ 'uniform':API['random']['float_range']})
+API['time'].update({'time':API['time']['now'],'strftime':API['time']['format'],
+ 'strptime':API['time']['parse']})
+API['csv'].update({'loads':API['csv']['parse'],'dumps':API['csv']['stringify']})
+
+def _execute(op,args):
+    pkg=op.split('.')[0] if isinstance(op,str) else ''
+    try:
+        pkg,fn=op.split('.')
+        if pkg in API:
+            result=encode(API[pkg][fn](*args))
+        else:
+            if 'extensions' not in sys.modules:
+                sys.path.insert(0,str(Path.home()/'.local/share/nexa'/('py%d.%d'%sys.version_info[:2])))
+                sys.path.insert(0,str(Path(__file__).resolve().parent))
+            from extensions import EXTRA
+            result=encode(EXTRA[pkg][fn](*args))
+        if len(result)>MAX:raise ValueError('応答サイズ上限')
+        return result
+    except ModuleNotFoundError as e:
+        return b'e'+encode(f'{op}: {e.name} が必要です。nexa extras {pkg}')[1:]
+    except Exception as e:
+        text=str(e) if type(e)==ValueError else type(e).__name__+': '+str(e)
+        return b'e'+encode(str(op)+': '+text)[1:]
 def serve(fd):
     sock=Pipe() if fd=="pipes" else socket.socket(fileno=fd)
     with sock,sock.makefile('rb') as stream:
@@ -1914,24 +1953,8 @@ def serve(fd):
             size=struct.unpack('=I',header)[0]
             if size>MAX:break
             f=io.BytesIO(stream.read(size))
-            op=''
-            try:
-                op=decode(f);args=decode(f)
-                pkg,fn=op.split('.')
-                if pkg in API:
-                    result=encode(API[pkg][fn](*args))
-                else:
-                    if 'extensions' not in sys.modules:
-                        sys.path.insert(0,str(Path.home()/'.local/share/nexa'/('py%d.%d'%sys.version_info[:2])))
-                        sys.path.insert(0,str(Path(__file__).resolve().parent))
-                    from extensions import EXTRA
-                    result=encode(EXTRA[pkg][fn](*args))
-                if len(result)>MAX:raise ValueError('応答サイズ上限')
-            except ModuleNotFoundError as e:
-                b=b'e'+encode(f'{op}: {e.name} が必要です。nexa extras {pkg}')[1:]
-            except Exception as e:
-                text=str(e) if type(e)==ValueError else type(e).__name__+': '+str(e)
-                result=b'e'+encode(str(op)+': '+text)[1:]
+            op=decode(f);args=decode(f)
+            result=_execute(op,args)
             sock.sendall(struct.pack('=I',len(result))+result)
     disconnect()
     for conn in dbs.values():conn.close()

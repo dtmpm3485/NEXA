@@ -840,6 +840,118 @@ for _pkg in MODULES:
          '__attr__':partial(_dunder_attr,_pkg),'__method__':partial(_dunder_method,_pkg),
          '__setindex__':partial(_dunder_setindex,_pkg),'__len__':partial(_dunder_len,_pkg),
          '__slice__':partial(_dunder_slice,_pkg)})
+# --- Python風オブジェクト: telegram.Bot / flask.Flask / fastapi.FastAPI ---
+class _TgCtx:
+    def __init__(self,update,args):
+        self.update=update;self.args=args
+        msg=update.get('message') or update.get('callback_query',{}).get('message') or {}
+        self.chat_id=str((msg.get('chat') or {}).get('id',''))
+        self.text=msg.get('text','')
+        self.from_id=str(((update.get('message') or {}).get('from') or {}).get('id',''))
+    def reply(self,text):
+        return tg('sendMessage',chat_id=self.chat_id,text=str(text),
+                  reply_to_message_id=(self.update.get('message') or {}).get('message_id'))
+    def send(self,text):
+        return tg('sendMessage',chat_id=self.chat_id,text=str(text))
+class _TgBot:
+    def __init__(self):
+        self.commands={};self.handlers={};self.callbacks={}
+    def command(self,name,fn):
+        self.commands[name.lstrip('/')]=fn;return True
+    def on(self,name,fn):
+        self.handlers[name]=fn;return True
+    def event(self,name,fn):
+        self.handlers[name]=fn;return True
+    def callback(self,data,fn):
+        self.callbacks[data]=fn;return True
+    def _dispatch(self,update):
+        if 'callback_query' in update:
+            data=update['callback_query'].get('data','')
+            fn=self.callbacks.get(data) or self.handlers.get('callback')
+            if fn:fn(_register(_TgCtx(update,[]),'telegram'))
+            tg('answerCallbackQuery',callback_query_id=update['callback_query']['id'])
+            return
+        msg=update.get('message') or {}
+        text=msg.get('text','')
+        if text.startswith('/'):
+            parts=text[1:].split()
+            if parts and parts[0].split('@')[0] in self.commands:
+                self.commands[parts[0].split('@')[0]](_register(_TgCtx(update,parts[1:]),'telegram'))
+                return
+        fn=self.handlers.get('message') or self.handlers.get('on_message')
+        if fn:fn(_register(_TgCtx(update,[]),'telegram'))
+    def run_polling(self):
+        offset=0
+        while True:
+            result=tg('getUpdates',offset=offset,timeout=30)
+            for update in result.get('result',[]):
+                offset=update['update_id']+1
+                try:self._dispatch(update)
+                except Exception as exc:print('handler error:',exc,flush=True)
+    def run(self):
+        return self.run_polling()
+def _tg_bot():
+    return _register(_TgBot(),'telegram')
+class _WebReq:
+    def __init__(self,event,params):
+        self.method=event['method'];self.path=event['path'];self.query=event['query']
+        self.headers=event['headers'];self.body=event['body'];self.params=params
+    def json(self):
+        return json.loads(self.body) if self.body else {}
+class _WebApp:
+    def __init__(self,name='app'):
+        self.name=name;self.routes=[];self.middlewares=[]
+    def route(self,path,fn):
+        self.routes.append((None,path,fn));return True
+    def get(self,path,fn):
+        self.routes.append(('GET',path,fn));return True
+    def post(self,path,fn):
+        self.routes.append(('POST',path,fn));return True
+    def use(self,fn):
+        self.middlewares.append(fn);return True
+    def _match(self,pattern,path):
+        pp=pattern.strip('/').split('/') if pattern.strip('/') else []
+        ap=path.strip('/').split('/') if path.strip('/') else []
+        if len(pp)!=len(ap):return None
+        params={}
+        for want,got in zip(pp,ap):
+            if want.startswith('<') and want.endswith('>'):
+                params[want[1:-1]]=got
+            elif want!=got:
+                return None
+        return params
+    def run(self,port):
+        web_listen(int(port))
+        while True:
+            event=web_next(1000)
+            if event is None:continue
+            status,body,ctype=404,'not found','text/plain'
+            for verb,pattern,fn in self.routes:
+                if verb and verb!=event['method']:continue
+                params=self._match(pattern,event['path'])
+                if params is None:continue
+                try:
+                    result=fn(_register(_WebReq(event,params),'flask'))
+                    if isinstance(result,dict) and 'status' in result and 'body' in result:
+                        status,body=result['status'],result['body']
+                        ctype=result.get('content_type','text/plain')
+                    elif isinstance(result,(dict,list)):
+                        status,body,ctype=200,json.dumps(result,ensure_ascii=False),'application/json'
+                    else:
+                        status,body,ctype=200,str(result),'text/html'
+                except Exception as exc:
+                    status,body,ctype=500,str(exc),'text/plain'
+                break
+            web_respond(event['id'],status,body,ctype)
+def _flask_app(name):
+    return _register(_WebApp(name),'flask')
+def _fastapi_app():
+    return _register(_WebApp('app'),'fastapi')
+EXTRA['telegram'].update({'Bot':_tg_bot,
+ '__method__':partial(_dunder_method,'telegram'),'__attr__':partial(_dunder_attr,'telegram')})
+EXTRA['flask'].update({'Flask':_flask_app})
+EXTRA['fastapi'].update({'FastAPI':_fastapi_app})
+
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
     docs=['# 追加ライブラリ','','引数は位置順です。追加のPython依存が必要なものは nexa extras パッケージ名 でインストールできます。','',

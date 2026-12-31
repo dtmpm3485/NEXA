@@ -20,6 +20,7 @@ fn parse_multipart(body,content_type) => __host("flask.parse_multipart", [body,c
 fn render_template(template,values) => __host("flask.render_template", [template,values])
 fn sign_cookie(secret,value) => __host("flask.sign_cookie", [secret,value])
 fn verify_cookie(secret,signed) => __host("flask.verify_cookie", [secret,signed])
+fn Flask(name) => __host("flask.Flask", [name])
 import "pkg:fs" as fslib
 // Dynamic web framework layer: route handlers receive a request dict.
 fn new_app() { return {routes: [], middleware: []} }

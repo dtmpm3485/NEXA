@@ -9,3 +9,6 @@ fn choices(a, b) { return __host("random.choices", [a, b]) }
 fn boolean(a) { return __host("random.boolean", [a]) }
 fn bytes_base64(a) { return __host("random.bytes_base64", [a]) }
 fn gauss(a, b) { return __host("random.gauss", [a, b]) }
+fn randint(a, b) { return __host("random.randint", [a, b]) }
+fn random() { return __host("random.random", []) }
+fn uniform(a, b) { return __host("random.uniform", [a, b]) }

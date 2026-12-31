@@ -462,6 +462,7 @@ Flask/FastAPI は new_app / route / run_app のフレームワーク層で動的
 - `telegram.send_document_file(c,p,t)`
 - `telegram.send_audio_file(c,p,t)`
 - `telegram.send_video_file(c,p,t)`
+- `telegram.Bot()`
 - フレームワーク層は LIBRARIES.md を参照
 
 ## flask （追加導入）
@@ -487,6 +488,7 @@ Flask/FastAPI は new_app / route / run_app のフレームワーク層で動的
 - `flask.render_template(template,values)`
 - `flask.sign_cookie(secret,value)`
 - `flask.verify_cookie(secret,signed)`
+- `flask.Flask(name)`
 - フレームワーク層は LIBRARIES.md を参照
 
 ## fastapi （追加導入）
@@ -512,6 +514,7 @@ Flask/FastAPI は new_app / route / run_app のフレームワーク層で動的
 - `fastapi.render_template(template,values)`
 - `fastapi.sign_cookie(secret,value)`
 - `fastapi.verify_cookie(secret,signed)`
+- `fastapi.FastAPI()`
 - フレームワーク層は LIBRARIES.md を参照
 
 ## numpy （追加導入）

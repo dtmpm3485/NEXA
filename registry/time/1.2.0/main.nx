@@ -13,3 +13,6 @@ fn now_tz(a) { return __host("time.now_tz", [a]) }
 fn parts(a, b) { return __host("time.parts", [a, b]) }
 fn add_days(a, b) { return __host("time.add_days", [a, b]) }
 fn weekday(a, b) { return __host("time.weekday", [a, b]) }
+fn time() { return __host("time.time", []) }
+fn strftime(a, b) { return __host("time.strftime", [a, b]) }
+fn strptime(a, b) { return __host("time.strptime", [a, b]) }

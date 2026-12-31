@@ -84,7 +84,31 @@ void lex(string src){
                 if(c=='.'&&src[i]=='=')++i;
             }else if(string("+-*/%(){}[];,=:<>!.|").find(c)==string::npos)fail("使用できない文字です");
         }
-        tokens.push_back({src.substr(b,i-b),line});
+        string word=src.substr(b,i-b);
+        // Python表記のエイリアス
+        if(word=="True")word="true";
+        else if(word=="False")word="false";
+        else if(word=="None")word="null";
+        else if(word=="def")word="fn";
+        else if(word=="and")word="&&";
+        else if(word=="or")word="||";
+        else if(word=="not")word="!";
+        else if(word=="elif"){tokens.push_back({"else",line});word="if";}
+        tokens.push_back({word,line});
+    }
+    // Python風import: import discord / import discord as d
+    for(size_t k=0;k+1<tokens.size();k++){
+        if(tokens[k].s=="import"&&letterWidth(tokens[k+1].s,0)){
+            string pkg=tokens[k+1].s;
+            static const map<string,string> pyAlias={{"re","regex"},{"os","env"},{"sys","system"},{"sqlite3","sqlite"},{"subprocess","process"},{"pathlib","path"},{"datetime","date"},{"urllib","url"}};
+            string orig=pkg;
+            if(pyAlias.count(pkg))pkg=pyAlias.at(pkg);
+            bool hasAs=k+3<tokens.size()&&tokens[k+2].s=="as";
+            string alias=hasAs?tokens[k+3].s:orig;
+            vector<Token> repl={{"import",tokens[k].line},{"\"pkg:"+pkg+"\"",tokens[k].line},{"as",tokens[k].line},{alias,tokens[k].line}};
+            tokens.erase(tokens.begin()+k,tokens.begin()+k+(hasAs?4:2));
+            tokens.insert(tokens.begin()+k,repl.begin(),repl.end());
+        }
     }
     tokens.push_back({"",line});
 }

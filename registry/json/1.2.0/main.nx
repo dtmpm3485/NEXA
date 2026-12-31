@@ -7,3 +7,5 @@ fn read_file(a) { return __host("json.read_file", [a]) }
 fn write_file(a, b) { return __host("json.write_file", [a, b]) }
 fn get_path(a, b) { return __host("json.get_path", [a, b]) }
 fn merge(a, b) { return __host("json.merge", [a, b]) }
+fn loads(a) { return __host("json.loads", [a]) }
+fn dumps(a) { return __host("json.dumps", [a]) }

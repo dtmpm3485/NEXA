@@ -244,6 +244,8 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `json.write_file(a, b)`
 - `json.get_path(a, b)`
 - `json.merge(a, b)`
+- `json.loads(a)`
+- `json.dumps(a)`
 
 ## sqlite
 
@@ -310,6 +312,9 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `time.parts(a, b)`
 - `time.add_days(a, b)`
 - `time.weekday(a, b)`
+- `time.time()`
+- `time.strftime(a, b)`
+- `time.strptime(a, b)`
 
 ## random
 
@@ -324,6 +329,9 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `random.boolean(a)`
 - `random.bytes_base64(a)`
 - `random.gauss(a, b)`
+- `random.randint(a, b)`
+- `random.random()`
+- `random.uniform(a, b)`
 
 ## uuid
 
@@ -496,6 +504,8 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `csv.stringify_delim(a, b)`
 - `csv.read_dicts_file(a)`
 - `csv.write_dicts_file(a, b, c)`
+- `csv.loads(a)`
+- `csv.dumps(a)`
 
 ## regex
 
@@ -510,6 +520,11 @@ Botフレームワーク層: new_bot / on / command / slash_command / component 
 - `regex.groups(a, b)`
 - `regex.named_groups(a, b)`
 - `regex.find_iter(a, b)`
+- `regex.search(a, b)`
+- `regex.match(a, b)`
+- `regex.sub(a, b, c)`
+- `regex.findall(a, b)`
+- `regex.fullmatch(a, b)`
 
 ## process
 
