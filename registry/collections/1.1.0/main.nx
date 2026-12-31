@@ -1,0 +1,23 @@
+fn sort(a) { return __host("collections.sort", [a]) }
+fn reverse(a) { return __host("collections.reverse", [a]) }
+fn keys(a) { return __host("collections.keys", [a]) }
+fn values(a) { return __host("collections.values", [a]) }
+fn has(a, b) { return __host("collections.has", [a, b]) }
+fn unique(a) { return __host("collections.unique", [a]) }
+fn count(a, b) { return __host("collections.count", [a, b]) }
+fn flatten(a) { return __host("collections.flatten", [a]) }
+fn chunk(a, b) { return __host("collections.chunk", [a, b]) }
+fn enumerate(a) { return __host("collections.enumerate", [a]) }
+fn sort_by_key(a, b) { return __host("collections.sort_by_key", [a, b]) }
+fn group_by_key(a, b) { return __host("collections.group_by_key", [a, b]) }
+fn get(a, b, c) { return __host("collections.get", [a, b, c]) }
+fn merge(a, b) { return __host("collections.merge", [a, b]) }
+fn pick(a, b) { return __host("collections.pick", [a, b]) }
+fn omit(a, b) { return __host("collections.omit", [a, b]) }
+fn entries(a) { return __host("collections.entries", [a]) }
+fn from_entries(a) { return __host("collections.from_entries", [a]) }
+fn contains(a, b) { return __host("collections.contains", [a, b]) }
+fn index_of(a, b) { return __host("collections.index_of", [a, b]) }
+fn min(a) { return __host("collections.min", [a]) }
+fn max(a) { return __host("collections.max", [a]) }
+fn sum(a) { return __host("collections.sum", [a]) }

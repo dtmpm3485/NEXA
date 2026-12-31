@@ -1,0 +1,9 @@
+fn upper(a) { return __host("strings.upper", [a]) }
+fn lower(a) { return __host("strings.lower", [a]) }
+fn trim(a) { return __host("strings.trim", [a]) }
+fn replace(a, b, c) { return __host("strings.replace", [a, b, c]) }
+fn split(a, b) { return __host("strings.split", [a, b]) }
+fn join(a, b) { return __host("strings.join", [a, b]) }
+fn length(a) { return __host("strings.length", [a]) }
+fn contains(a, b) { return __host("strings.contains", [a, b]) }
+fn starts(a, b) { return __host("strings.starts", [a, b]) }

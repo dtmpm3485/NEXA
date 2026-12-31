@@ -1,0 +1,1015 @@
+const char embedded[]=R"NEXA(
+#include <cmath>
+#include <random>
+#include <memory>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <iomanip>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <variant>
+#include <vector>
+#include <mutex>
+#include <functional>
+using namespace std;
+using I=int64_t;
+enum Op {NUM,GET,SET,ADD,SUB,MUL,DIV,MOD,EQ,NE,LT,LE,GT,GE,JZ,JMP,CALL,RET,PRINT,TXT,END,
+    STR,REAL,BOOL,LIST,DICT,INDEX,STORE,LENGTH,INPUT,READ,WRITE,CONVERT,DISCARD,CHECK,LOCAL_INDEX,FILL,FOREIGN,HOST,INFER_CHECK,FAST,LAUNCH,WAIT_ONE,WAIT_ALL,DONE,WORKER,PAUSE_MS,PROTECT,UNPROTECT,RAISE,
+    NIL,NOTV,TRUTH,OR_JUMP,AND_JUMP,COALESCE,SAFE_INDEX,SAFE_SKIP,DUP,
+    PUSH_ITEM,POP_ITEM,CHANCE,MAKE_FN,INVOKE,IS_MATCH,TO_ITER,PROP,OUTPUT,SLEEP_SEC,RAND_INT,TIME_NOW};
+struct Ins {Op op; I a; int n;};
+struct Task;
+struct Closure;
+struct Value;
+using List=vector<Value>;
+using Dict=map<string,Value>;
+struct Value {
+    template<class T> using Storage=conditional_t<is_arithmetic_v<T>,T,shared_ptr<T>>;
+    variant<I,double,bool,Storage<string>,Storage<List>,Storage<Dict>,Storage<Task>,monostate,Storage<Closure>> data;
+    Value():data(I(0)){}
+    Value(nullptr_t):data(monostate{}){}
+    bool nil()const{return holds_alternative<monostate>(data);}
+    template<class T> static Storage<T> store(T&& t){
+        if constexpr(is_arithmetic_v<T>)return t;
+        else return make_shared<T>(move(t));
+    }
+    template<class T> Value(T t):data(store(move(t))){}
+    template<class T> bool is()const{return holds_alternative<Storage<T>>(data);}
+    template<class T> const T& as()const {
+        if(!is<T>())throw runtime_error("型が違います");
+        if constexpr(is_arithmetic_v<T>)return get<T>(data);
+        else return *get<Storage<T>>(data);
+    }
+    // Preserve independent assignment semantics, sharing untouched children.
+    template<class T> T& edit(){
+        auto &p=get<Storage<T>>(data);
+        if(!p.unique())p=make_shared<T>(*p);
+        return *p;
+    }
+    bool truth()const {
+        if(nil())return false;
+        if(is<bool>())return as<bool>();
+        if(is<I>())return as<I>()!=0;
+        return as<double>()!=0;
+    }
+    string show()const {
+        if(nil())return "null";
+        if(is<Closure>())return "<lambda>";
+        if(is<Task>())return "<task>";
+        if(is<I>())return to_string(as<I>());
+        if(is<bool>())return as<bool>()?"true":"false";
+        if(is<string>())return as<string>();
+        if(is<double>()){ostringstream s;s<<setprecision(15)<<as<double>();return s.str();}
+        string out=is<List>()?"[":"{";
+        auto add=[&](const string& item){if(out.size()>1)out+=", ";out+=item;};
+        if(is<List>())for(auto &v:as<List>())add(v.show());
+        else for(auto &[k,v]:as<Dict>())add(k+": "+v.show());
+        return out+(is<List>()?"]":"}");
+    }
+};
+struct Closure {size_t entry;int arity;vector<pair<int,Value>> captured;};
+inline Value binary(Op op,const Value &x,const Value &y){
+    if((op==EQ||op==NE)&&(x.nil()||y.nil()))return I((x.nil()==y.nil())==(op==EQ));
+    if(op==MUL&&x.is<string>()&&y.is<I>()){
+        auto& src=x.as<string>();I n=y.as<I>();
+        if(src.empty()||n<=0)return string();
+        if(uint64_t(n)>268435456/src.size())throw runtime_error("文字列が長すぎます");
+        string out;out.reserve(src.size()*n);while(n-->0)out+=src;return out;
+    }
+    if(x.is<string>()&&y.is<string>()){
+        auto &a=x.as<string>(),&b=y.as<string>();
+        if(op==ADD)return a+b;
+        if(op==EQ)return I(a==b);
+        if(op==NE)return I(a!=b);
+    }
+    if(x.is<bool>()&&y.is<bool>()&&(op==EQ||op==NE))
+        return I((x.truth()==y.truth())==(op==EQ));
+    if(x.is<I>()&&y.is<I>()){
+        I a=x.as<I>(),b=y.as<I>();
+        if((op==DIV||op==MOD)&&(!b||(a==INT64_MIN&&b==-1)))throw runtime_error("除算エラー");
+        switch(op){
+            case ADD:return I(uint64_t(a)+b);
+            case SUB:return I(uint64_t(a)-b);
+            case MUL:return I(uint64_t(a)*b);
+            case DIV:return a/b;
+            case MOD:return a%b;
+            case EQ:return I(a==b);
+            case NE:return I(a!=b);
+            case LT:return I(a<b);
+            case LE:return I(a<=b);
+            case GT:return I(a>b);
+            case GE:return I(a>=b);
+            default:break;
+        }
+    }
+    auto number=[](const Value& v){return v.is<I>()?double(v.as<I>()):v.as<double>();};
+    double a=number(x),b=number(y);
+    if((op==DIV||op==MOD)&&!b)throw runtime_error("除算エラー");
+    switch(op){
+        case ADD:return a+b;
+        case SUB:return a-b;
+        case MUL:return a*b;
+        case DIV:return a/b;
+        case MOD:return fmod(a,b);
+        case EQ:return I(a==b);
+        case NE:return I(a!=b);
+        case LT:return I(a<b);
+        case LE:return I(a<=b);
+        case GT:return I(a>b);
+        case GE:return I(a>=b);
+        default:throw runtime_error("未対応の演算");
+    }
+}
+#include <dlfcn.h>
+// Only explicit paths and signatures. The caller must match the library ABI.
+struct NativeModule {
+    void *handle=nullptr;
+    NativeModule()=default;
+    NativeModule(const NativeModule&)=delete;
+    ~NativeModule(){if(handle)dlclose(handle);}
+};
+struct Foreign {
+    map<string,NativeModule> modules;
+    map<I,void*> symbols;
+    template<class T> static Value call(void *fn,int argc,vector<Value>& stack){
+        T a[4]{};
+        for(int i=argc-1;i>=0;--i){a[i]=stack.back().as<T>();stack.pop_back();}
+        switch(argc){
+            case 0:return reinterpret_cast<T(*)()>(fn)();
+            case 1:return reinterpret_cast<T(*)(T)>(fn)(a[0]);
+            case 2:return reinterpret_cast<T(*)(T,T)>(fn)(a[0],a[1]);
+            case 3:return reinterpret_cast<T(*)(T,T,T)>(fn)(a[0],a[1],a[2]);
+            case 4:return reinterpret_cast<T(*)(T,T,T,T)>(fn)(a[0],a[1],a[2],a[3]);
+        }
+        throw runtime_error("外部関数の引数上限");
+    }
+    void invoke(I id,const vector<string>& pool,vector<Value>& stack){
+        auto &fn=symbols[id];
+        if(!fn){
+            auto &path=pool[id];auto &name=pool[id+1];
+            auto &lib=modules[path];
+            if(!lib.handle)lib.handle=dlopen(path.c_str(),RTLD_NOW|RTLD_LOCAL);
+            if(!lib.handle)throw runtime_error("共有ライブラリを開けません "+path);
+            fn=dlsym(lib.handle,name.c_str());
+            if(!fn)throw runtime_error("外部シンボルがありません "+name);
+        }
+        int count=pool[id+2][0]-'0';
+        auto result=pool[id+3]=="i64"?call<I>(fn,count,stack):call<double>(fn,count,stack);
+        stack.push_back(move(result));
+    }
+};
+
+#include <sys/socket.h>
+#include <spawn.h>
+#include <fcntl.h>
+#ifdef __APPLE__
+#include <crt_externs.h>
+#endif
+#include <sys/wait.h>
+#include <unistd.h>
+#include <cstring>
+// A private, length-prefixed channel keeps user stdin/stdout independent.
+struct Host {
+    inline static int fd=-1;
+    inline static pid_t child=-1;
+    inline static map<I,Closure> callbacks;
+    inline static I nextCallback=1;
+    inline static thread_local function<Value(const Closure&,List)> onCallback;
+    static recursive_mutex& channelLock(){static recursive_mutex m;return m;}
+    ~Host(){} // Shared channel lives for the whole program.
+    void start(const string& path){
+        if(fd>=0)return;
+        int p[2];
+#ifdef __APPLE__
+        if(socketpair(AF_UNIX,SOCK_STREAM,0,p))throw runtime_error("IPC 作成失敗");
+        for(int f:p)fcntl(f,F_SETFD,FD_CLOEXEC);
+        auto environ=*_NSGetEnviron();
+#else
+        if(socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,p))throw runtime_error("IPC 作成失敗");
+#endif
+        int target=p[1]==3?4:3;
+        string number=to_string(target);
+        vector<string> cmd={"python3","-I",path,number};
+        char* argv[]={cmd[0].data(),cmd[1].data(),cmd[2].data(),cmd[3].data(),nullptr};
+#if defined(__ANDROID__) && __ANDROID_API__ < 28
+        child=fork();
+        int err=child<0;
+        if(!child){
+            if(dup2(p[1],target)<0)_exit(126);
+            execvp(argv[0],argv);_exit(127);
+        }
+#else
+        posix_spawn_file_actions_t actions;
+        int err=posix_spawn_file_actions_init(&actions);
+        if(!err){
+            err=posix_spawn_file_actions_adddup2(&actions,p[1],target);
+            if(!err)err=posix_spawnp(&child,argv[0],&actions,nullptr,argv,environ);
+            posix_spawn_file_actions_destroy(&actions);
+        }
+#endif
+        close(p[1]);
+        if(err){close(p[0]);child=-1;throw runtime_error("Python 起動失敗");}
+        fd=p[0];
+    }
+    void pack(string& out,const Value& v,int depth=0){
+        if(depth>100||out.size()>33554432)throw runtime_error("送信上限");
+        if(v.nil()){out+="n0:";return;}
+        if(v.is<Closure>()){
+            I id=nextCallback++;callbacks[id]=v.as<Closure>();
+            out+="c"+to_string(id)+":";return;
+        }
+        if(v.is<List>()){
+            auto &l=v.as<List>();out+="l"+to_string(l.size())+":";
+            for(auto &x:l)pack(out,x,depth+1);
+        }else if(v.is<Dict>()){
+            auto &d=v.as<Dict>();out+="d"+to_string(d.size())+":";
+            for(auto &[k,x]:d){pack(out,Value(k),depth+1);pack(out,x,depth+1);}
+        }else if(v.is<string>()){
+            auto &s=v.as<string>();out+="s"+to_string(s.size())+":"+s;
+        }else if(v.is<double>()){
+            ostringstream m;m<<setprecision(17)<<v.as<double>();out+="f"+m.str()+":";
+        }else if(v.is<bool>())out+=v.truth()?"b1:":"b0:";
+        else out+="i"+to_string(v.as<I>())+":";
+    }
+    static Value unpack(const string& b,size_t& pos,int depth=0){
+        if(depth>100)throw runtime_error("受信深度上限");
+        char tag=b.at(pos++);auto end=b.find(':',pos);
+        if(end==string::npos)throw runtime_error("応答形式エラー");
+        auto token=b.substr(pos,end-pos);pos=end+1;
+        if(tag=='n')return nullptr;
+        if(tag=='f')return stod(token);
+        if(tag=='i')return I(stoll(token));
+        if(tag=='b')return token=="1";
+        size_t count=stoull(token);
+        if(count>b.size()-pos)throw runtime_error("応答サイズエラー");
+        if(tag=='s'||tag=='e'){
+            auto s=b.substr(pos,count);pos+=count;
+            if(tag=='e')throw runtime_error(s);
+            return s;
+        }
+        if(tag=='l'){List l;while(count--)l.push_back(unpack(b,pos,depth+1));return l;}
+        if(tag=='d'){Dict d;while(count--){auto key=unpack(b,pos,depth+1);d.emplace(key.as<string>(),unpack(b,pos,depth+1));}return d;}
+        throw runtime_error("応答型エラー");
+    }
+    void transfer(char *p,size_t n,bool writing){
+        while(n){
+            auto k=writing?send(fd,p,n,MSG_NOSIGNAL):recv(fd,p,n,0);
+            if(k<0&&errno==EINTR)continue;
+            if(k<=0)throw runtime_error("ライブラリ接続終了。Python 3 と tools の配置を確認してください");
+            p+=k;n-=k;
+        }
+    }
+    Value call(const string& path,const Value& name,const Value& args){
+        lock_guard<recursive_mutex> guard(channelLock());
+        start(path);string b;pack(b,name);pack(b,args);
+        if(b.size()>33554432)throw runtime_error("送信上限");
+        uint32_t n=b.size();
+        transfer((char*)&n,4,true);transfer(b.data(),b.size(),true);
+        for(;;){
+            transfer((char*)&n,4,false);
+            if(n>33554432)throw runtime_error("受信上限");
+            b.resize(n);transfer(b.data(),n,false);
+            if(b.empty()||b[0]!='C'){size_t pos=0;return unpack(b,pos);}
+            size_t pos=1;
+            I id=unpack(b,pos).as<I>();
+            List cargs=unpack(b,pos).as<List>();
+            string reply;
+            try{
+                if(!onCallback)throw runtime_error("コールバック未対応の実行経路です");
+                reply="R";pack(reply,onCallback(callbacks.at(id),move(cargs)));
+            }catch(const exception& e){
+                reply="E";pack(reply,Value(string(e.what())));
+            }
+            uint32_t m=reply.size();
+            transfer((char*)&m,4,true);transfer(reply.data(),reply.size(),true);
+        }
+    }
+};
+
+inline bool isHandle(const Value& v){
+    return v.is<Dict>()&&v.as<Dict>().count("handle")&&v.as<Dict>().count("pkg");
+}
+struct Runtime {
+    Runtime(){s.reserve(8);locals.reserve(8);}
+    Host host;
+    string hostPath;
+    Value hostOp(const Value& handle,const string& fn,List args){
+        auto &pkg=handle.as<Dict>().at("pkg").as<string>();
+        return host.call(hostPath,Value(pkg+"."+fn),Value(move(args)));
+    }
+    Foreign foreign;
+    vector<Value> s,locals;
+    vector<size_t> frames{0};
+    int line=1;
+    Value& local(size_t k){
+        auto i=frames.back()+k;
+        if(i>=locals.size())locals.resize(i+1);
+        return locals[i];
+    }
+    Value pop(){auto v=move(s.back());s.pop_back();return v;}
+    void enter(int n){
+        line=n;
+        if(frames.size()>1024)throw runtime_error("呼び出し上限");
+        frames.push_back(locals.size());
+    }
+    void leave(){locals.resize(frames.back());frames.pop_back();}
+    void step(Op op,I a,int n,const vector<string>& pool){
+        line=n;
+        if(s.size()>=65536)throw runtime_error("スタック上限");
+        switch(op){
+            case HOST:{auto args=pop(),name=pop();hostPath=pool[a];s.push_back(host.call(pool[a],name,args));break;}
+            case FOREIGN:foreign.invoke(a,pool,s);break;
+            case NUM:s.emplace_back(a);break;
+            case GET:s.push_back(local(a));break;
+            case SET:local(a)=pop();break;
+            case INFER_CHECK:if(s.back().data.index()!=local(a).data.index())throw runtime_error("推論した型と違います");break;
+            case CHECK:if(s.back().data.index()!=size_t(a))throw runtime_error("型が違います");break;
+            case STR:s.emplace_back(pool[a]);break;
+            case BOOL:s.emplace_back(bool(a));break;
+            case REAL:s.emplace_back(stod(pool[a]));break;
+            case PRINT:{auto v=pop();if(v.is<string>())cout<<v.as<string>();else cout<<v.show();break;}
+            case TXT:cout<<pool[a];break;
+            case DISCARD:pop();break;
+            case CONVERT:if(!s.back().is<string>())s.emplace_back(pop().show());break;
+            case FILL:{
+                auto initial=pop();I count=pop().as<I>();
+                if(count<0||count>16777216)throw runtime_error("配列サイズが範囲外です");
+                s.emplace_back(List(size_t(count),initial));break;
+            }
+            case LIST:{
+                List values(a);
+                while(a)values[--a]=pop();
+                s.emplace_back(move(values));break;
+            }
+            case DICT:{
+                Dict d;
+                while(a--){auto v=pop();auto k=pop();d.emplace(k.as<string>(),move(v));}
+                s.emplace_back(move(d));break;
+            }
+            case LOCAL_INDEX:case INDEX:{
+                auto key=pop();Value tmp;
+                if(op==INDEX)tmp=pop();
+                const Value& obj=op==INDEX?tmp:local(a);
+                if(isHandle(obj)){
+                    if(key.is<string>()&&!obj.as<Dict>().count(key.as<string>()))
+                        s.push_back(hostOp(obj,"__attr__",List{obj,key}));
+                    else if(key.is<string>())
+                        s.push_back(obj.as<Dict>().at(key.as<string>()));
+                    else
+                        s.push_back(hostOp(obj,"__index__",List{obj,key}));
+                }else if(obj.is<List>()){
+                    auto &v=obj.as<List>();size_t i=key.as<I>();
+                    if(i>=v.size())throw runtime_error("配列の範囲外");
+                    s.push_back(v[i]);
+                }else{
+                    auto &d=obj.as<Dict>();auto &k=key.as<string>();
+                    auto it=d.find(k);if(it==d.end())throw runtime_error("キーがありません");
+                    s.push_back(it->second);
+                }
+                break;
+            }
+            case STORE:{
+                auto value=pop(),key=pop();auto &obj=local(a);
+                if(isHandle(obj)){
+                    hostOp(obj,"__setindex__",List{obj,key,value});
+                    s.push_back(value);
+                }else if(obj.is<List>()){
+                    auto &v=obj.edit<List>();size_t i=key.as<I>();
+                    if(i>=v.size())throw runtime_error("配列の範囲外");
+                    v[i]=move(value);
+                }else{
+                    if(!obj.is<Dict>())throw runtime_error("辞書が必要です");
+                    obj.edit<Dict>()[key.as<string>()]=move(value);
+                }
+                break;
+            }
+            case LENGTH:{
+                auto v=pop();
+                if(isHandle(v))s.push_back(hostOp(v,"__len__",List{v}));
+                else s.emplace_back(I(v.is<List>()?v.as<List>().size():v.is<Dict>()?v.as<Dict>().size():v.as<string>().size()));
+                break;
+            }
+            case INPUT:{string t;getline(cin,t);s.emplace_back(move(t));break;}
+            case READ:{
+                ifstream f(pop().as<string>(),ios::binary);
+                if(!f)throw runtime_error("読み込み失敗");
+                s.emplace_back(string(istreambuf_iterator<char>(f),{}));break;
+            }
+            case WRITE:{
+                auto val=pop(),path=pop();auto &t=val.as<string>();
+                ofstream f(path.as<string>(),ios::binary);f<<t;f.close();
+                if(!f)throw runtime_error("書き込み失敗");
+                s.emplace_back(true);break;
+            }
+            default:{
+                auto b=pop();auto &x=s.back();
+                if(isHandle(x)||isHandle(b)){
+                    static const map<Op,string> names={{ADD,"+"},{SUB,"-"},{MUL,"*"},{DIV,"/"},
+                        {MOD,"%"},{EQ,"=="},{NE,"!="},{LT,"<"},{LE,"<="},{GT,">"},{GE,">="}};
+                    const Value& handle=isHandle(x)?x:b;
+                    x=hostOp(handle,"__binary__",List{x,Value(names.at(op)),b});
+                }
+                else if(op==ADD&&x.is<string>()&&b.is<string>())x.edit<string>()+=b.as<string>();
+                else x=binary(op,x,b);
+            }
+        }
+    }
+};
+)NEXA";
+const char taskSource[]=R"TASKS(
+#include <set>
+#include <charconv>
+#include <limits>
+#include <cctype>
+#include <algorithm>
+#include <unistd.h>
+
+// Property names are shared by the parser, class lowering and runtime.
+inline const map<string,pair<int,int>>& properties(){
+    static const map<string,pair<int,int>> arities={
+        {"base64",{0,0}},{"bytes",{0,0}},{"duration",{0,0}},{"sort",{0,0}},{"unique",{0,0}},{"slice",{2,3}},{"hex",{0,1}},{"bin",{0,1}},{"oct",{0,1}},{"int",{0,1}},
+        {"float",{0,0}},{"str",{0,0}},{"bool",{0,0}},{"type",{0,0}},
+        {"len",{0,0}},{"length",{0,0}},{"empty",{0,0}},{"trim",{0,0}},
+        {"upper",{0,0}},{"lower",{0,0}},{"split",{1,1}},{"join",{1,1}},
+        {"replace",{2,2}},{"contains",{1,1}},{"startsWith",{1,1}},{"endsWith",{1,1}},
+        {"abs",{0,0}},{"round",{0,1}},{"reverse",{0,0}},{"comma",{0,0}},{"floor",{0,0}},{"ceil",{0,0}},
+        {"first",{0,0}},{"last",{0,0}},{"sum",{0,0}},{"keys",{0,0}},{"values",{0,0}}
+    };
+    return arities;
+}
+inline string nxType(const Value& v){
+    static const char* names[]={"i64","f64","bool","string","array","dict","task","null","lambda"};
+    return names[v.data.index()];
+}
+inline string trimmed(const string& text){
+    auto a=text.find_first_not_of(" \t\n\r\f\v");
+    if(a==string::npos)return "";
+    return text.substr(a,text.find_last_not_of(" \t\n\r\f\v")-a+1);
+}
+inline I integerText(string text,I base=0){
+    if(base!=0&&(base<2||base>36))throw runtime_error("基数は2〜36です");
+    text=trimmed(text);
+    bool neg=text[0]=='-';
+    size_t i=(neg||text[0]=='+')?1:0;
+    if(i+1<text.size()&&text[i]=='0'){
+        char c=tolower((unsigned char)text[i+1]);
+        int prefix=c=='x'?16:c=='o'?8:c=='b'?2:0;
+        if(prefix&&(!base||base==prefix)){base=prefix;i+=2;}
+    }
+    if(!base)base=10;
+    string digits;
+    for(;i<text.size();++i){
+        if(text[i]=='_'){
+            if(digits.empty()||i+1==text.size()||text[i+1]=='_')throw runtime_error("数字の区切り位置が不正です");
+        }else digits+=text[i];
+    }
+    uint64_t mag=0;
+    auto parsed=from_chars(digits.data(),digits.data()+digits.size(),mag,int(base));
+    if(parsed.ec==errc::result_out_of_range||mag>uint64_t(INT64_MAX)+neg)
+        throw runtime_error("整数が大きすぎます");
+    if(parsed.ec!=errc()||parsed.ptr!=digits.data()+digits.size())
+        throw runtime_error("整数に変換できません");
+    if(neg&&mag==uint64_t(INT64_MAX)+1)return INT64_MIN;
+    return neg?-I(mag):I(mag);
+}
+inline I checkedInteger(double v){
+    if(!isfinite(v)||v < -0x1p63 ||v >= 0x1p63)throw runtime_error("整数の範囲外です");
+    return I(v);
+}
+inline string radixText(I n,int base,I width,bool prefix=true,bool caps=false){
+    if(width<0||width>1024)throw runtime_error("桁数は0〜1024です");
+    uint64_t mag=n<0?uint64_t(0)-uint64_t(n):uint64_t(n);
+    char buf[65];auto converted=to_chars(buf,buf+65,mag,base);
+    string digits(buf,converted.ptr);
+    if(caps)for(auto& c:digits)c=toupper((unsigned char)c);
+    if(size_t(width)>digits.size())digits.insert(0,width-digits.size(),'0');
+    string pre=prefix?(base==16?"0x":base==2?"0b":"0o"):"";
+    return (n<0?"-":"")+pre+digits;
+}
+inline Value property(const Value &v,const string &key,const List &args,bool called,bool safe){
+    if(!called&&v.is<Dict>()){
+        const auto &dict=v.as<Dict>();auto it=dict.find(key);
+        if(it!=dict.end())return it->second;
+        if(key!="keys"&&key!="values"&&key!="len"&&key!="length"&&key!="empty"&&key!="type"&&key!="str"){
+            if(safe)return nullptr;
+            throw runtime_error("キーがありません");
+        }
+    }
+    if(key=="slice"){
+        vector<size_t> offsets;bool array=v.is<List>();
+        if(!array){
+            auto& text=v.as<string>();
+            for(size_t i=0;i<text.size();++i)if((text[i]&192)!=128)offsets.push_back(i);
+            offsets.push_back(text.size());
+        }
+        I length=array?v.as<List>().size():offsets.size()-1;
+        I step=args.size()<3?1:args[2].as<I>();
+        if(!step)throw runtime_error("スライスの間隔は0にできません");
+        auto bound=[&](int i,I fallback){
+            if(args[i].nil())return fallback;
+            I x=args[i].as<I>();if(x<0)x+=length;
+            return step>0?clamp(x,I(0),length):clamp(x,I(-1),length-1);
+        };
+        I i=bound(0,step>0?0:length-1),stop=bound(1,step>0?length:-1);
+        List result;string text;
+        for(;step>0?i<stop:i>stop;){
+            if(array)result.push_back(v.as<List>()[i]);
+            else text.append(v.as<string>(),offsets[i],offsets[i+1]-offsets[i]);
+            if(step>length||step< -length)break;
+            i+=step;
+        }
+        if(array)return result;
+        return text;
+    }
+    if(key=="base64"){
+        static const char chars[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        unsigned x=0;int bits=0;string out;
+        for(unsigned char c:v.as<string>()){
+            x=(x<<8)|c;bits+=8;
+            while(bits>=6){bits-=6;out+=chars[(x>>bits)&63];}
+        }
+        if(bits)out+=chars[(x<<(6-bits))&63];
+        while(out.size()%4)out+='=';
+        return out;
+    }
+    if(key=="bytes"){
+        double n=v.as<I>();int unit=0;const char* names[]={"B","KiB","MiB","GiB","TiB","PiB","EiB"};
+        while(fabs(n)>=1024&&unit<6){n/=1024;unit++;}
+        ostringstream out;out<<setprecision(5)<<n<<" "<<names[unit];return out.str();
+    }
+    if(key=="duration"){
+        auto t=v.as<I>();if(t<0)throw runtime_error("負の時間です");
+        ostringstream out;out<<setfill('0')<<setw(2)<<t/3600<<":"<<setw(2)<<t/60%60<<":"<<setw(2)<<t%60;
+        return out.str();
+    }
+    if(key=="sort"||key=="unique"){
+        List out;const auto &a=v.as<List>();if(a.empty())return v;
+        if(key=="sort"){
+            out=a;auto type=a.front().data.index();
+            for(auto& item:a)if(item.data.index()!=type||type>3)throw runtime_error("同じ型の数値・文字列・真偽値が必要です");
+            stable_sort(out.begin(),out.end(),[](const Value& x,const Value& y){
+                if(x.is<I>())return x.as<I>()<y.as<I>();
+                if(x.is<double>())return x.as<double>()<y.as<double>();
+                if(x.is<bool>())return x.as<bool>()<y.as<bool>();
+                return x.as<string>()<y.as<string>();
+            });
+        }else{
+            set<variant<I,double,bool,string,monostate>> seen;
+            for(auto& x:a){
+                bool add;
+                if(x.is<I>())add=seen.emplace(x.as<I>()).second;
+                else if(x.is<double>())add=seen.emplace(x.as<double>()).second;
+                else if(x.is<string>())add=seen.emplace(x.as<string>()).second;
+                else if(x.is<bool>())add=seen.emplace(x.as<bool>()).second;
+                else if(x.nil())add=seen.emplace(monostate{}).second;
+                else throw runtime_error("unique は単純な値専用です");
+                if(add)out.push_back(x);
+            }
+        }
+        return out;
+    }
+    if(key=="type")return nxType(v);
+    if(key=="str"){if(v.is<string>())return v;return v.show();}
+    if(key=="bool"){
+        if(v.is<string>()){
+            auto s=trimmed(v.as<string>());
+            if(s=="true"||s=="1")return true;
+            if(s=="false"||s=="0")return false;
+            throw runtime_error("bool に変換できません");
+        }
+        return v.truth();
+    }
+    if(key=="hex"||key=="oct"||key=="bin")
+        return radixText(v.as<I>(),key=="hex"?16:key=="bin"?2:8,args.empty()?0:args[0].as<I>());
+    if(key=="int"){
+        if(v.is<string>()){
+            if(!args.empty()&&args[0].as<I>()==0)throw runtime_error("基数は2〜36です");
+            return integerText(v.as<string>(),args.empty()?0:args[0].as<I>());
+        }
+        if(!args.empty())throw runtime_error("基数を指定できるのは文字列だけです");
+        if(v.is<I>())return v;
+        if(v.is<bool>())return I(v.truth());
+        return checkedInteger(v.as<double>());
+    }
+    if(key=="float"){
+        if(v.is<I>())return double(v.as<I>());
+        if(v.is<double>())return v;
+        string s=trimmed(v.as<string>());size_t end=0;double d;
+        try{d=stod(s,&end);}catch(const exception&){throw runtime_error("小数に変換できません");}
+        if(end!=s.size()||!isfinite(d))throw runtime_error("小数に変換できません");
+        return d;
+    }
+    if(key=="abs"){
+        if(v.is<double>())return fabs(v.as<double>());
+        auto x=v.as<I>();if(x==INT64_MIN)throw runtime_error("整数の範囲外です");
+        return x<0?-x:x;
+    }
+    if(key=="comma"){
+        string t=to_string(v.as<I>());int first=t[0]=='-';
+        for(int i=int(t.size())-3;i>first;i-=3)t.insert(i,",");
+        return t;
+    }
+    if(key=="reverse"){
+        if(v.is<List>()){auto& a=v.as<List>();return List(a.rbegin(),a.rend());}
+        auto& t=v.as<string>();string result;result.reserve(t.size());
+        for(size_t j=t.size();j;){
+            size_t i=j-1;while(i&&((unsigned char)t[i]&192)==128)--i;
+            result.append(t,i,j-i);j=i;
+        }
+        return result;
+    }
+    if(key=="round"&&!args.empty()){
+        I digits=args[0].as<I>();
+        if(digits<0||digits>15)throw runtime_error("小数桁数は0〜15です");
+        if(v.is<I>())return v;
+        double scale=pow(10.,digits),x=v.as<double>();
+        if(!isfinite(x*scale))return v;
+        return round(x*scale)/scale;
+    }
+    if(key=="floor"||key=="round"||key=="ceil"){
+        if(v.is<I>())return v;
+        double x=v.as<double>();return checkedInteger(key=="round"?round(x):key=="ceil"?ceil(x):floor(x));
+    }
+    if(key=="len"||key=="length"||key=="empty"){
+        I size=0;
+        if(v.is<List>())size=v.as<List>().size();
+        else if(v.is<Dict>())size=v.as<Dict>().size();
+        else if(key=="length"){
+            for(unsigned char c:v.as<string>())size+=(c&0xc0)!=0x80;
+        }else size=v.as<string>().size();
+        if(key=="empty")return size==0;
+        return size;
+    }
+    if(key=="first"||key=="last"){
+        auto &a=v.as<List>();if(a.empty())return nullptr;
+        return key=="first"?a.front():a.back();
+    }
+    if(key=="keys"||key=="values"){
+        List list;
+        for(auto &[k,x]:v.as<Dict>())list.push_back(key=="keys"?Value(k):x);
+        return list;
+    }
+    if(key=="sum"){
+        Value total=I(0);
+        for(auto &x:v.as<List>())total=binary(ADD,total,x);
+        return total;
+    }
+    if(key=="join"){
+        string out;bool first=true;auto &sep=args.at(0).as<string>();
+        for(auto &x:v.as<List>()){if(!first)out+=sep;out+=x.show();first=false;}
+        return out;
+    }
+    if(key=="contains"&&v.is<Dict>())return bool(v.as<Dict>().count(args.at(0).as<string>()));
+    if(key=="contains"&&v.is<List>()){
+        auto &needle=args.at(0);
+        for(auto &x:v.as<List>()){
+            if(x.data.index()!=needle.data.index()&&!(x.is<I>()&&needle.is<double>())&&!(x.is<double>()&&needle.is<I>()))continue;
+            if(binary(EQ,x,needle).truth())return true;
+        }
+        return false;
+    }
+    const string& s=v.as<string>();
+    if(key=="trim")return trimmed(s);
+    if(key=="upper"||key=="lower"){
+        string result=s;
+        for(char &c:result)if((unsigned char)c<128)c=key=="upper"?toupper(c):tolower(c);
+        return result;
+    }
+    const string& part=args.at(0).as<string>();
+    if(key=="contains")return s.find(part)!=string::npos;
+    if(key=="startsWith")return s.rfind(part,0)==0;
+    if(key=="endsWith")return part.size()<=s.size()&&s.compare(s.size()-part.size(),part.size(),part)==0;
+    if(part.empty())throw runtime_error("検索文字列は空にできません");
+    size_t start=0;List list;string out;
+    for(;;){
+        size_t end=s.find(part,start);
+        if(key=="split")list.emplace_back(s.substr(start,end-start));else out.append(s,start,end-start);
+        if(end==string::npos)break;
+        if(key=="replace")out+=args.at(1).as<string>();
+        start=end+part.size();
+    }
+    if(key=="split")return list;
+    return out;
+}
+// Interpret only a small, typed format language. Never treat user input as a C format string.
+inline string formatValues(const List &args){
+    const auto &fmt=args.at(0).as<string>();
+    string out;size_t arg=1;
+    for(size_t i=0;i<fmt.size();i++){
+        if(fmt[i]!='%'){out+=fmt[i];continue;}
+        ++i;if(fmt[i]=='%'){out+='%';continue;}
+        bool zero=fmt[i]=='0';
+        auto number=[&](){
+            int n=0;
+            while(i<fmt.size()&&isdigit((unsigned char)fmt[i])){
+                n=n*10+fmt[i++]-'0';
+                if(n>1024)throw runtime_error("書式の桁数が大きすぎます");
+            }
+            return n;
+        };
+        int width=number(),prec=6;
+        if(fmt[i]=='.'){++i;prec=number();}
+        if(i>=fmt.size()||arg>=args.size())throw runtime_error("書式と引数が一致しません");
+        auto &val=args[arg++];string text;
+        switch(fmt[i]){
+            case 's':text=val.show();break;
+            case 'd':text=to_string(val.as<I>());break;
+            case 'x':case 'X':case 'b':case 'o':
+                text=radixText(val.as<I>(),fmt[i]=='b'?2:fmt[i]=='o'?8:16,0,false,fmt[i]=='X');break;
+            case 'f':{
+                ostringstream ss;ss<<fixed<<setprecision(prec)<<(val.is<I>()?double(val.as<I>()):val.as<double>());
+                text=ss.str();break;
+            }
+            default:throw runtime_error("未対応の書式です");
+        }
+        if(text.size()<size_t(width))text.insert(zero&&text[0]=='-'?1:0,width-text.size(),zero?'0':' ');
+        out+=text;
+    }
+    if(arg!=args.size())throw runtime_error("書式と引数が一致しません");
+    return out;
+}
+inline void outputLine(const string& mode,const List& args,int n){
+    if(mode=="printf"){cout<<formatValues(args)<<flush;return;}
+    if(mode=="write"){cout<<args.at(0).show()<<flush;return;}
+    bool color=isatty(STDERR_FILENO)&&!getenv("NO_COLOR")&&mode!="debug";
+    string tag=mode=="warn"?"WARN":mode=="error"?"ERROR":"DEBUG";
+    string text="["+tag+" "+to_string(n)+"行目]";
+    for(auto &x:args)text+=" "+(mode=="debug"?nxType(x)+"=":"")+x.show();
+    if(color)text=(mode=="warn"?"\033[33m":"\033[31m")+text+"\033[0m";
+    cerr<<text<<'\n';
+}
+#include <future>
+#include <condition_variable>
+#include <deque>
+#include <thread>
+#include <mutex>
+#include <chrono>
+#include <cstdlib>
+#include <algorithm>
+struct Task { shared_future<Value> result; };
+inline thread_local int workerNumber=0;
+struct TaskProgram {
+    const vector<Ins>& ops;
+    const vector<string>& pool;
+    using Job=packaged_task<Value()>;
+    mutex lock,output;
+    condition_variable wake;
+    deque<Job> queue;
+    vector<thread> workers;
+    bool closing=false;
+    int limit;
+    TaskProgram(const vector<Ins>& o,const vector<string>& p):ops(o),pool(p){
+        limit=clamp(int(thread::hardware_concurrency()),2,4);
+        if(auto e=getenv("NEXA_THREADS")){
+            char *end=nullptr;long n=strtol(e,&end,10);
+            if(*end||n<1||n>32)throw runtime_error("NEXA_THREADS は1〜32");
+            limit=int(n);
+        }
+    }
+    ~TaskProgram(){
+        {lock_guard<mutex> g(lock);closing=true;}
+        wake.notify_all();
+        for(auto &w:workers)w.join();
+    }
+    void work(int id){
+        workerNumber=id;
+        for(;;){
+            Job task;
+            {
+                unique_lock<mutex> g(lock);
+                wake.wait(g,[this]{return closing||!queue.empty();});
+                if(queue.empty())return;
+                task=move(queue.front());queue.pop_front();
+            }
+            task();
+        }
+    }
+    Value launch(size_t pc,List args,int level){
+        if(level>64)throw runtime_error("非同期呼び出し上限");
+        Job task([this,pc,level,args=move(args)]() mutable {
+            return execute(pc,move(args),level);
+        });
+        Task result{task.get_future().share()};
+        // Nested jobs run locally, so a single worker cannot starve its own child.
+        if(workerNumber)task();
+        else{
+            unique_lock<mutex> g(lock);
+            if(queue.size()>=1024)throw runtime_error("タスク待機上限");
+            if(int(workers.size())<limit){
+                int id=int(workers.size())+1;
+                workers.emplace_back([this,id]{work(id);});
+            }
+            queue.push_back(move(task));g.unlock();wake.notify_one();
+        }
+        return result;
+    }
+    struct Handler {size_t target,calls,stack;};
+    Value execute(size_t pc=0,List args={},int level=0,List* session=nullptr){
+        
+        Runtime r;r.s=move(args);if(session)r.locals=*session;
+        r.host.onCallback=[this,level](const Closure& fn,List cargs){
+            List session;
+            for(auto &[k,v]:fn.captured){
+                if(int(session.size())<=k)session.resize(k+1);
+                session[k]=v;
+            }
+            return execute(fn.entry,move(cargs),level+1,&session);
+        };
+        vector<size_t> ret;
+        vector<Handler> handlers;
+        for(;;){
+            auto [op,a,n]=ops.at(pc++);r.line=n;
+            try{
+                if(r.s.size()>65536)throw runtime_error("スタック上限");
+                switch(op){
+                    case NIL:r.s.emplace_back(nullptr);break;
+                    case DUP:r.s.push_back(r.s.back());break;
+                    case NOTV:r.s.back()=!r.s.back().truth();break;
+                    case TRUTH:r.s.back()=r.s.back().truth();break;
+                    case OR_JUMP:case AND_JUMP:{
+                        bool v=r.pop().truth();
+                        if(v==(op==OR_JUMP)){r.s.emplace_back(v);pc=a;}
+                        break;
+                    }
+                    case COALESCE:if(!r.s.back().nil())pc=a;else r.pop();break;
+                    case SAFE_SKIP:if(r.s.back().nil())pc=a;break;
+                    case SAFE_INDEX:{
+                        auto key=r.pop(),obj=r.pop();
+                        if(obj.nil()){r.s.emplace_back(nullptr);break;}
+                        if(obj.is<List>()){
+                            const auto &l=obj.as<List>();size_t idx=key.as<I>();
+                            if(idx>=l.size())r.s.emplace_back(nullptr);else r.s.push_back(l[idx]);
+                        }else{
+                            const auto &d=obj.as<Dict>();auto it=d.find(key.as<string>());
+                            if(it==d.end())r.s.emplace_back(nullptr);else r.s.push_back(it->second);
+                        }
+                        break;
+                    }
+                    case PUSH_ITEM:case POP_ITEM:{
+                        auto &obj=r.local(a);
+                        if(!obj.is<List>())throw runtime_error("配列が必要です");
+                        auto &l=obj.edit<List>();
+                        if(op==PUSH_ITEM){
+                            if(l.size()>=16777216)throw runtime_error("配列サイズ上限");
+                            if(l.empty()&&!l.capacity())l.reserve(4);
+                            l.push_back(r.pop());r.s.emplace_back(I(l.size()));
+                        }else if(l.empty())r.s.emplace_back(nullptr);
+                        else{r.s.push_back(move(l.back()));l.pop_back();}
+                        break;
+                    }
+                    case TO_ITER:{
+                        auto &iter=r.s.back();
+                        if(iter.is<Dict>()){
+                            List keys;for(auto &[key,v]:iter.as<Dict>())keys.emplace_back(key);
+                            iter=move(keys);
+                        }else if(!iter.is<List>())throw runtime_error("配列または辞書が必要です");
+                        break;
+                    }
+                    case CHANCE:{
+                        auto v=r.pop();double p=v.is<I>()?double(v.as<I>()):v.as<double>();
+                        if(!(p>=0&&p<=100))throw runtime_error("確率は0〜100%です");
+                        bool hit=p==100;
+                        if(p>0&&p<100){
+                            static thread_local mt19937_64 gen{random_device{}()};
+                            hit=uniform_real_distribution<double>(0,100)(gen)<p;
+                        }
+                        r.s.emplace_back(hit);break;
+                    }
+                    case IS_MATCH:{
+                        auto y=r.pop(),x=r.pop();
+                        bool numeric=(x.is<I>()||x.is<double>())&&(y.is<I>()||y.is<double>());
+                        bool same=(x.nil()&&y.nil())||(x.is<string>()&&y.is<string>())||
+                                  (x.is<bool>()&&y.is<bool>());
+                        r.s.emplace_back((same||numeric)&&binary(EQ,x,y).truth());break;
+                    }
+                    case MAKE_FN:{
+                        Closure fn{size_t(a>>18),int((a>>9)&511),{}};
+                        for(int i=0;i<(a&511);++i){
+                            auto v=r.pop();int slot=int(r.pop().as<I>());
+                            fn.captured.emplace_back(slot,move(v));
+                        }
+                        r.s.emplace_back(move(fn));break;
+                    }
+                    case INVOKE:{
+                        auto it=r.s.end()-a-1;Value callee=move(*it);r.s.erase(it);
+                        if(callee.is<Dict>()&&callee.as<Dict>().count("__method__")){
+                            List cargs(a);
+                            while(a)cargs[--a]=r.pop();
+                            Value handle=callee.as<Dict>().at("__handle__");
+                            r.s.push_back(r.hostOp(handle,"__method__",
+                                List{handle,callee.as<Dict>().at("__method__"),Value(move(cargs))}));
+                            break;
+                        }
+                        if(!callee.is<Closure>())throw runtime_error("呼び出せるラムダ式が必要です");
+                        auto &fn=callee.as<Closure>();
+                        if(fn.arity!=a)throw runtime_error("ラムダの引数の数が違います");
+                        r.enter(n);ret.push_back(pc);
+                        for(auto &[k,v]:fn.captured)r.local(k)=v;
+                        pc=fn.entry;break;
+                    }
+                    case END:if(session)*session=move(r.locals);return I(0);
+                    case JMP:pc=a;break;
+                    case JZ:if(!r.pop().truth())pc=a;break;
+                    case CALL:r.enter(n);ret.push_back(pc);pc=a;break;
+                    case RET:
+                        if(ret.empty())return r.pop();
+                        while(!handlers.empty()&&handlers.back().calls==ret.size())handlers.pop_back();
+                        r.leave();pc=ret.back();ret.pop_back();break;
+                    case PROTECT:handlers.push_back({size_t(a),ret.size(),r.s.size()});break;
+                    case UNPROTECT:handlers.pop_back();break;
+                    case RAISE:throw runtime_error(r.pop().show());
+                    case LAUNCH:{
+                        size_t argc=a&65535;
+                        List params(argc);
+                        while(argc)params[--argc]=r.pop();
+                        r.s.push_back(launch(size_t(a>>16),move(params),level+1));break;
+                    }
+                    case WAIT_ONE:{
+                        auto v=r.pop();
+                        if(!v.is<Task>())throw runtime_error("await にはタスクが必要です");
+                        r.s.push_back(v.as<Task>().result.get());break;
+                    }
+                    case WAIT_ALL:{
+                        auto group=r.pop();List values;
+                        for(auto &v:group.as<List>())values.push_back(v.as<Task>().result.get());
+                        r.s.emplace_back(move(values));break;
+                    }
+                    case DONE:{
+                        auto v=r.pop();
+                        r.s.emplace_back(v.as<Task>().result.wait_for(chrono::seconds(0))==future_status::ready);break;
+                    }
+                    case WORKER:r.s.emplace_back(I(workerNumber));break;
+                    case TIME_NOW:{
+                        r.s.emplace_back(I(chrono::duration_cast<chrono::seconds>(chrono::system_clock::now().time_since_epoch()).count()));break;
+                    }
+                    case RAND_INT:{
+                        I hi=r.pop().as<I>(),lo=r.pop().as<I>();
+                        if(lo>hi)throw runtime_error("乱数の下限が上限を超えています");
+                        static thread_local mt19937_64 rng{random_device{}()};
+                        r.s.emplace_back(uniform_int_distribution<I>(lo,hi)(rng));break;
+                    }
+                    case SLEEP_SEC:{
+                        auto v=r.pop();double sec=v.is<I>()?double(v.as<I>()):v.as<double>();
+                        if(!(sec>=0&&sec<=86400))throw runtime_error("待機時間が範囲外です");
+                        this_thread::sleep_for(chrono::duration<double>(sec));r.s.emplace_back(true);break;
+                    }
+                    case PAUSE_MS:{
+                        I ms=r.pop().as<I>();
+                        if(ms<0||ms>86400000)throw runtime_error("待機時間が範囲外です");
+                        this_thread::sleep_for(chrono::milliseconds(ms));r.s.emplace_back(true);break;
+                    }
+                    case PROP:case OUTPUT:{
+                        size_t count=a&255;List values(count);
+                        while(count)values[--count]=r.pop();
+                        const auto &key=pool.at(size_t(a>>10));
+                        if(op==OUTPUT){
+                            lock_guard<mutex> g(output);outputLine(key,values,n);
+                            r.s.emplace_back(true);
+                        }else{
+                            Value source=r.pop();
+                            if(isHandle(source)&&key=="slice")
+                                r.s.push_back(r.hostOp(source,"__slice__",
+                                    List{source,values[0],values[1],values[2]}));
+                            else if(isHandle(source)&&(key=="len"||key=="length"))
+                                r.s.push_back(r.hostOp(source,"__len__",List{source}));
+                            else if(isHandle(source)&&key!="type"&&key!="str"){
+                                if(a&256)
+                                    r.s.push_back(r.hostOp(source,"__method__",
+                                        List{source,Value(key),Value(move(values))}));
+                                else
+                                    r.s.push_back(r.hostOp(source,"__attr__",
+                                        List{source,Value(key)}));
+                            }
+                            else
+                                r.s.push_back(property(source,key,values,a&256,a&512));
+                        }
+                        break;
+                    }
+                    case PRINT:{
+                        auto v=r.pop();lock_guard<mutex> g(output);
+                        if(v.is<string>())cout<<v.as<string>();else cout<<v.show();
+                        if(pc<ops.size()&&ops[pc].op==TXT&&ops[pc].a==0){cout<<'\n';++pc;}
+                        break;
+                    }
+                    case TXT:{
+                        lock_guard<mutex> g(output);cout<<pool[a];
+                        if(a&&pc<ops.size()&&ops[pc].op==TXT&&ops[pc].a==0){cout<<'\n';++pc;}
+                        break;
+                    }
+                    case INPUT:if(workerNumber)throw runtime_error("input はメイン専用です");
+                        [[fallthrough]];
+                    default:r.step(op,a,n,pool);
+                }
+            }catch(const exception &e){
+                if(handlers.empty())throw runtime_error(to_string(n)+"行目: "+e.what());
+                auto h=handlers.back();handlers.pop_back();
+                while(ret.size()>h.calls){r.leave();ret.pop_back();}
+                r.s.resize(h.stack);r.s.emplace_back(string(e.what()));pc=h.target;
+            }
+        }
+    }
+};
+)TASKS";

@@ -1,0 +1,12 @@
+fn open(a) { return __host("websocket.open", [a]) }
+fn send(a, b) { return __host("websocket.send", [a, b]) }
+fn recv(a) { return __host("websocket.recv", [a]) }
+fn close(a) { return __host("websocket.close", [a]) }
+fn ping(a) { return __host("websocket.ping", [a]) }
+fn serve(a) { return __host("websocket.serve", [a]) }
+fn next_event(a) { return __host("websocket.next_event", [a]) }
+fn send_to(a, b) { return __host("websocket.send_to", [a, b]) }
+fn broadcast(a) { return __host("websocket.broadcast", [a]) }
+fn close_client(a) { return __host("websocket.close_client", [a]) }
+fn stop_server() { return __host("websocket.stop_server", []) }
+fn clients() { return __host("websocket.clients", []) }

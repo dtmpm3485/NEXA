@@ -1,0 +1,11 @@
+name = "NEXA"
+age = 18
+print("名前は{name}、年齢は{age}歳")
+result = [1,2,3,4,5]
+    |> filter(x => x > 2)
+    |> map(x => x * 2)
+    |> sum()
+print(result)
+print("hello".reverse, 1000.comma, 3.14159.round(2))
+print(now(), random(1,100))
+sleep(0.01)

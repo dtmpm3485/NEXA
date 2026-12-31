@@ -1,0 +1,36 @@
+fn sqrt(a) { return __host("math.sqrt", [a]) }
+fn sin(a) { return __host("math.sin", [a]) }
+fn cos(a) { return __host("math.cos", [a]) }
+fn floor(a) { return __host("math.floor", [a]) }
+fn ceil(a) { return __host("math.ceil", [a]) }
+fn power(a, b) { return __host("math.power", [a, b]) }
+fn pi() { return __host("math.pi", []) }
+fn e() { return __host("math.e", []) }
+fn tau() { return __host("math.tau", []) }
+fn abs(a) { return __host("math.abs", [a]) }
+fn clamp(a, b, c) { return __host("math.clamp", [a, b, c]) }
+fn round(a, b) { return __host("math.round", [a, b]) }
+fn trunc(a) { return __host("math.trunc", [a]) }
+fn log(a) { return __host("math.log", [a]) }
+fn log10(a) { return __host("math.log10", [a]) }
+fn log2(a) { return __host("math.log2", [a]) }
+fn exp(a) { return __host("math.exp", [a]) }
+fn tan(a) { return __host("math.tan", [a]) }
+fn asin(a) { return __host("math.asin", [a]) }
+fn acos(a) { return __host("math.acos", [a]) }
+fn atan(a) { return __host("math.atan", [a]) }
+fn atan2(a, b) { return __host("math.atan2", [a, b]) }
+fn sinh(a) { return __host("math.sinh", [a]) }
+fn cosh(a) { return __host("math.cosh", [a]) }
+fn tanh(a) { return __host("math.tanh", [a]) }
+fn degrees(a) { return __host("math.degrees", [a]) }
+fn radians(a) { return __host("math.radians", [a]) }
+fn gcd(a, b) { return __host("math.gcd", [a, b]) }
+fn lcm(a, b) { return __host("math.lcm", [a, b]) }
+fn is_nan(a) { return __host("math.is_nan", [a]) }
+fn is_inf(a) { return __host("math.is_inf", [a]) }
+fn sign(a) { return __host("math.sign", [a]) }
+fn sum(a) { return __host("math.sum", [a]) }
+fn mean(a) { return __host("math.mean", [a]) }
+fn min(a) { return __host("math.min", [a]) }
+fn max(a) { return __host("math.max", [a]) }

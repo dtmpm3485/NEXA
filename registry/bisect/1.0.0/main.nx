@@ -1,0 +1,2 @@
+fn left(values,x) => __host("bisect.left", [values,x])
+fn right(values,x) => __host("bisect.right", [values,x])

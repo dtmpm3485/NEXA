@@ -1,0 +1,2 @@
+fn wrap(text,width) => __host("textwrap.wrap", [text,width])
+fn dedent(text) => __host("textwrap.dedent", [text])

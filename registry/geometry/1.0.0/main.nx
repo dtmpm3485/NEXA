@@ -1,0 +1,2 @@
+fn distance(a,b) => __host("geometry.distance", [a,b])
+fn hypot(x,y) => __host("geometry.hypot", [x,y])

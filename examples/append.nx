@@ -1,0 +1,5 @@
+let s = ""
+repeat 30000 {
+    s = s + "abcd"
+}
+print(len(s))

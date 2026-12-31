@@ -1,0 +1,2 @@
+fn names(path) => __host("zip.names", [path])
+fn valid(path) => __host("zip.valid", [path])

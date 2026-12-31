@@ -1,0 +1,10 @@
+// 音声再生の例。DISCORD_BOT_TOKEN、ffmpeg、./nexa extras discord が必要です。
+// 使い方: GUILD_ID と CHANNEL_ID を環境変数で渡し、引数に音声ファイルを指定します。
+import "pkg:discord" as bot
+import "pkg:env" as env
+let guild = env.get("GUILD_ID", "")
+let channel = env.get("CHANNEL_ID", "")
+print(bot.voice_connect(guild, channel))
+print(bot.voice_play_file("song.mp3"))
+bot.voice_wait()
+bot.voice_disconnect()

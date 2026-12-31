@@ -1,0 +1,3 @@
+fn call(a, b) { return __host("python.call", [a, b]) }
+fn call_kwargs(a, b, c) { return __host("python.call_kwargs", [a, b, c]) }
+fn allowed() { return __host("python.allowed", []) }

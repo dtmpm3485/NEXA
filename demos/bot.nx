@@ -1,0 +1,8 @@
+import "pkg:discord" as bot
+bot.connect(33281)
+while true {
+    let m = bot.next()
+    if m.content == "!ping" {
+        bot.send(m.channel_id, "Pong!")
+    }
+}

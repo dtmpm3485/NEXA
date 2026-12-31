@@ -1,0 +1,14 @@
+class Player {
+    let name: string
+    let score: i64
+    fn points(self) { return self.score }
+    fn label(self) { return self.name + " = " + str(self.points()) }
+}
+class Premium : Player {
+    let multiplier: i64
+    fn points(self) { return self.score * self.multiplier }
+}
+let a = Player("A", 25)
+let b = Premium("B", 25, 4)
+print(a.label())
+print(b.label())

@@ -1,0 +1,5 @@
+fn get(a, b) { return __host("env.get", [a, b]) }
+fn has(a) { return __host("env.has", [a]) }
+fn set(a, b) { return __host("env.set", [a, b]) }
+fn unset(a) { return __host("env.unset", [a]) }
+fn keys() { return __host("env.keys", []) }

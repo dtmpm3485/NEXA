@@ -1,0 +1,7 @@
+fn connect(a, b) { return __host("tcp.connect", [a, b]) }
+fn send(a, b) { return __host("tcp.send", [a, b]) }
+fn recv(a, b) { return __host("tcp.recv", [a, b]) }
+fn close(a) { return __host("tcp.close", [a]) }
+fn send_base64(a, b) { return __host("tcp.send_base64", [a, b]) }
+fn recv_base64(a, b) { return __host("tcp.recv_base64", [a, b]) }
+fn set_timeout(a, b) { return __host("tcp.set_timeout", [a, b]) }

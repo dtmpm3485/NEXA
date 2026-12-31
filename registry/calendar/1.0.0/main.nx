@@ -1,0 +1,2 @@
+fn leap(year) => __host("calendar.leap", [year])
+fn weekday(year,month,day) => __host("calendar.weekday", [year,month,day])

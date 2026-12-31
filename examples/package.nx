@@ -1,0 +1,2 @@
+import "pkg:calc" as calc
+print(calc.twice(21))

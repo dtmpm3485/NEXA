@@ -1,0 +1,8 @@
+fn add(a: i64, b: i64) -> i64 {
+    return a + b
+}
+let total = 0
+repeat 5 {
+    total = add(total, 10)
+    print("合計は {total}")
+}

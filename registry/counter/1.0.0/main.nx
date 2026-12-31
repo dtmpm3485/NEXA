@@ -1,0 +1,1 @@
+fn counts(items) => __host("counter.counts", [items])

@@ -1,0 +1,11 @@
+fn integer(a, b) { return __host("random.integer", [a, b]) }
+fn choice(a) { return __host("random.choice", [a]) }
+fn unit() { return __host("random.unit", []) }
+fn seed(a) { return __host("random.seed", [a]) }
+fn float_range(a, b) { return __host("random.float_range", [a, b]) }
+fn shuffle(a) { return __host("random.shuffle", [a]) }
+fn sample(a, b) { return __host("random.sample", [a, b]) }
+fn choices(a, b) { return __host("random.choices", [a, b]) }
+fn boolean(a) { return __host("random.boolean", [a]) }
+fn bytes_base64(a) { return __host("random.bytes_base64", [a]) }
+fn gauss(a, b) { return __host("random.gauss", [a, b]) }

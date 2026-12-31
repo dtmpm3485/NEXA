@@ -1,0 +1,2 @@
+fn add(iso,days) => __host("date.add", [iso,days])
+fn today() => __host("date.today", [])

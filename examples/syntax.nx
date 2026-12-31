@@ -1,0 +1,22 @@
+const bonus = 3
+let values = []
+for i in 1..=10 {
+    if i == 4 { continue }
+    if i > 8 { break }
+    values.push(i)
+}
+let scores = values.filter(x => x % 2 == 0).map(x => x * bonus)
+print("スコア: {scores}")
+let last = scores.pop() ?? 0
+let grade = match last {
+    0 => "なし",
+    1..=10 => "C",
+    11..=20 => "B",
+    _ => "A",
+}
+print("最後の得点: {last}、ランク: {grade}")
+const user = {name: "NEXA", profile: null}
+print(user?.profile?.level ?? "未設定")
+let count = 0
+repeat 10 { chance 20% { count++ } }
+print("会心の一撃: {count}回")

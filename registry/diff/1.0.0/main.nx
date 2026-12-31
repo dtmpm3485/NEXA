@@ -1,0 +1,1 @@
+fn lines(a,b) => __host("diff.lines", [a,b])

@@ -1,0 +1,2 @@
+fn columns(rows) => __host("pandas.columns", [rows])
+fn sort(rows,key) => __host("pandas.sort", [rows,key])

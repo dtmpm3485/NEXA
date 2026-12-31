@@ -1,0 +1,305 @@
+fn me() { return __host("discord.me", []) }
+fn send(a, b) { return __host("discord.send", [a, b]) }
+fn recent(a, b) { return __host("discord.recent", [a, b]) }
+fn channel(a) { return __host("discord.channel", [a]) }
+fn connect(a) { return __host("discord.connect", [a]) }
+fn next() { return __host("discord.next", []) }
+fn close() { return __host("discord.close", []) }
+fn payload(a) { return __host("discord.payload", [a]) }
+fn register(a, b, c, d) { return __host("discord.register", [a, b, c, d]) }
+fn reply(a, b) { return __host("discord.reply", [a, b]) }
+fn api(a, b, c) { return __host("discord.api", [a, b, c]) }
+fn next_event() { return __host("discord.next_event", []) }
+fn wait_for(a, b) { return __host("discord.wait_for", [a, b]) }
+fn intents() { return __host("discord.intents", []) }
+fn permissions() { return __host("discord.permissions", []) }
+fn send_options(a, b) { return __host("discord.send_options", [a, b]) }
+fn send_embed(a, b) { return __host("discord.send_embed", [a, b]) }
+fn send_file(a, b, c) { return __host("discord.send_file", [a, b, c]) }
+fn reply_message(a, b, c) { return __host("discord.reply_message", [a, b, c]) }
+fn message(a, b) { return __host("discord.message", [a, b]) }
+fn edit_message(a, b, c) { return __host("discord.edit_message", [a, b, c]) }
+fn edit_options(a, b, c) { return __host("discord.edit_options", [a, b, c]) }
+fn delete_message(a, b) { return __host("discord.delete_message", [a, b]) }
+fn bulk_delete(a, b) { return __host("discord.bulk_delete", [a, b]) }
+fn pin(a, b) { return __host("discord.pin", [a, b]) }
+fn unpin(a, b) { return __host("discord.unpin", [a, b]) }
+fn pins(a) { return __host("discord.pins", [a]) }
+fn react(a, b, c) { return __host("discord.react", [a, b, c]) }
+fn remove_reaction(a, b, c) { return __host("discord.remove_reaction", [a, b, c]) }
+fn reactions(a, b, c) { return __host("discord.reactions", [a, b, c]) }
+fn clear_reactions(a, b) { return __host("discord.clear_reactions", [a, b]) }
+fn crosspost(a, b) { return __host("discord.crosspost", [a, b]) }
+fn typing(a) { return __host("discord.typing", [a]) }
+fn modify_channel(a, b) { return __host("discord.modify_channel", [a, b]) }
+fn delete_channel(a) { return __host("discord.delete_channel", [a]) }
+fn guild_channels(a) { return __host("discord.guild_channels", [a]) }
+fn create_channel(a, b) { return __host("discord.create_channel", [a, b]) }
+fn channel_invites(a) { return __host("discord.channel_invites", [a]) }
+fn create_invite(a, b) { return __host("discord.create_invite", [a, b]) }
+fn create_thread(a, b) { return __host("discord.create_thread", [a, b]) }
+fn thread_from_message(a, b, c) { return __host("discord.thread_from_message", [a, b, c]) }
+fn join_thread(a) { return __host("discord.join_thread", [a]) }
+fn leave_thread(a) { return __host("discord.leave_thread", [a]) }
+fn thread_members(a) { return __host("discord.thread_members", [a]) }
+fn add_thread_member(a, b) { return __host("discord.add_thread_member", [a, b]) }
+fn remove_thread_member(a, b) { return __host("discord.remove_thread_member", [a, b]) }
+fn active_threads(a) { return __host("discord.active_threads", [a]) }
+fn archived_threads(a) { return __host("discord.archived_threads", [a]) }
+fn guild(a) { return __host("discord.guild", [a]) }
+fn modify_guild(a, b) { return __host("discord.modify_guild", [a, b]) }
+fn guild_preview(a) { return __host("discord.guild_preview", [a]) }
+fn members(a, b) { return __host("discord.members", [a, b]) }
+fn member(a, b) { return __host("discord.member", [a, b]) }
+fn modify_member(a, b, c) { return __host("discord.modify_member", [a, b, c]) }
+fn kick(a, b) { return __host("discord.kick", [a, b]) }
+fn ban(a, b, c) { return __host("discord.ban", [a, b, c]) }
+fn unban(a, b) { return __host("discord.unban", [a, b]) }
+fn bans(a) { return __host("discord.bans", [a]) }
+fn prune_count(a, b) { return __host("discord.prune_count", [a, b]) }
+fn roles(a) { return __host("discord.roles", [a]) }
+fn create_role(a, b) { return __host("discord.create_role", [a, b]) }
+fn modify_role(a, b, c) { return __host("discord.modify_role", [a, b, c]) }
+fn delete_role(a, b) { return __host("discord.delete_role", [a, b]) }
+fn add_role(a, b, c) { return __host("discord.add_role", [a, b, c]) }
+fn remove_role(a, b, c) { return __host("discord.remove_role", [a, b, c]) }
+fn emojis(a) { return __host("discord.emojis", [a]) }
+fn emoji(a, b) { return __host("discord.emoji", [a, b]) }
+fn create_emoji(a, b) { return __host("discord.create_emoji", [a, b]) }
+fn modify_emoji(a, b, c) { return __host("discord.modify_emoji", [a, b, c]) }
+fn delete_emoji(a, b) { return __host("discord.delete_emoji", [a, b]) }
+fn stickers(a) { return __host("discord.stickers", [a]) }
+fn audit_log(a, b) { return __host("discord.audit_log", [a, b]) }
+fn scheduled_events(a) { return __host("discord.scheduled_events", [a]) }
+fn create_scheduled_event(a, b) { return __host("discord.create_scheduled_event", [a, b]) }
+fn modify_scheduled_event(a, b, c) { return __host("discord.modify_scheduled_event", [a, b, c]) }
+fn delete_scheduled_event(a, b) { return __host("discord.delete_scheduled_event", [a, b]) }
+fn welcome_screen(a) { return __host("discord.welcome_screen", [a]) }
+fn widget(a) { return __host("discord.widget", [a]) }
+fn vanity(a) { return __host("discord.vanity", [a]) }
+fn integrations(a) { return __host("discord.integrations", [a]) }
+fn user(a) { return __host("discord.user", [a]) }
+fn modify_me(a) { return __host("discord.modify_me", [a]) }
+fn my_guilds() { return __host("discord.my_guilds", []) }
+fn dm(a) { return __host("discord.dm", [a]) }
+fn connections() { return __host("discord.connections", []) }
+fn create_webhook(a, b) { return __host("discord.create_webhook", [a, b]) }
+fn webhooks(a) { return __host("discord.webhooks", [a]) }
+fn guild_webhooks(a) { return __host("discord.guild_webhooks", [a]) }
+fn webhook(a) { return __host("discord.webhook", [a]) }
+fn modify_webhook(a, b) { return __host("discord.modify_webhook", [a, b]) }
+fn delete_webhook(a) { return __host("discord.delete_webhook", [a]) }
+fn execute_webhook(a, b, c, d) { return __host("discord.execute_webhook", [a, b, c, d]) }
+fn invite(a) { return __host("discord.invite", [a]) }
+fn delete_invite(a) { return __host("discord.delete_invite", [a]) }
+fn commands(a, b) { return __host("discord.commands", [a, b]) }
+fn create_command(a, b, c) { return __host("discord.create_command", [a, b, c]) }
+fn modify_command(a, b, c, d) { return __host("discord.modify_command", [a, b, c, d]) }
+fn delete_command(a, b, c) { return __host("discord.delete_command", [a, b, c]) }
+fn bulk_commands(a, b, c) { return __host("discord.bulk_commands", [a, b, c]) }
+fn register_options(a, b, c, d, e) { return __host("discord.register_options", [a, b, c, d, e]) }
+fn defer(a, b) { return __host("discord.defer", [a, b]) }
+fn followup(a, b) { return __host("discord.followup", [a, b]) }
+fn followup_options(a, b) { return __host("discord.followup_options", [a, b]) }
+fn edit_reply(a, b) { return __host("discord.edit_reply", [a, b]) }
+fn delete_reply(a) { return __host("discord.delete_reply", [a]) }
+fn embed(a, b, c) { return __host("discord.embed", [a, b, c]) }
+fn button(a, b, c) { return __host("discord.button", [a, b, c]) }
+fn link_button(a, b) { return __host("discord.link_button", [a, b]) }
+fn select(a, b) { return __host("discord.select", [a, b]) }
+fn action_row(a) { return __host("discord.action_row", [a]) }
+fn text_input(a, b, c) { return __host("discord.text_input", [a, b, c]) }
+fn modal(a, b, c) { return __host("discord.modal", [a, b, c]) }
+fn option(a, b, c, d) { return __host("discord.option", [a, b, c, d]) }
+fn choice(a, b) { return __host("discord.choice", [a, b]) }
+fn set_presence(a, b, c) { return __host("discord.set_presence", [a, b, c]) }
+fn request_members(a, b, c) { return __host("discord.request_members", [a, b, c]) }
+fn voice_state(a, b, c, d) { return __host("discord.voice_state", [a, b, c, d]) }
+fn connect_shards(a, b) { return __host("discord.connect_shards", [a, b]) }
+fn next_any() { return __host("discord.next_any", []) }
+fn next_any_timeout(a) { return __host("discord.next_any_timeout", [a]) }
+fn next_timeout(a) { return __host("discord.next_timeout", [a]) }
+fn next_event_timeout(a) { return __host("discord.next_event_timeout", [a]) }
+fn reply_options(a, b) { return __host("discord.reply_options", [a, b]) }
+fn reply_ephemeral(a, b) { return __host("discord.reply_ephemeral", [a, b]) }
+fn update_message(a, b) { return __host("discord.update_message", [a, b]) }
+fn update_options(a, b) { return __host("discord.update_options", [a, b]) }
+fn defer_update(a) { return __host("discord.defer_update", [a]) }
+fn respond_modal(a, b) { return __host("discord.respond_modal", [a, b]) }
+fn autocomplete(a, b) { return __host("discord.autocomplete", [a, b]) }
+fn send_files(a, b, c) { return __host("discord.send_files", [a, b, c]) }
+fn history(a, b, c) { return __host("discord.history", [a, b, c]) }
+fn cached_guild(a) { return __host("discord.cached_guild", [a]) }
+fn cached_channel(a) { return __host("discord.cached_channel", [a]) }
+fn cached_user(a) { return __host("discord.cached_user", [a]) }
+fn cached_member(a, b) { return __host("discord.cached_member", [a, b]) }
+fn cache_stats() { return __host("discord.cache_stats", []) }
+fn cache_clear() { return __host("discord.cache_clear", []) }
+fn voice_connect(a, b) { return __host("discord.voice_connect", [a, b]) }
+fn voice_disconnect() { return __host("discord.voice_disconnect", []) }
+fn voice_status() { return __host("discord.voice_status", []) }
+fn voice_play_file(a) { return __host("discord.voice_play_file", [a]) }
+fn voice_pause() { return __host("discord.voice_pause", []) }
+fn voice_resume() { return __host("discord.voice_resume", []) }
+fn voice_stop() { return __host("discord.voice_stop", []) }
+fn voice_is_playing() { return __host("discord.voice_is_playing", []) }
+fn voice_wait() { return __host("discord.voice_wait", []) }
+fn voice_speaking(a) { return __host("discord.voice_speaking", [a]) }
+fn voice_record(a, b) { return __host("discord.voice_record", [a, b]) }
+fn voice_recv(a) { return __host("discord.voice_recv", [a]) }
+fn voice_users() { return __host("discord.voice_users", []) }
+// Bot framework layer (discord.py style, registration-function form)
+fn new_bot(prefix) {
+    return {prefix: prefix, handlers: {}, commands: {}, slash: {}, components: {},
+            views: {}, checks: {}, cooldowns: {}, last_run: {}, tasks: [], autocomplete_handlers: {}}
+}
+fn on(bot, name, handler) { let h = bot.handlers h[name] = handler bot.handlers = h return bot }
+fn command(bot, name, handler) { let h = bot.commands h[name] = handler bot.commands = h return bot }
+fn slash_command(bot, name, handler) { let h = bot.slash h[name] = handler bot.slash = h return bot }
+fn component(bot, custom_id, handler) { let h = bot.components h[custom_id] = handler bot.components = h return bot }
+fn on_autocomplete(bot, name, handler) { let h = bot.autocomplete_handlers h[name] = handler bot.autocomplete_handlers = h return bot }
+fn view(bot, custom_id, handler, timeout_sec) {
+    let h = bot.views
+    h[custom_id] = {handler: handler, expires: now() + timeout_sec}
+    bot.views = h
+    return bot
+}
+fn check(bot, name, handler) { let h = bot.checks h[name] = handler bot.checks = h return bot }
+fn cooldown(bot, name, seconds) { let h = bot.cooldowns h[name] = seconds bot.cooldowns = h return bot }
+fn every(bot, seconds, handler) {
+    let tasks = bot.tasks
+    tasks.push({seconds: seconds, handler: handler, next: now() + seconds})
+    bot.tasks = tasks
+    return bot
+}
+fn add_cog(bot, cog) {
+    if cog.contains("handlers") {
+        for name in cog.handlers.keys { bot = on(bot, name, cog.handlers[name]) }
+    }
+    if cog.contains("commands") {
+        for name in cog.commands.keys { bot = command(bot, name, cog.commands[name]) }
+    }
+    if cog.contains("slash") {
+        for name in cog.slash.keys { bot = slash_command(bot, name, cog.slash[name]) }
+    }
+    if cog.contains("components") {
+        for name in cog.components.keys { bot = component(bot, name, cog.components[name]) }
+    }
+    return bot
+}
+fn help_text(bot) {
+    let lines = []
+    for name in bot.commands.keys { lines.push(bot.prefix + name) }
+    for name in bot.slash.keys { lines.push("/" + name) }
+    return lines.join("\n")
+}
+fn ctx_send(ctx, text) { return send(ctx.channel_id, text) }
+fn ctx_reply(ctx, text) {
+    if ctx.reply_id != "" { return reply(ctx.reply_id, text) }
+    return reply_message(ctx.channel_id, ctx.event.id, text)
+}
+fn convert_value(kind, value, guild_id) {
+    if kind == "int" { return value.int }
+    if kind == "float" { return value.float }
+    if kind == "bool" { return value.bool }
+    if kind == "user" { return user(value) }
+    if kind == "channel" { return channel(value) }
+    if kind == "member" { return member(guild_id, value) }
+    if kind == "guild" { return guild(value) }
+    return value
+}
+fn wait_until(event_type, predicate, timeout_ms) {
+    let waited = 0
+    while waited < timeout_ms {
+        let event = next_event_timeout(200)
+        waited = waited + 200
+        if event != null && event.type == event_type && predicate(event) { return event }
+    }
+    return null
+}
+fn _ctx(event, name, args) {
+    return {kind: event.kind, name: name, args: args, event: event,
+            channel_id: event.channel_id, guild_id: event.guild_id,
+            author_id: event.author_id, content: event.content, reply_id: event.reply_id}
+}
+fn _dispatch(bot, event) {
+    if event.kind == "message" {
+        if bot.handlers.contains("message") { let h = bot.handlers let callback = h["message"] callback(event) }
+        if event.content.startsWith(bot.prefix) {
+            let rest = event.content[bot.prefix.len:]
+            let parts = rest.split(" ").filter(x => x != "")
+            if parts.len > 0 {
+                let name = parts[0]
+                if bot.commands.contains(name) {
+                    let ctx = _ctx(event, name, parts[1:])
+                    let allowed = true
+                    if bot.checks.contains(name) { let h = bot.checks allowed = h[name](ctx) }
+                    if allowed && bot.cooldowns.contains(name) {
+                        let last = 0
+                        if bot.last_run.contains(name) { last = bot.last_run[name] }
+                        if now() - last < bot.cooldowns[name] { allowed = false }
+                    }
+                    if allowed {
+                        let last_run = bot.last_run
+                        last_run[name] = now()
+                        bot.last_run = last_run
+                        let h = bot.commands let callback = h[name] callback(ctx)
+                    }
+                }
+            }
+        }
+    }
+    if event.kind == "command" {
+        if bot.handlers.contains("command") { let h = bot.handlers let callback = h["command"] callback(event) }
+        if bot.slash.contains(event.name) { let h = bot.slash let callback = h[event.name] callback(_ctx(event, event.name, event.options)) }
+    }
+    if event.kind == "component" || event.kind == "modal" {
+        if bot.handlers.contains(event.kind) { let h = bot.handlers let callback = h[event.kind] callback(event) }
+        if bot.components.contains(event.custom_id) {
+            let h = bot.components let callback = h[event.custom_id] callback(_ctx(event, event.custom_id, event.values))
+        }
+        if bot.views.contains(event.custom_id) {
+            let entry = bot.views[event.custom_id]
+            if now() <= entry.expires { let callback = entry.handler callback(_ctx(event, event.custom_id, event.values)) }
+        }
+    }
+    if event.kind == "autocomplete" {
+        if bot.autocomplete_handlers.contains(event.name) {
+            let h = bot.autocomplete_handlers let choices = h[event.name](event)
+            autocomplete(event.reply_id, choices)
+        }
+    }
+    return bot
+}
+fn _run_loop(bot, shards) {
+    while true {
+        let tasks = bot.tasks
+        let changed = false
+        for i in 0..tasks.len {
+            if now() >= tasks[i].next {
+                try { let task = tasks[i] let callback = task.handler callback(bot) } catch err { print(err) }
+                let task = tasks[i]
+                task.next = now() + task.seconds
+                tasks[i] = task
+                changed = true
+            }
+        }
+        if changed { bot.tasks = tasks }
+        let event = null
+        if shards > 1 { event = next_any_timeout(200) } else { event = next_timeout(200) }
+        if event != null {
+            try { bot = _dispatch(bot, event) }
+            catch err {
+                if bot.handlers.contains("error") { let h = bot.handlers let callback = h["error"] callback(err) } else { print(err) }
+            }
+        }
+    }
+}
+fn run_bot(bot, intents_value) {
+    connect(intents_value)
+    _run_loop(bot, 1)
+}
+fn run_bot_shards(bot, intents_value, shard_count) {
+    connect_shards(intents_value, shard_count)
+    _run_loop(bot, shard_count)
+}

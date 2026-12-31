@@ -1,0 +1,5 @@
+fn sort(a) { return __host("collections.sort", [a]) }
+fn reverse(a) { return __host("collections.reverse", [a]) }
+fn keys(a) { return __host("collections.keys", [a]) }
+fn values(a) { return __host("collections.values", [a]) }
+fn has(a, b) { return __host("collections.has", [a, b]) }

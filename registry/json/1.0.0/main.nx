@@ -1,0 +1,2 @@
+fn parse(a) { return __host("json.parse", [a]) }
+fn stringify(a) { return __host("json.stringify", [a]) }

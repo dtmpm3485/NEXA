@@ -1,0 +1,2 @@
+fn add(a,b) => __host("decimal.add", [a,b])
+fn mul(a,b) => __host("decimal.mul", [a,b])

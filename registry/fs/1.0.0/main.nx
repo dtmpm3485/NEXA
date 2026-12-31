@@ -1,0 +1,4 @@
+fn exists(a) { return __host("fs.exists", [a]) }
+fn list(a) { return __host("fs.list", [a]) }
+fn read_text(a) { return __host("fs.read_text", [a]) }
+fn write_text(a, b) { return __host("fs.write_text", [a, b]) }

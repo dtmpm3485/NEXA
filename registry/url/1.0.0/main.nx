@@ -1,0 +1,3 @@
+fn encode(a) { return __host("url.encode", [a]) }
+fn decode(a) { return __host("url.decode", [a]) }
+fn query(a) { return __host("url.query", [a]) }

@@ -1,0 +1,2 @@
+fn parse(a) { return __host("csv.parse", [a]) }
+fn stringify(a) { return __host("csv.stringify", [a]) }

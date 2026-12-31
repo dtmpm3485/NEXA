@@ -1,0 +1,22 @@
+import "pkg:random" as rng
+
+const names = [input("1人目の名前は？ "), input("2人目の名前は？ ")]
+let hp = [100, 100]
+let turn = rng.integer(0, 1)
+
+print("{names[0]} VS {names[1]}　開戦！")
+while hp[turn] > 0 {
+    const enemy = 1 - turn
+    let damage = rng.integer(12, 25)
+
+    chance 20% {
+        damage *= 2
+        print("★ 会心の一撃！")
+    }
+
+    hp[enemy] -= damage
+    if hp[enemy] < 0 { hp[enemy] = 0 }
+    print("{names[turn]}の攻撃！ {names[enemy]}に{damage}ダメージ（残りHP {hp[enemy]}）")
+    turn = enemy
+}
+print("優勝は{names[1 - turn]}！")

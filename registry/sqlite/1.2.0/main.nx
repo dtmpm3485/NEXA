@@ -1,0 +1,12 @@
+fn execute(a, b, c) { return __host("sqlite.execute", [a, b, c]) }
+fn query(a, b, c) { return __host("sqlite.query", [a, b, c]) }
+fn execute_many(a, b, c) { return __host("sqlite.execute_many", [a, b, c]) }
+fn scalar(a, b, c) { return __host("sqlite.scalar", [a, b, c]) }
+fn last_id(a) { return __host("sqlite.last_id", [a]) }
+fn tables(a) { return __host("sqlite.tables", [a]) }
+fn columns(a, b) { return __host("sqlite.columns", [a, b]) }
+fn begin(a) { return __host("sqlite.begin", [a]) }
+fn commit(a) { return __host("sqlite.commit", [a]) }
+fn rollback(a) { return __host("sqlite.rollback", [a]) }
+fn backup(a, b) { return __host("sqlite.backup", [a, b]) }
+fn vacuum(a) { return __host("sqlite.vacuum", [a]) }

@@ -1,0 +1,3 @@
+let text: string = input()
+write("nexa-output.txt", text)
+print(read("nexa-output.txt"))

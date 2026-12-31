@@ -1,0 +1,7 @@
+// 動的Webアプリの例。http://127.0.0.1:8000/hello/nexa を開いてください。
+import "pkg:flask" as web
+let app = web.new_app()
+app = web.get_route(app, "/hello/<name>", req => web.json_response({hello: req.params.name, query: req.query}))
+app = web.post_route(app, "/echo", req => web.text_response(req.body))
+app = web.get_route(app, "/", req => web.html_response("<h1>NEXA</h1>"))
+web.run_app(app, 8000)

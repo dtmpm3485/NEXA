@@ -1,0 +1,5 @@
+let i = 0
+repeat 10000000 {
+    i = i + 1
+}
+print(i)

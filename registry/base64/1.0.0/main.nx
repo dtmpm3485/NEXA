@@ -1,0 +1,2 @@
+fn encode(a) { return __host("base64.encode", [a]) }
+fn decode(a) { return __host("base64.decode", [a]) }

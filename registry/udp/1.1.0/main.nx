@@ -1,0 +1,7 @@
+fn connect(a, b) { return __host("udp.connect", [a, b]) }
+fn send(a, b) { return __host("udp.send", [a, b]) }
+fn recv(a) { return __host("udp.recv", [a]) }
+fn close(a) { return __host("udp.close", [a]) }
+fn send_base64(a, b) { return __host("udp.send_base64", [a, b]) }
+fn recv_base64(a) { return __host("udp.recv_base64", [a]) }
+fn set_timeout(a, b) { return __host("udp.set_timeout", [a, b]) }

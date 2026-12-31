@@ -1,0 +1,7 @@
+let s = "abcdefgh"
+repeat 17 { s = s + s }
+let a = [s,s,s,s,s,s,s,s]
+let b = a
+b[0] = "new"
+print(len(a[0]))
+print(b[0])

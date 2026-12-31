@@ -1,0 +1,2 @@
+fn normalize(form,text) => __host("unicode.normalize", [form,text])
+fn category(ch) => __host("unicode.category", [ch])

@@ -1,0 +1,13 @@
+fn connect(a, b) { return __host("tcp.connect", [a, b]) }
+fn send(a, b) { return __host("tcp.send", [a, b]) }
+fn recv(a, b) { return __host("tcp.recv", [a, b]) }
+fn close(a) { return __host("tcp.close", [a]) }
+fn send_base64(a, b) { return __host("tcp.send_base64", [a, b]) }
+fn recv_base64(a, b) { return __host("tcp.recv_base64", [a, b]) }
+fn set_timeout(a, b) { return __host("tcp.set_timeout", [a, b]) }
+fn listen(a) { return __host("tcp.listen", [a]) }
+fn accept(a) { return __host("tcp.accept", [a]) }
+fn client_recv(a) { return __host("tcp.client_recv", [a]) }
+fn client_send(a, b) { return __host("tcp.client_send", [a, b]) }
+fn client_close(a) { return __host("tcp.client_close", [a]) }
+fn stop_server() { return __host("tcp.stop_server", []) }

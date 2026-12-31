@@ -1,0 +1,8 @@
+fn encode(a) { return __host("url.encode", [a]) }
+fn decode(a) { return __host("url.decode", [a]) }
+fn query(a) { return __host("url.query", [a]) }
+fn parse(a) { return __host("url.parse", [a]) }
+fn join(a, b) { return __host("url.join", [a, b]) }
+fn host(a) { return __host("url.host", [a]) }
+fn path(a) { return __host("url.path", [a]) }
+fn query_parse(a) { return __host("url.query_parse", [a]) }

@@ -1,0 +1,8 @@
+fn matches(a, b) { return __host("regex.matches", [a, b]) }
+fn replace(a, b, c) { return __host("regex.replace", [a, b, c]) }
+fn find_all(a, b) { return __host("regex.find_all", [a, b]) }
+fn find(a, b) { return __host("regex.find", [a, b]) }
+fn split(a, b) { return __host("regex.split", [a, b]) }
+fn full_match(a, b) { return __host("regex.full_match", [a, b]) }
+fn escape(a) { return __host("regex.escape", [a]) }
+fn count(a, b) { return __host("regex.count", [a, b]) }

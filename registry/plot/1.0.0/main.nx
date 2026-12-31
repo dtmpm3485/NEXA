@@ -1,0 +1,1 @@
+fn line(path,values) => __host("plot.line", [path,values])

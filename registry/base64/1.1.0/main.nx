@@ -1,0 +1,6 @@
+fn encode(a) { return __host("base64.encode", [a]) }
+fn decode(a) { return __host("base64.decode", [a]) }
+fn url_encode(a) { return __host("base64.url_encode", [a]) }
+fn url_decode(a) { return __host("base64.url_decode", [a]) }
+fn hex_to_base64(a) { return __host("base64.hex_to_base64", [a]) }
+fn base64_to_hex(a) { return __host("base64.base64_to_hex", [a]) }

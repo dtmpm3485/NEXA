@@ -1,0 +1,18 @@
+fn exists(a) { return __host("fs.exists", [a]) }
+fn list(a) { return __host("fs.list", [a]) }
+fn read_text(a) { return __host("fs.read_text", [a]) }
+fn write_text(a, b) { return __host("fs.write_text", [a, b]) }
+fn is_file(a) { return __host("fs.is_file", [a]) }
+fn is_dir(a) { return __host("fs.is_dir", [a]) }
+fn mkdir(a) { return __host("fs.mkdir", [a]) }
+fn remove(a) { return __host("fs.remove", [a]) }
+fn rename(a, b) { return __host("fs.rename", [a, b]) }
+fn copy(a, b) { return __host("fs.copy", [a, b]) }
+fn append_text(a, b) { return __host("fs.append_text", [a, b]) }
+fn size(a) { return __host("fs.size", [a]) }
+fn stat(a) { return __host("fs.stat", [a]) }
+fn walk(a) { return __host("fs.walk", [a]) }
+fn read_lines(a) { return __host("fs.read_lines", [a]) }
+fn write_lines(a, b) { return __host("fs.write_lines", [a, b]) }
+fn home() { return __host("fs.home", []) }
+fn cwd() { return __host("fs.cwd", []) }

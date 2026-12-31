@@ -1,0 +1,6 @@
+fn sqrt(a) { return __host("math.sqrt", [a]) }
+fn sin(a) { return __host("math.sin", [a]) }
+fn cos(a) { return __host("math.cos", [a]) }
+fn floor(a) { return __host("math.floor", [a]) }
+fn ceil(a) { return __host("math.ceil", [a]) }
+fn power(a, b) { return __host("math.power", [a, b]) }

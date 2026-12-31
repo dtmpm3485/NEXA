@@ -1,0 +1,110 @@
+fn payload(chat,text) => __host("telegram.payload", [chat,text])
+fn send(chat,text) => __host("telegram.send", [chat,text])
+fn api(method,params) => __host("telegram.api", [method,params])
+fn me() => __host("telegram.me", [])
+fn send_message(chat,text) => __host("telegram.send_message", [chat,text])
+fn send_options(chat,params) => __host("telegram.send_options", [chat,params])
+fn send_photo(chat,url) => __host("telegram.send_photo", [chat,url])
+fn send_document(chat,url) => __host("telegram.send_document", [chat,url])
+fn send_audio(chat,url) => __host("telegram.send_audio", [chat,url])
+fn send_video(chat,url) => __host("telegram.send_video", [chat,url])
+fn send_sticker(chat,file_id) => __host("telegram.send_sticker", [chat,file_id])
+fn edit_message(chat,message_id,text) => __host("telegram.edit_message", [chat,message_id,text])
+fn delete_message(chat,message_id) => __host("telegram.delete_message", [chat,message_id])
+fn forward(chat,from_chat,message_id) => __host("telegram.forward", [chat,from_chat,message_id])
+fn copy_message(chat,from_chat,message_id) => __host("telegram.copy_message", [chat,from_chat,message_id])
+fn answer_callback(callback_id,text) => __host("telegram.answer_callback", [callback_id,text])
+fn get_updates(offset,timeout) => __host("telegram.get_updates", [offset,timeout])
+fn set_webhook(url) => __host("telegram.set_webhook", [url])
+fn delete_webhook() => __host("telegram.delete_webhook", [])
+fn webhook_info() => __host("telegram.webhook_info", [])
+fn get_chat(chat) => __host("telegram.get_chat", [chat])
+fn get_member(chat,user) => __host("telegram.get_member", [chat,user])
+fn member_count(chat) => __host("telegram.member_count", [chat])
+fn ban(chat,user) => __host("telegram.ban", [chat,user])
+fn unban(chat,user) => __host("telegram.unban", [chat,user])
+fn pin(chat,message_id) => __host("telegram.pin", [chat,message_id])
+fn unpin(chat,message_id) => __host("telegram.unpin", [chat,message_id])
+fn chat_action(chat,action) => __host("telegram.chat_action", [chat,action])
+fn send_poll(chat,question,options) => __host("telegram.send_poll", [chat,question,options])
+fn send_dice(chat) => __host("telegram.send_dice", [chat])
+fn set_my_commands(commands) => __host("telegram.set_my_commands", [commands])
+fn get_my_commands() => __host("telegram.get_my_commands", [])
+fn leave_chat(chat) => __host("telegram.leave_chat", [chat])
+fn set_chat_title(chat,title) => __host("telegram.set_chat_title", [chat,title])
+fn set_chat_description(chat,text) => __host("telegram.set_chat_description", [chat,text])
+fn inline_keyboard(rows) => __host("telegram.inline_keyboard", [rows])
+fn reply_keyboard(rows) => __host("telegram.reply_keyboard", [rows])
+fn remove_keyboard() => __host("telegram.remove_keyboard", [])
+fn edit_caption(c,m,t) => __host("telegram.edit_caption", [c,m,t])
+fn send_location(c,a,o) => __host("telegram.send_location", [c,a,o])
+fn send_contact(c,p,n) => __host("telegram.send_contact", [c,p,n])
+fn restrict(c,u,p) => __host("telegram.restrict", [c,u,p])
+fn promote(c,u,p) => __host("telegram.promote", [c,u,p])
+fn answer_inline(i,r) => __host("telegram.answer_inline", [i,r])
+fn get_file(f) => __host("telegram.get_file", [f])
+fn download_file(file_id,path) => __host("telegram.download_file", [file_id,path])
+fn send_message_keyboard(c,t,k) => __host("telegram.send_message_keyboard", [c,t,k])
+// Telegram Bot framework layer (registration-function form).
+fn new_bot() { return {handlers: {}, commands: {}, callbacks: {}} }
+fn on(bot, name, handler) { let h = bot.handlers h[name] = handler bot.handlers = h return bot }
+fn command(bot, name, handler) { let h = bot.commands h[name] = handler bot.commands = h return bot }
+fn callback(bot, data, handler) { let h = bot.callbacks h[data] = handler bot.callbacks = h return bot }
+fn ctx_reply(ctx, text) { return send_message(ctx.chat_id, text) }
+fn ctx_reply_keyboard(ctx, text, keyboard) { return send_message_keyboard(ctx.chat_id, text, keyboard) }
+fn _dispatch_tg(bot, update) {
+    if update.contains("message") {
+        let message = update.message
+        let text = ""
+        if message.contains("text") { text = message.text }
+        let ctx = {chat_id: message.chat.id, user_id: message.from.id, text: text,
+                   message: message, update: update, args: []}
+        if bot.handlers.contains("message") {
+            let h = bot.handlers
+            let handler = h["message"]
+            handler(ctx)
+        }
+        if text.startsWith("/") {
+            let parts = text[1:].split(" ").filter(x => x != "")
+            if parts.len > 0 {
+                let name = parts[0].split("@")[0]
+                if bot.commands.contains(name) {
+                    ctx.args = parts[1:]
+                    let h = bot.commands
+                    let handler = h[name]
+                    handler(ctx)
+                }
+            }
+        }
+    }
+    if update.contains("callback_query") {
+        let query = update.callback_query
+        let ctx = {chat_id: query.message.chat.id, user_id: query.from.id,
+                   data: query.data, query: query, update: update, args: []}
+        if bot.handlers.contains("callback") {
+            let h = bot.handlers
+            let handler = h["callback"]
+            handler(ctx)
+        }
+        if bot.callbacks.contains(query.data) {
+            let h = bot.callbacks
+            let handler = h[query.data]
+            handler(ctx)
+        }
+        answer_callback(query.id, "")
+    }
+    return bot
+}
+fn run_polling(bot) {
+    let offset = 0
+    while true {
+        let response = get_updates(offset, 30)
+        let updates = []
+        if response.contains("result") { updates = response.result }
+        for update in updates {
+            offset = update.update_id + 1
+            try { bot = _dispatch_tg(bot, update) }
+            catch err { print(err) }
+        }
+    }
+}

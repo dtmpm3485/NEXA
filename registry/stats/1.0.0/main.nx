@@ -1,0 +1,3 @@
+fn mean(values) => __host("stats.mean", [values])
+fn median(values) => __host("stats.median", [values])
+fn stdev(values) => __host("stats.stdev", [values])

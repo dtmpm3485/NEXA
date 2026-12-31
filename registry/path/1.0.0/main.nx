@@ -1,0 +1,3 @@
+fn join(a,b) => __host("path.join", [a,b])
+fn basename(path) => __host("path.basename", [path])
+fn suffix(path) => __host("path.suffix", [path])

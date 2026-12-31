@@ -1,0 +1,2 @@
+fn lookup(name) => __host("emoji.lookup", [name])
+fn name(ch) => __host("emoji.name", [ch])

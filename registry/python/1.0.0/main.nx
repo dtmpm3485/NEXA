@@ -1,0 +1,1 @@
+fn call(a, b) { return __host("python.call", [a, b]) }

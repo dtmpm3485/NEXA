@@ -1,0 +1,13 @@
+let n = 255
+print(n, n.hex, n.bin, n.oct)
+let n = n.hex
+print("変換後: {n} → 戻すと {n.int}")
+print("ff".int(16), 0xff, 0b1111_1111)
+
+const color = 0x00_80_ff
+print("色コード:", color.hex(6).replace("0x", "#").upper)
+
+let names = "  nexa,autocat  ".trim.split(",")
+print(names.map(s => s.upper).join(" / "))
+print([10, 20, 30].sum)
+printf("HP %03d / %d  (%.1f%%)\n", 75, 100, 75.0)

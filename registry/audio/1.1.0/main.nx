@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("audio.call", [name,args,kwargs])
+fn attr(name) => __host("audio.attr", [name])
+fn new(name,args,kwargs) => __host("audio.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("audio.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("audio.prop", [handle,name])
+fn dispose(handle) => __host("audio.dispose", [handle])
+fn functions() => __host("audio.functions", [])

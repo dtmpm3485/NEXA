@@ -1,0 +1,2 @@
+fn largest(n,values) => __host("heap.largest", [n,values])
+fn smallest(n,values) => __host("heap.smallest", [n,values])

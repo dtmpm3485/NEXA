@@ -1,0 +1,8 @@
+import "std:math" as math
+import "std:array" as stats
+struct Player { name: string, score: i64 }
+let player = Player("AUTOCAT", 0)
+let scores = [20, 30, 80]
+player.score = math.clamp(stats.sum(scores), 0, 100)
+print(player.name)
+print(player.score)

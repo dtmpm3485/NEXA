@@ -1,0 +1,8 @@
+fn me() { return __host("discord.me", []) }
+fn send(a, b) { return __host("discord.send", [a, b]) }
+fn recent(a, b) { return __host("discord.recent", [a, b]) }
+fn channel(a) { return __host("discord.channel", [a]) }
+fn connect(a) { return __host("discord.connect", [a]) }
+fn next() { return __host("discord.next", []) }
+fn close() { return __host("discord.close", []) }
+fn payload(a) { return __host("discord.payload", [a]) }

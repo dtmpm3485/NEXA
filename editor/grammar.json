@@ -1,0 +1,7 @@
+{"scopeName":"source.nexa","patterns":[
+{"name":"comment.line.double-slash.nexa","match":"//.*$"},
+{"name":"string.quoted.double.nexa","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.nexa","match":"\\\\."},{"name":"variable.other.nexa","match":"\\{[^{}]+\\}"}]},
+{"name":"keyword.control.nexa","match":"\\b(fn|async|await|let|const|if|else|repeat|for|in|while|match|chance|try|catch|throw|return|break|continue|class|struct|import|as|auto)\\b"},
+{"name":"constant.language.nexa","match":"\\b(true|false|null)\\b"},
+{"name":"constant.numeric.nexa","match":"\\b(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\\.[0-9_]+)?)\\b"},
+{"name":"entity.name.function.nexa","match":"[[:alpha:]_][[:alnum:]_]*(?=\\s*\\()"}]}

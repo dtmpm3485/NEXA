@@ -1,0 +1,8 @@
+fn add(x: i64, y: i64) -> i64 {
+    return x + y
+}
+let count = 0
+repeat 2000000 {
+    count = add(count, 1)
+}
+print(count)

@@ -1,0 +1,3 @@
+fn integer(a) { return __host("convert.integer", [a]) }
+fn float(a) { return __host("convert.float", [a]) }
+fn text(a) { return __host("convert.text", [a]) }

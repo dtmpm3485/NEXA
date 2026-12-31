@@ -1,0 +1,3 @@
+fn mean(values) => __host("numpy.mean", [values])
+fn dot(a,b) => __host("numpy.dot", [a,b])
+fn zeros(n) => __host("numpy.zeros", [n])

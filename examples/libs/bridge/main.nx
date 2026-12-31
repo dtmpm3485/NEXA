@@ -1,0 +1,2 @@
+extern "libsample.so" fn scale(i64, i64) -> i64
+extern "libsample.so" fn mean(f64, f64) -> f64

@@ -1,0 +1,1 @@
+fn parse(text) => __host("toml.parse", [text])

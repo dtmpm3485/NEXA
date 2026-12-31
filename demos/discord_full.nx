@@ -1,0 +1,9 @@
+// Botフレームワーク層の例。DISCORD_BOT_TOKEN が必要です。
+import "pkg:discord" as botlib
+let bot = botlib.new_bot("!")
+bot = botlib.command(bot, "ping", ctx => { botlib.ctx_reply(ctx, "Pong!") return true })
+bot = botlib.slash_command(bot, "hello", ctx => { botlib.ctx_reply(ctx, "こんにちは") return true })
+bot = botlib.on(bot, "message", m => { print(m.author_id, m.content) return true })
+bot = botlib.every(bot, 3600, b => { print("1時間経過") return true })
+let intents = botlib.intents()
+botlib.run_bot(bot, intents.guild_messages + intents.message_content)

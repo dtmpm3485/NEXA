@@ -1,0 +1,2 @@
+fn get(a, b) { return __host("env.get", [a, b]) }
+fn has(a) { return __host("env.has", [a]) }

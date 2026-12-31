@@ -1,0 +1,6 @@
+fn set_level(a) { return __host("logging.set_level", [a]) }
+fn set_file(a) { return __host("logging.set_file", [a]) }
+fn debug(a) { return __host("logging.debug", [a]) }
+fn info(a) { return __host("logging.info", [a]) }
+fn warn(a) { return __host("logging.warn", [a]) }
+fn error(a) { return __host("logging.error", [a]) }

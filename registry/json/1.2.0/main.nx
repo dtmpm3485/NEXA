@@ -1,0 +1,9 @@
+fn parse(a) { return __host("json.parse", [a]) }
+fn stringify(a) { return __host("json.stringify", [a]) }
+fn pretty(a) { return __host("json.pretty", [a]) }
+fn valid(a) { return __host("json.valid", [a]) }
+fn parse_or(a, b) { return __host("json.parse_or", [a, b]) }
+fn read_file(a) { return __host("json.read_file", [a]) }
+fn write_file(a, b) { return __host("json.write_file", [a, b]) }
+fn get_path(a, b) { return __host("json.get_path", [a, b]) }
+fn merge(a, b) { return __host("json.merge", [a, b]) }

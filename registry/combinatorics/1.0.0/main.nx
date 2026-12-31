@@ -1,0 +1,3 @@
+fn choose(n,k) => __host("combinatorics.choose", [n,k])
+fn perm(n,k) => __host("combinatorics.perm", [n,k])
+fn factorial(n) => __host("combinatorics.factorial", [n])

@@ -1,0 +1,10 @@
+fn integer(a) { return __host("convert.integer", [a]) }
+fn float(a) { return __host("convert.float", [a]) }
+fn text(a) { return __host("convert.text", [a]) }
+fn boolean(a) { return __host("convert.boolean", [a]) }
+fn hex(a) { return __host("convert.hex", [a]) }
+fn binary(a) { return __host("convert.binary", [a]) }
+fn octal(a) { return __host("convert.octal", [a]) }
+fn from_hex(a) { return __host("convert.from_hex", [a]) }
+fn from_binary(a) { return __host("convert.from_binary", [a]) }
+fn from_octal(a) { return __host("convert.from_octal", [a]) }

@@ -1,0 +1,10 @@
+fn sha256(a) { return __host("hash.sha256", [a]) }
+fn md5(a) { return __host("hash.md5", [a]) }
+fn sha1(a) { return __host("hash.sha1", [a]) }
+fn sha224(a) { return __host("hash.sha224", [a]) }
+fn sha384(a) { return __host("hash.sha384", [a]) }
+fn sha512(a) { return __host("hash.sha512", [a]) }
+fn sha3_256(a) { return __host("hash.sha3_256", [a]) }
+fn blake2b(a) { return __host("hash.blake2b", [a]) }
+fn hmac_sha256(a, b) { return __host("hash.hmac_sha256", [a, b]) }
+fn file_sha256(a) { return __host("hash.file_sha256", [a]) }

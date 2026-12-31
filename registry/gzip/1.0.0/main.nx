@@ -1,0 +1,2 @@
+fn compress(text) => __host("gzip.compress", [text])
+fn decompress(data) => __host("gzip.decompress", [data])

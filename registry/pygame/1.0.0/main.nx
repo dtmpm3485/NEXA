@@ -1,0 +1,2 @@
+fn image(path,width,height,color) => __host("pygame.image", [path,width,height,color])
+fn collide(a,b) => __host("pygame.collide", [a,b])

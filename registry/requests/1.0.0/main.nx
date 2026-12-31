@@ -1,0 +1,6 @@
+import "pkg:http" as transport
+fn response(r) { r.text = r.body r.status_code = r.status return r }
+fn get(url) => response(transport.get(url))
+fn post(url, body) => response(transport.post(url, body))
+fn post_json(url, data) => response(transport.post_json(url, data))
+fn request(method, url, body, headers) => response(transport.request(method,url,body,headers))

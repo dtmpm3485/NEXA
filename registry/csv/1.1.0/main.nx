@@ -1,0 +1,4 @@
+fn parse(a) { return __host("csv.parse", [a]) }
+fn stringify(a) { return __host("csv.stringify", [a]) }
+fn parse_dicts(a) { return __host("csv.parse_dicts", [a]) }
+fn stringify_dicts(a, b) { return __host("csv.stringify_dicts", [a, b]) }

@@ -1,0 +1,3 @@
+fn escape(text) => __host("html.escape", [text])
+fn unescape(text) => __host("html.unescape", [text])
+fn text(source) => __host("html.text", [source])

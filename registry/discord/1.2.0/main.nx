@@ -1,0 +1,117 @@
+fn me() { return __host("discord.me", []) }
+fn send(a, b) { return __host("discord.send", [a, b]) }
+fn recent(a, b) { return __host("discord.recent", [a, b]) }
+fn channel(a) { return __host("discord.channel", [a]) }
+fn connect(a) { return __host("discord.connect", [a]) }
+fn next() { return __host("discord.next", []) }
+fn close() { return __host("discord.close", []) }
+fn payload(a) { return __host("discord.payload", [a]) }
+fn register(a, b, c, d) { return __host("discord.register", [a, b, c, d]) }
+fn reply(a, b) { return __host("discord.reply", [a, b]) }
+fn api(a, b, c) { return __host("discord.api", [a, b, c]) }
+fn next_event() { return __host("discord.next_event", []) }
+fn wait_for(a, b) { return __host("discord.wait_for", [a, b]) }
+fn intents() { return __host("discord.intents", []) }
+fn permissions() { return __host("discord.permissions", []) }
+fn send_options(a, b) { return __host("discord.send_options", [a, b]) }
+fn send_embed(a, b) { return __host("discord.send_embed", [a, b]) }
+fn send_file(a, b, c) { return __host("discord.send_file", [a, b, c]) }
+fn reply_message(a, b, c) { return __host("discord.reply_message", [a, b, c]) }
+fn message(a, b) { return __host("discord.message", [a, b]) }
+fn edit_message(a, b, c) { return __host("discord.edit_message", [a, b, c]) }
+fn edit_options(a, b, c) { return __host("discord.edit_options", [a, b, c]) }
+fn delete_message(a, b) { return __host("discord.delete_message", [a, b]) }
+fn bulk_delete(a, b) { return __host("discord.bulk_delete", [a, b]) }
+fn pin(a, b) { return __host("discord.pin", [a, b]) }
+fn unpin(a, b) { return __host("discord.unpin", [a, b]) }
+fn pins(a) { return __host("discord.pins", [a]) }
+fn react(a, b, c) { return __host("discord.react", [a, b, c]) }
+fn remove_reaction(a, b, c) { return __host("discord.remove_reaction", [a, b, c]) }
+fn reactions(a, b, c) { return __host("discord.reactions", [a, b, c]) }
+fn clear_reactions(a, b) { return __host("discord.clear_reactions", [a, b]) }
+fn crosspost(a, b) { return __host("discord.crosspost", [a, b]) }
+fn typing(a) { return __host("discord.typing", [a]) }
+fn modify_channel(a, b) { return __host("discord.modify_channel", [a, b]) }
+fn delete_channel(a) { return __host("discord.delete_channel", [a]) }
+fn guild_channels(a) { return __host("discord.guild_channels", [a]) }
+fn create_channel(a, b) { return __host("discord.create_channel", [a, b]) }
+fn channel_invites(a) { return __host("discord.channel_invites", [a]) }
+fn create_invite(a, b) { return __host("discord.create_invite", [a, b]) }
+fn create_thread(a, b) { return __host("discord.create_thread", [a, b]) }
+fn thread_from_message(a, b, c) { return __host("discord.thread_from_message", [a, b, c]) }
+fn join_thread(a) { return __host("discord.join_thread", [a]) }
+fn leave_thread(a) { return __host("discord.leave_thread", [a]) }
+fn thread_members(a) { return __host("discord.thread_members", [a]) }
+fn add_thread_member(a, b) { return __host("discord.add_thread_member", [a, b]) }
+fn remove_thread_member(a, b) { return __host("discord.remove_thread_member", [a, b]) }
+fn active_threads(a) { return __host("discord.active_threads", [a]) }
+fn archived_threads(a) { return __host("discord.archived_threads", [a]) }
+fn guild(a) { return __host("discord.guild", [a]) }
+fn modify_guild(a, b) { return __host("discord.modify_guild", [a, b]) }
+fn guild_preview(a) { return __host("discord.guild_preview", [a]) }
+fn members(a, b) { return __host("discord.members", [a, b]) }
+fn member(a, b) { return __host("discord.member", [a, b]) }
+fn modify_member(a, b, c) { return __host("discord.modify_member", [a, b, c]) }
+fn kick(a, b) { return __host("discord.kick", [a, b]) }
+fn ban(a, b, c) { return __host("discord.ban", [a, b, c]) }
+fn unban(a, b) { return __host("discord.unban", [a, b]) }
+fn bans(a) { return __host("discord.bans", [a]) }
+fn prune_count(a, b) { return __host("discord.prune_count", [a, b]) }
+fn roles(a) { return __host("discord.roles", [a]) }
+fn create_role(a, b) { return __host("discord.create_role", [a, b]) }
+fn modify_role(a, b, c) { return __host("discord.modify_role", [a, b, c]) }
+fn delete_role(a, b) { return __host("discord.delete_role", [a, b]) }
+fn add_role(a, b, c) { return __host("discord.add_role", [a, b, c]) }
+fn remove_role(a, b, c) { return __host("discord.remove_role", [a, b, c]) }
+fn emojis(a) { return __host("discord.emojis", [a]) }
+fn emoji(a, b) { return __host("discord.emoji", [a, b]) }
+fn create_emoji(a, b) { return __host("discord.create_emoji", [a, b]) }
+fn modify_emoji(a, b, c) { return __host("discord.modify_emoji", [a, b, c]) }
+fn delete_emoji(a, b) { return __host("discord.delete_emoji", [a, b]) }
+fn stickers(a) { return __host("discord.stickers", [a]) }
+fn audit_log(a, b) { return __host("discord.audit_log", [a, b]) }
+fn scheduled_events(a) { return __host("discord.scheduled_events", [a]) }
+fn create_scheduled_event(a, b) { return __host("discord.create_scheduled_event", [a, b]) }
+fn modify_scheduled_event(a, b, c) { return __host("discord.modify_scheduled_event", [a, b, c]) }
+fn delete_scheduled_event(a, b) { return __host("discord.delete_scheduled_event", [a, b]) }
+fn welcome_screen(a) { return __host("discord.welcome_screen", [a]) }
+fn widget(a) { return __host("discord.widget", [a]) }
+fn vanity(a) { return __host("discord.vanity", [a]) }
+fn integrations(a) { return __host("discord.integrations", [a]) }
+fn user(a) { return __host("discord.user", [a]) }
+fn modify_me(a) { return __host("discord.modify_me", [a]) }
+fn my_guilds() { return __host("discord.my_guilds", []) }
+fn dm(a) { return __host("discord.dm", [a]) }
+fn connections() { return __host("discord.connections", []) }
+fn create_webhook(a, b) { return __host("discord.create_webhook", [a, b]) }
+fn webhooks(a) { return __host("discord.webhooks", [a]) }
+fn guild_webhooks(a) { return __host("discord.guild_webhooks", [a]) }
+fn webhook(a) { return __host("discord.webhook", [a]) }
+fn modify_webhook(a, b) { return __host("discord.modify_webhook", [a, b]) }
+fn delete_webhook(a) { return __host("discord.delete_webhook", [a]) }
+fn execute_webhook(a, b, c, d) { return __host("discord.execute_webhook", [a, b, c, d]) }
+fn invite(a) { return __host("discord.invite", [a]) }
+fn delete_invite(a) { return __host("discord.delete_invite", [a]) }
+fn commands(a, b) { return __host("discord.commands", [a, b]) }
+fn create_command(a, b, c) { return __host("discord.create_command", [a, b, c]) }
+fn modify_command(a, b, c, d) { return __host("discord.modify_command", [a, b, c, d]) }
+fn delete_command(a, b, c) { return __host("discord.delete_command", [a, b, c]) }
+fn bulk_commands(a, b, c) { return __host("discord.bulk_commands", [a, b, c]) }
+fn register_options(a, b, c, d, e) { return __host("discord.register_options", [a, b, c, d, e]) }
+fn defer(a, b) { return __host("discord.defer", [a, b]) }
+fn followup(a, b) { return __host("discord.followup", [a, b]) }
+fn followup_options(a, b) { return __host("discord.followup_options", [a, b]) }
+fn edit_reply(a, b) { return __host("discord.edit_reply", [a, b]) }
+fn delete_reply(a) { return __host("discord.delete_reply", [a]) }
+fn embed(a, b, c) { return __host("discord.embed", [a, b, c]) }
+fn button(a, b, c) { return __host("discord.button", [a, b, c]) }
+fn link_button(a, b) { return __host("discord.link_button", [a, b]) }
+fn select(a, b) { return __host("discord.select", [a, b]) }
+fn action_row(a) { return __host("discord.action_row", [a]) }
+fn text_input(a, b, c) { return __host("discord.text_input", [a, b, c]) }
+fn modal(a, b, c) { return __host("discord.modal", [a, b, c]) }
+fn option(a, b, c, d) { return __host("discord.option", [a, b, c, d]) }
+fn choice(a, b) { return __host("discord.choice", [a, b]) }
+fn set_presence(a, b, c) { return __host("discord.set_presence", [a, b, c]) }
+fn request_members(a, b, c) { return __host("discord.request_members", [a, b, c]) }
+fn voice_state(a, b, c, d) { return __host("discord.voice_state", [a, b, c, d]) }

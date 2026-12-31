@@ -1,0 +1,12 @@
+async fn divide(a, b) {
+    if b == 0 { throw "ゼロでは割れません" }
+    return a / b
+}
+let first = divide(10, 0)
+let second = divide(10, 2)
+try {
+    print(await first)
+} catch err {
+    print("エラー: {err}")
+}
+print(await second)

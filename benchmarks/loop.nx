@@ -1,0 +1,7 @@
+let n = 1
+let sum = 0
+while n <= 10000000 {
+    sum = sum + n % 97
+    n = n + 1
+}
+print(sum)

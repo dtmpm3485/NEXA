@@ -1,0 +1,4 @@
+fn now() { return __host("time.now", []) }
+fn millis() { return __host("time.millis", []) }
+fn sleep(a) { return __host("time.sleep", [a]) }
+fn iso() { return __host("time.iso", []) }

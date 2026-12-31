@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("browser.call", [name,args,kwargs])
+fn attr(name) => __host("browser.attr", [name])
+fn new(name,args,kwargs) => __host("browser.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("browser.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("browser.prop", [handle,name])
+fn dispose(handle) => __host("browser.dispose", [handle])
+fn functions() => __host("browser.functions", [])

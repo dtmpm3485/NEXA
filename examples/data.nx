@@ -1,0 +1,11 @@
+import "math.nx"
+let language = "NEXA"
+let values = [1, 2.5, 3]
+values[0] = double(2)
+let info = {"name": language, "ready": true}
+info["total"] = values[0] + values[1] + values[2]
+if info["ready"] {
+    print("Hello, {language}!")
+    print(info["total"])
+    print(len(values))
+}

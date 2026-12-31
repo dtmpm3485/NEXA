@@ -1,0 +1,12 @@
+{
+  "name": "nexa-language", "publisher": "nexa-local", "displayName": "NEXA Language",
+  "description": "NEXA syntax, snippets and local completions",
+  "version": "1.0.0", "engines": {"vscode":"^1.85.0"},
+  "categories":["Programming Languages","Snippets"],
+  "activationEvents":["onLanguage:nexa"],"main":"./extension.js",
+  "contributes":{
+    "languages":[{"id":"nexa","aliases":["NEXA","nexa"],"extensions":[".nx"],"configuration":"./language.json"}],
+    "grammars":[{"language":"nexa","scopeName":"source.nexa","path":"./grammar.json"}],
+    "snippets":[{"language":"nexa","path":"./snippets.json"}]
+  }
+}

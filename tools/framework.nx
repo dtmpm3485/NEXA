@@ -1,0 +1,158 @@
+// Bot framework layer (discord.py style, registration-function form)
+fn new_bot(prefix) {
+    return {prefix: prefix, handlers: {}, commands: {}, slash: {}, components: {},
+            views: {}, checks: {}, cooldowns: {}, last_run: {}, tasks: [], autocomplete_handlers: {}}
+}
+fn on(bot, name, handler) { let h = bot.handlers h[name] = handler bot.handlers = h return bot }
+fn command(bot, name, handler) { let h = bot.commands h[name] = handler bot.commands = h return bot }
+fn slash_command(bot, name, handler) { let h = bot.slash h[name] = handler bot.slash = h return bot }
+fn component(bot, custom_id, handler) { let h = bot.components h[custom_id] = handler bot.components = h return bot }
+fn on_autocomplete(bot, name, handler) { let h = bot.autocomplete_handlers h[name] = handler bot.autocomplete_handlers = h return bot }
+fn view(bot, custom_id, handler, timeout_sec) {
+    let h = bot.views
+    h[custom_id] = {handler: handler, expires: now() + timeout_sec}
+    bot.views = h
+    return bot
+}
+fn check(bot, name, handler) { let h = bot.checks h[name] = handler bot.checks = h return bot }
+fn cooldown(bot, name, seconds) { let h = bot.cooldowns h[name] = seconds bot.cooldowns = h return bot }
+fn every(bot, seconds, handler) {
+    let tasks = bot.tasks
+    tasks.push({seconds: seconds, handler: handler, next: now() + seconds})
+    bot.tasks = tasks
+    return bot
+}
+fn add_cog(bot, cog) {
+    if cog.contains("handlers") {
+        for name in cog.handlers.keys { bot = on(bot, name, cog.handlers[name]) }
+    }
+    if cog.contains("commands") {
+        for name in cog.commands.keys { bot = command(bot, name, cog.commands[name]) }
+    }
+    if cog.contains("slash") {
+        for name in cog.slash.keys { bot = slash_command(bot, name, cog.slash[name]) }
+    }
+    if cog.contains("components") {
+        for name in cog.components.keys { bot = component(bot, name, cog.components[name]) }
+    }
+    return bot
+}
+fn help_text(bot) {
+    let lines = []
+    for name in bot.commands.keys { lines.push(bot.prefix + name) }
+    for name in bot.slash.keys { lines.push("/" + name) }
+    return lines.join("\n")
+}
+fn ctx_send(ctx, text) { return send(ctx.channel_id, text) }
+fn ctx_reply(ctx, text) {
+    if ctx.reply_id != "" { return reply(ctx.reply_id, text) }
+    return reply_message(ctx.channel_id, ctx.event.id, text)
+}
+fn convert_value(kind, value, guild_id) {
+    if kind == "int" { return value.int }
+    if kind == "float" { return value.float }
+    if kind == "bool" { return value.bool }
+    if kind == "user" { return user(value) }
+    if kind == "channel" { return channel(value) }
+    if kind == "member" { return member(guild_id, value) }
+    if kind == "guild" { return guild(value) }
+    return value
+}
+fn wait_until(event_type, predicate, timeout_ms) {
+    let waited = 0
+    while waited < timeout_ms {
+        let event = next_event_timeout(200)
+        waited = waited + 200
+        if event != null && event.type == event_type && predicate(event) { return event }
+    }
+    return null
+}
+fn _ctx(event, name, args) {
+    return {kind: event.kind, name: name, args: args, event: event,
+            channel_id: event.channel_id, guild_id: event.guild_id,
+            author_id: event.author_id, content: event.content, reply_id: event.reply_id}
+}
+fn _dispatch(bot, event) {
+    if event.kind == "message" {
+        if bot.handlers.contains("message") { let h = bot.handlers let callback = h["message"] callback(event) }
+        if event.content.startsWith(bot.prefix) {
+            let rest = event.content[bot.prefix.len:]
+            let parts = rest.split(" ").filter(x => x != "")
+            if parts.len > 0 {
+                let name = parts[0]
+                if bot.commands.contains(name) {
+                    let ctx = _ctx(event, name, parts[1:])
+                    let allowed = true
+                    if bot.checks.contains(name) { let h = bot.checks allowed = h[name](ctx) }
+                    if allowed && bot.cooldowns.contains(name) {
+                        let last = 0
+                        if bot.last_run.contains(name) { last = bot.last_run[name] }
+                        if now() - last < bot.cooldowns[name] { allowed = false }
+                    }
+                    if allowed {
+                        let last_run = bot.last_run
+                        last_run[name] = now()
+                        bot.last_run = last_run
+                        let h = bot.commands let callback = h[name] callback(ctx)
+                    }
+                }
+            }
+        }
+    }
+    if event.kind == "command" {
+        if bot.handlers.contains("command") { let h = bot.handlers let callback = h["command"] callback(event) }
+        if bot.slash.contains(event.name) { let h = bot.slash let callback = h[event.name] callback(_ctx(event, event.name, event.options)) }
+    }
+    if event.kind == "component" || event.kind == "modal" {
+        if bot.handlers.contains(event.kind) { let h = bot.handlers let callback = h[event.kind] callback(event) }
+        if bot.components.contains(event.custom_id) {
+            let h = bot.components let callback = h[event.custom_id] callback(_ctx(event, event.custom_id, event.values))
+        }
+        if bot.views.contains(event.custom_id) {
+            let entry = bot.views[event.custom_id]
+            if now() <= entry.expires { let callback = entry.handler callback(_ctx(event, event.custom_id, event.values)) }
+        }
+    }
+    if event.kind == "autocomplete" {
+        if bot.autocomplete_handlers.contains(event.name) {
+            let h = bot.autocomplete_handlers let choices = h[event.name](event)
+            autocomplete(event.reply_id, choices)
+        }
+    }
+    return bot
+}
+fn _run_loop(bot, shards) {
+    while true {
+        let tasks = bot.tasks
+        let changed = false
+        for i in 0..tasks.len {
+            if now() >= tasks[i].next {
+                try { let task = tasks[i] let callback = task.handler callback(bot) } catch err { print(err) }
+                let task = tasks[i]
+                task.next = now() + task.seconds
+                tasks[i] = task
+                changed = true
+            }
+        }
+        if changed { bot.tasks = tasks }
+        let event = null
+        if shards > 1 { event = next_any_timeout(50) } else { event = next_timeout(50) }
+        if event != null { _dispatch_async(bot, event) }
+    }
+}
+fn run_bot(bot, intents_value) {
+    connect(intents_value)
+    _run_loop(bot, 1)
+}
+fn run_bot_shards(bot, intents_value, shard_count) {
+    connect_shards(intents_value, shard_count)
+    _run_loop(bot, shard_count)
+}
+
+async fn _dispatch_async(bot, event) {
+    try { _dispatch(bot, event) }
+    catch err {
+        if bot.handlers.contains("error") { let h = bot.handlers let callback = h["error"] callback(err) } else { print(err) }
+    }
+    return true
+}

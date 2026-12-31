@@ -1,0 +1,11 @@
+import "pkg:discord" as bot
+import "pkg:json" as json
+import "pkg:sqlite" as db
+import "pkg:strings" as text
+let packet = bot.payload("こんにちは")
+print(json.stringify(packet))
+db.execute(":memory:", "CREATE TABLE scores (name TEXT, points INTEGER)", [])
+db.execute(":memory:", "INSERT INTO scores VALUES (?,?)", ["nexa",42])
+let rows = db.query(":memory:", "SELECT name, points FROM scores", [])
+print(text.upper(rows[0].name))
+print(rows[0].points)

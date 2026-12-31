@@ -1,0 +1,1 @@
+{"numpy": "numpy", "pandas": "pandas", "pillow": "Pillow", "pygame": "pygame-ce", "mysql": "PyMySQL", "yaml": "PyYAML", "excel": "openpyxl", "plot": "matplotlib", "scipy": "scipy", "fastapi": "fastapi", "flask": "flask", "uvicorn": "uvicorn", "discord": "davey", "crypto": "cryptography", "browser": "playwright", "audio": "sounddevice"}

@@ -1,0 +1,2 @@
+fn parse(a, b) { return __host("args.parse", [a, b]) }
+fn argv() { return __host("args.argv", []) }

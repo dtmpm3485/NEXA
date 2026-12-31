@@ -1,0 +1,7 @@
+// Running this example creates or replaces the guild's /ping command.
+import "pkg:discord" as bot
+import "pkg:env" as env
+let app = env.get("DISCORD_APP_ID", "")
+let guild = env.get("DISCORD_GUILD_ID", "")
+let command = bot.register(app, guild, "ping", "Botの応答を確認します")
+print(command.id)

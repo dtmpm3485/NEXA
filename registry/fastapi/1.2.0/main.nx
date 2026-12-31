@@ -1,0 +1,82 @@
+import "pkg:json" as jsonlib
+fn serve(port,path,data) => __host("fastapi.serve", [port,path,data])
+fn schema(path,data) => __host("fastapi.schema", [path,data])
+fn serve_routes(port,routes) => __host("fastapi.serve_routes", [port,routes])
+fn version() => __host("fastapi.version", [])
+fn call(name,args,kwargs) => __host("fastapi.call", [name,args,kwargs])
+fn attr(name) => __host("fastapi.attr", [name])
+fn new(name,args,kwargs) => __host("fastapi.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("fastapi.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("fastapi.prop", [handle,name])
+fn dispose(handle) => __host("fastapi.dispose", [handle])
+fn functions() => __host("fastapi.functions", [])
+fn listen(port) => __host("fastapi.listen", [port])
+fn next_request(timeout_ms) => __host("fastapi.next_request", [timeout_ms])
+fn respond(rid,status,body,content_type) => __host("fastapi.respond", [rid,status,body,content_type])
+fn stop() => __host("fastapi.stop", [])
+// Dynamic web framework layer: route handlers receive a request dict.
+fn new_app() { return {routes: []} }
+fn route(app, verb, path, handler) {
+    let routes = app.routes
+    routes.push({verb: verb, path: path, handler: handler})
+    app.routes = routes
+    return app
+}
+fn get_route(app, path, handler) { return route(app, "GET", path, handler) }
+fn post_route(app, path, handler) { return route(app, "POST", path, handler) }
+fn json_response(data) { return {status: 200, body: data, content_type: "application/json"} }
+fn html_response(text) { return {status: 200, body: text, content_type: "text/html; charset=utf-8"} }
+fn text_response(text) { return {status: 200, body: text, content_type: "text/plain; charset=utf-8"} }
+fn status_response(status, text) { return {status: status, body: text, content_type: "text/plain; charset=utf-8"} }
+fn _match(pattern, path) {
+    let wanted = pattern.split("/").filter(x => x != "")
+    let actual = path.split("/").filter(x => x != "")
+    if wanted.len != actual.len { return null }
+    let params = {}
+    for i in 0..wanted.len {
+        let part = wanted[i]
+        if part.startsWith("{{") && part.endsWith("}}") {
+            params[part[1:part.len - 1]] = actual[i]
+        } else {
+            if part.startsWith("<") && part.endsWith(">") {
+                params[part[1:part.len - 1]] = actual[i]
+            } else {
+                if part != actual[i] { return null }
+            }
+        }
+    }
+    return params
+}
+fn _dispatch_web(app, request) {
+    for entry in app.routes {
+        if entry.verb == request["method"] {
+            let params = _match(entry.path, request.path)
+            if params != null {
+                request.params = params
+                let callback = entry.handler
+                return callback(request)
+            }
+        }
+    }
+    return status_response(404, "not found")
+}
+fn run_app(app, port) {
+    listen(port)
+    print("listening on", port)
+    while true {
+        let request = next_request(1000)
+        if request != null {
+            let response = null
+            try { response = _dispatch_web(app, request) }
+            catch err { response = status_response(500, err) }
+            let body = response.body
+            let content_type = "text/plain; charset=utf-8"
+            if response.contains("content_type") { content_type = response.content_type }
+            if body.type == "dict" || body.type == "array" {
+                body = jsonlib.stringify(body)
+                content_type = "application/json"
+            }
+            respond(request.id, response.status, body, content_type)
+        }
+    }
+}

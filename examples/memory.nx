@@ -1,0 +1,7 @@
+// 変更前は同じ内容を共有し、片方だけを書き換える
+let rows = array(10000, "NEXA")
+let snapshot = rows
+rows[0] = "v0.3.0"
+print(rows[0])
+print(snapshot[0])
+print(len(rows))

@@ -1,0 +1,3 @@
+fn integer(a, b) { return __host("random.integer", [a, b]) }
+fn choice(a) { return __host("random.choice", [a]) }
+fn unit() { return __host("random.unit", []) }

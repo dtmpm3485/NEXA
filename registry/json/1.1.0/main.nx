@@ -1,0 +1,5 @@
+fn parse(a) { return __host("json.parse", [a]) }
+fn stringify(a) { return __host("json.stringify", [a]) }
+fn pretty(a) { return __host("json.pretty", [a]) }
+fn valid(a) { return __host("json.valid", [a]) }
+fn parse_or(a, b) { return __host("json.parse_or", [a, b]) }

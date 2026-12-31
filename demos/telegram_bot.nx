@@ -1,0 +1,7 @@
+// Telegram Botの例。TELEGRAM_BOT_TOKEN が必要です。
+import "pkg:telegram" as tg
+let bot = tg.new_bot()
+bot = tg.command(bot, "start", ctx => { tg.ctx_reply(ctx, "こんにちは") return true })
+bot = tg.command(bot, "menu", ctx => { tg.ctx_reply_keyboard(ctx, "選んでください", tg.inline_keyboard([[["OK", "ok"]]])) return true })
+bot = tg.callback(bot, "ok", ctx => { tg.ctx_reply(ctx, "OK!") return true })
+tg.run_polling(bot)

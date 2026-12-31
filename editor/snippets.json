@@ -1,0 +1,6 @@
+{
+"Function":{"prefix":"fn","body":["fn ${1:name}(${2:x}) {","    return ${3:x}","}"]},
+"Print":{"prefix":"print","body":"print(${1:value})"},
+"Comprehension":{"prefix":"comp","body":"[${1:x * 2} for ${2:x} in ${3:1..=10}]"},
+"Chance":{"prefix":"chance","body":["chance ${1:10}% {","    $0","}"]}
+}

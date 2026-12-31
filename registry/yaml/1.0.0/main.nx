@@ -1,0 +1,2 @@
+fn parse(text) => __host("yaml.parse", [text])
+fn stringify(value) => __host("yaml.stringify", [value])

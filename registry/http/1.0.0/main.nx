@@ -1,0 +1,4 @@
+fn get(a) { return __host("http.get", [a]) }
+fn post(a, b) { return __host("http.post", [a, b]) }
+fn post_json(a, b) { return __host("http.post_json", [a, b]) }
+fn request(a, b, c, d) { return __host("http.request", [a, b, c, d]) }

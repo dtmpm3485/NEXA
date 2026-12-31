@@ -1,0 +1,113 @@
+import "pkg:json" as jsonlib
+import "pkg:fs" as fslib
+// Dynamic web framework layer: route handlers receive a request dict.
+fn new_app() { return {routes: [], middleware: []} }
+fn route(app, verb, path, handler) {
+    let routes = app.routes
+    routes.push({verb: verb, path: path, handler: handler})
+    app.routes = routes
+    return app
+}
+fn get_route(app, path, handler) { return route(app, "GET", path, handler) }
+fn post_route(app, path, handler) { return route(app, "POST", path, handler) }
+fn json_response(data) { return {status: 200, body: data, content_type: "application/json"} }
+fn html_response(text) { return {status: 200, body: text, content_type: "text/html; charset=utf-8"} }
+fn text_response(text) { return {status: 200, body: text, content_type: "text/plain; charset=utf-8"} }
+fn status_response(status, text) { return {status: status, body: text, content_type: "text/plain; charset=utf-8"} }
+fn _match(pattern, path) {
+    let wanted = pattern.split("/").filter(x => x != "")
+    let actual = path.split("/").filter(x => x != "")
+    if wanted.len != actual.len { return null }
+    let params = {}
+    for i in 0..wanted.len {
+        let part = wanted[i]
+        if part.startsWith("{{") && part.endsWith("}}") {
+            params[part[1:part.len - 1]] = actual[i]
+        } else {
+            if part.startsWith("<") && part.endsWith(">") {
+                params[part[1:part.len - 1]] = actual[i]
+            } else {
+                if part != actual[i] { return null }
+            }
+        }
+    }
+    return params
+}
+fn _dispatch_web(app, request) {
+    for item in app.middleware {
+        let callback = item
+        let result = callback(request)
+        if result != null {
+            if result.contains("status") { return result }
+            request = result
+        }
+    }
+    for entry in app.routes {
+        if entry.verb == request["method"] {
+            let params = _match(entry.path, request.path)
+            if params != null {
+                request.params = params
+                let callback = entry.handler
+                return callback(request)
+            }
+        }
+    }
+    return status_response(404, "not found")
+}
+async fn _serve_one(app, request) {
+    let response = null
+    try { response = _dispatch_web(app, request) }
+    catch err { response = status_response(500, err) }
+    let body = response.body
+    let content_type = "text/plain; charset=utf-8"
+    if response.contains("content_type") { content_type = response.content_type }
+    if body.type == "dict" || body.type == "array" {
+        body = jsonlib.stringify(body)
+        content_type = "application/json"
+    }
+    if response.contains("headers") {
+        respond_headers(request.id, response.status, body, content_type, response.headers)
+    } else {
+        respond(request.id, response.status, body, content_type)
+    }
+    return true
+}
+fn run_app(app, port) {
+    listen(port)
+    print("listening on", port)
+    while true {
+        let request = next_request(50)
+        if request != null { _serve_one(app, request) }
+    }
+}
+
+fn use(app, handler) {
+    let items = app.middleware
+    items.push(handler)
+    app.middleware = items
+    return app
+}
+fn static_files(app, prefix, directory) {
+    return get_route(app, prefix + "/<file>", req => {
+        let path = directory + "/" + req.params.file
+        if fslib.exists(path) { return text_response(fslib.read_text(path)) }
+        return status_response(404, "not found")
+    })
+}
+fn set_cookie(response, name, value) {
+    let headers = {}
+    if response.contains("headers") { headers = response.headers }
+    headers["Set-Cookie"] = name + "=" + value + "; Path=/; HttpOnly"
+    response.headers = headers
+    return response
+}
+fn openapi(app, title) {
+    let paths = {}
+    for entry in app.routes {
+        let item = {}
+        if paths.contains(entry.path) { item = paths[entry.path] }
+        item[entry.verb.lower] = {summary: entry.path}
+        paths[entry.path] = item
+    }
+    return {openapi: "3.0.0", info: {title: title, version: "1.0.0"}, paths: paths}
+}

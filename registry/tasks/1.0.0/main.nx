@@ -1,0 +1,5 @@
+fn submit(a, b, c) { return __host("tasks.submit", [a, b, c]) }
+fn done(a) { return __host("tasks.done", [a]) }
+fn result(a) { return __host("tasks.result", [a]) }
+fn wait(a, b) { return __host("tasks.wait", [a, b]) }
+fn sleep(a) { return __host("tasks.sleep", [a]) }

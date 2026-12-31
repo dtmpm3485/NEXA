@@ -1,0 +1,1 @@
+fn reduce(a,b) => __host("fractions.reduce", [a,b])

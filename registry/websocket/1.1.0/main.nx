@@ -1,0 +1,5 @@
+fn open(a) { return __host("websocket.open", [a]) }
+fn send(a, b) { return __host("websocket.send", [a, b]) }
+fn recv(a) { return __host("websocket.recv", [a]) }
+fn close(a) { return __host("websocket.close", [a]) }
+fn ping(a) { return __host("websocket.ping", [a]) }

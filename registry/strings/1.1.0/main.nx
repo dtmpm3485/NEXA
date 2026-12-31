@@ -1,0 +1,30 @@
+fn upper(a) { return __host("strings.upper", [a]) }
+fn lower(a) { return __host("strings.lower", [a]) }
+fn trim(a) { return __host("strings.trim", [a]) }
+fn replace(a, b, c) { return __host("strings.replace", [a, b, c]) }
+fn split(a, b) { return __host("strings.split", [a, b]) }
+fn join(a, b) { return __host("strings.join", [a, b]) }
+fn length(a) { return __host("strings.length", [a]) }
+fn contains(a, b) { return __host("strings.contains", [a, b]) }
+fn starts(a, b) { return __host("strings.starts", [a, b]) }
+fn ends(a, b) { return __host("strings.ends", [a, b]) }
+fn count(a, b) { return __host("strings.count", [a, b]) }
+fn index(a, b) { return __host("strings.index", [a, b]) }
+fn title(a) { return __host("strings.title", [a]) }
+fn capitalize(a) { return __host("strings.capitalize", [a]) }
+fn swapcase(a) { return __host("strings.swapcase", [a]) }
+fn reverse(a) { return __host("strings.reverse", [a]) }
+fn repeat(a, b) { return __host("strings.repeat", [a, b]) }
+fn lines(a) { return __host("strings.lines", [a]) }
+fn words(a) { return __host("strings.words", [a]) }
+fn pad_left(a, b, c) { return __host("strings.pad_left", [a, b, c]) }
+fn pad_right(a, b, c) { return __host("strings.pad_right", [a, b, c]) }
+fn center(a, b, c) { return __host("strings.center", [a, b, c]) }
+fn zfill(a, b) { return __host("strings.zfill", [a, b]) }
+fn is_digit(a) { return __host("strings.is_digit", [a]) }
+fn is_alpha(a) { return __host("strings.is_alpha", [a]) }
+fn is_alnum(a) { return __host("strings.is_alnum", [a]) }
+fn is_space(a) { return __host("strings.is_space", [a]) }
+fn remove_prefix(a, b) { return __host("strings.remove_prefix", [a, b]) }
+fn remove_suffix(a, b) { return __host("strings.remove_suffix", [a, b]) }
+fn strip_chars(a, b) { return __host("strings.strip_chars", [a, b]) }

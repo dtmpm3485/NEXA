@@ -1,0 +1,9 @@
+fn now() { return __host("time.now", []) }
+fn millis() { return __host("time.millis", []) }
+fn sleep(a) { return __host("time.sleep", [a]) }
+fn iso() { return __host("time.iso", []) }
+fn date() { return __host("time.date", []) }
+fn monotonic() { return __host("time.monotonic", []) }
+fn format(a, b) { return __host("time.format", [a, b]) }
+fn parse(a, b) { return __host("time.parse", [a, b]) }
+fn from_unix(a) { return __host("time.from_unix", [a]) }

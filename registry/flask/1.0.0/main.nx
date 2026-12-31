@@ -1,0 +1,2 @@
+fn serve(port,path,data) => __host("flask.serve", [port,path,data])
+fn get(path,data) => __host("flask.get", [path,data])

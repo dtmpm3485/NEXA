@@ -1,0 +1,2 @@
+fn execute(a, b, c) { return __host("sqlite.execute", [a, b, c]) }
+fn query(a, b, c) { return __host("sqlite.query", [a, b, c]) }

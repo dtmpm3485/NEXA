@@ -1,0 +1,6 @@
+fn v4() { return __host("uuid.v4", []) }
+fn v1() { return __host("uuid.v1", []) }
+fn v3(a, b) { return __host("uuid.v3", [a, b]) }
+fn v5(a, b) { return __host("uuid.v5", [a, b]) }
+fn valid(a) { return __host("uuid.valid", [a]) }
+fn nil() { return __host("uuid.nil", []) }

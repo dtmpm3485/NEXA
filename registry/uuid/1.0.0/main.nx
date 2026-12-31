@@ -1,0 +1,1 @@
+fn v4() { return __host("uuid.v4", []) }

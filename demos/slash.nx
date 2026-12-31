@@ -1,0 +1,12 @@
+// Register /ping once before starting this listener.
+import "pkg:discord" as bot
+bot.connect(1)
+while true {
+    let event = bot.next()
+    if event.kind == "command" {
+        if event.name == "ping" {
+            try { bot.reply(event.reply_id, "Pong!") }
+            catch err { print(err) }
+        }
+    }
+}

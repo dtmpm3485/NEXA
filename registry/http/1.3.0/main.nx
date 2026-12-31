@@ -1,0 +1,20 @@
+fn get(a) { return __host("http.get", [a]) }
+fn post(a, b) { return __host("http.post", [a, b]) }
+fn post_json(a, b) { return __host("http.post_json", [a, b]) }
+fn request(a, b, c, d) { return __host("http.request", [a, b, c, d]) }
+fn head(a) { return __host("http.head", [a]) }
+fn put(a, b) { return __host("http.put", [a, b]) }
+fn patch(a, b) { return __host("http.patch", [a, b]) }
+fn delete(a) { return __host("http.delete", [a]) }
+fn get_headers(a, b) { return __host("http.get_headers", [a, b]) }
+fn request_json(a, b, c, d) { return __host("http.request_json", [a, b, c, d]) }
+fn download(a, b) { return __host("http.download", [a, b]) }
+fn session_get(a, b) { return __host("http.session_get", [a, b]) }
+fn session_post(a, b, c) { return __host("http.session_post", [a, b, c]) }
+fn session_request(a, b, c, d, e) { return __host("http.session_request", [a, b, c, d, e]) }
+fn session_cookies(a) { return __host("http.session_cookies", [a]) }
+fn session_clear(a) { return __host("http.session_clear", [a]) }
+fn basic_auth(a, b) { return __host("http.basic_auth", [a, b]) }
+fn post_multipart(a, b, c) { return __host("http.post_multipart", [a, b, c]) }
+fn stream_to_file(a, b) { return __host("http.stream_to_file", [a, b]) }
+fn retry_get(a, b) { return __host("http.retry_get", [a, b]) }

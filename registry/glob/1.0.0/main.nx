@@ -1,0 +1,2 @@
+fn match(path,pattern) => __host("glob.match", [path,pattern])
+fn files(pattern) => __host("glob.files", [pattern])

@@ -1,0 +1,3 @@
+import "pkg:python" as py
+let values = [10, 20, 30, 40]
+print(py.call("statistics.mean", [values]))

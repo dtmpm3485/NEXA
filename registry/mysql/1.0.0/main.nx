@@ -1,0 +1,2 @@
+fn query(sql,params) => __host("mysql.query", [sql,params])
+fn version() => __host("mysql.version", [])

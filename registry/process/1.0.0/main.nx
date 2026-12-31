@@ -1,0 +1,6 @@
+fn run(a, b, c) { return __host("process.run", [a, b, c]) }
+fn spawn(a, b) { return __host("process.spawn", [a, b]) }
+fn poll(a) { return __host("process.poll", [a]) }
+fn wait(a, b) { return __host("process.wait", [a, b]) }
+fn kill(a) { return __host("process.kill", [a]) }
+fn which(a) { return __host("process.which", [a]) }

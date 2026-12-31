@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11131b">
+<title>NEXA Playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf1f9;background:#0c0e15;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color-scheme:dark}main{max-width:1280px;margin:auto;padding:0 4vw 18px}header,.actions,.bar,footer{display:flex;align-items:center;gap:9px}header{height:76px}header b{font-size:20px;letter-spacing:2px}header span{border-left:1px solid #3b3e4c;padding-left:14px;color:#bdc4d2}small,footer{font-size:12px;color:#9ca8bc}small,.right{margin-left:auto}button,select{background:#202430;border:1px solid #373d50;color:#f6f8ff;border-radius:9px;font:inherit;min-height:42px;padding:0 14px;cursor:pointer}button:active{opacity:.75}select{max-width:225px}#run{font-weight:700;background:#9bf1ca;color:#12271f;border-color:transparent;min-width:106px}#run.busy{background:#ffae98}button:focus-visible,select:focus-visible{outline:2px solid #ac9cfb}.panes{margin:16px 0 12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;min-height:60vh}section{display:flex;flex-direction:column;border-radius:14px;background:#141721;overflow:hidden;border:1px solid #303445}.bar{height:46px;padding:0 15px;border-bottom:1px solid #303445;background:#1b1e2b;color:#d3d9eb;font-weight:550}.bar button{min-height:32px;background:none;border:none;font-size:12px;color:#c9c4ff;padding:0 4px}.dot{width:7px;height:7px;border-radius:50%;background:#a89bff}.editor{display:flex;flex:1;overflow:hidden;position:relative}textarea,pre,#nums{font:16px/1.65 ui-monospace,'SFMono-Regular',Consolas,monospace;tab-size:4}textarea,pre{padding:15px;color:#e7e9fb;background:transparent;border:none;margin:0;resize:none;outline:none;width:100%;overflow:auto}#src{white-space:pre;flex:1;min-width:0;position:absolute;left:42px;top:0;width:calc(100% - 42px);height:100%;padding-left:5px;caret-color:#96f7cb}#nums{position:absolute;left:0;width:36px;height:100%;overflow:hidden;white-space:pre;text-align:right;color:#737f97;padding:15px 2px 32px 0;user-select:none}pre{white-space:pre-wrap;word-break:break-word;flex:1;color:#9bf1ca;max-height:65vh}pre[data-kind=error]{color:#ffab98}pre[data-kind=idle]{color:#929fbc}details{border-top:1px solid #303445}summary{cursor:pointer;padding:14px;color:#c4cbe2}#stdin{height:95px;padding-top:2px}footer{justify-content:space-between;flex-wrap:wrap}.keys{display:none}svg{flex-shrink:0}.hint{color:#a8b3c8}
+@media(max-width:760px){main{padding:0 12px 14px}header{height:54px}header b{font-size:17px}header span{font-size:13px;padding-left:9px}header small{font-size:10px}.actions{gap:6px}.actions button,select{font-size:13px;padding:0 9px;min-height:40px}#run{min-width:75px}.actions select{flex:1;min-width:0}.panes{margin:12px 0;display:flex;flex-direction:column;gap:10px;min-height:0}.editor{flex:auto;height:clamp(190px,39vh,410px)}.bar{height:38px;padding:0 12px}pre{min-height:92px;max-height:32vh;padding:10px 13px}.keys{display:flex;overflow-x:auto;border-top:1px solid #303445}.keys button{flex:1;min-height:36px;padding:0 8px;border:none;border-radius:0;background:#1b1e2b;color:#c9c4ff;font:16px monospace}footer{font-size:11px}.desktop{display:none}summary{padding:10px 12px}}
+</style>
+<main>
+<header><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#9bf1ca" d="M2 28V4h6l16 16V4h6v24h-6L8 12v16z"/><path fill="#a89bff" d="M11 28v-9l9 9z"/></svg><b>NEXA</b><span>Playground</span><small>1.0.0-rc.1</small></header>
+<div class="actions"><select id="samples" aria-label="サンプル"><option value="">サンプル</option></select><button id="open">開く</button><input type="file" hidden id="file"><button id="save">保存</button><button class="right" id="run">▶ 実行</button></div>
+<div class="panes">
+<section><div class="bar"><i class="dot"></i>main.nx<small id="count"></small><button id="undo" hidden>元に戻す</button></div>
+<div class="editor"><div id="nums" aria-hidden="true"></div><textarea aria-label="コード" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" id="src"></textarea></div><div class="keys" id="keys"></div></section>
+<section><div class="bar">出力<small id="status" role="status">待機中</small><button id="copy">コピー</button></div>
+<pre id="output" data-kind="idle" tabindex="0">▶ 実行で結果を表示します</pre><details id="inputPane"><summary>標準入力 <span class="hint">input()</span></summary><textarea id="stdin" aria-label="標準入力" placeholder="1行に1つずつ入力" spellcheck="false"></textarea></details></section>
+</div>
+<footer><span id="privacy">端末内で実行 · 最大10秒</span><span class="desktop">Ctrl / ⌘ + Enter で実行</span><span>外部ライブラリはPC版で利用できます</span></footer>
+</main>
+<script type="text/plain" id="engine">
+__ENGINE__
+self.onmessage=function(e){
+ let out='',err='',bytes=0,finished=false
+ function add(s,error){
+    if(finished)return
+    bytes+=s.length+1
+    if(bytes>65536){done(1,'出力が上限を超えました');return}
+    if(error)err+=s+'\n';else out+=s+'\n'
+ }
+ function done(status,msg){
+    if(finished)return;finished=true
+    self.postMessage({text:out+err+(msg||''),failed:!!status})
+ }
+ try{
+    NexaEngine({arguments:[e.data.src,e.data.input],print:s=>add(s,false),printErr:s=>add(s,true),onExit:code=>done(code),onAbort:()=>done(1,'実行が中断されました')}).catch(e=>done(1,String(e)))
+ }catch(e){done(1,String(e))}
+}
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),src=el('src'),run=el('run'),out=el('output'),nums=el('nums'),input=el('stdin'),select=el('samples');
+const demos=__DEMOS__;
+let old=null,worker=null,timer,url;
+for(const label of Object.keys(demos))select.add(new Option(label,label));
+function draw(){const lines=src.value.split('\n').length;nums.textContent=Array.from({length:Math.min(12000,lines)},(_,i)=>i+1).join('\n');nums.scrollTop=src.scrollTop;el('count').textContent=lines+' 行';try{localStorage.setItem('nexa1.editor',src.value)}catch(e){el('privacy').textContent='端末内で実行 · 自動保存なし'}}
+function load(text){old=src.value;el('undo').hidden=false;src.value=text;src.scrollTop=0;src.scrollLeft=0;draw()}
+src.value=demos['はじめの一歩'];try{let saved=localStorage.getItem('nexa1.editor');if(saved!==null)src.value=saved}catch(e){}
+src.oninput=draw;src.onscroll=()=>{nums.scrollTop=src.scrollTop};draw()
+el('undo').onclick=()=>{if(old!==null)load(old)}
+select.onchange=()=>{if(select.value){load(demos[select.value]);if(select.value==='名前を入力')el('inputPane').open=true;select.value=''}}
+function insert(key){src.focus();src.setRangeText(key,src.selectionStart,src.selectionEnd,'end');draw()}
+for(const k of ['⇥','"','(',')','{','}','[',']','=','|>','%']){let b=document.createElement('button');b.textContent=k;b.onmousedown=e=>e.preventDefault();b.onclick=()=>insert(k==='⇥'?'    ':k);el('keys').appendChild(b)}
+src.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();insert('    ')}if(!e.isComposing&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run.click()}}
+function end(text,state,kind){if(worker)worker.terminate();worker=null;clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=null;run.textContent='▶ 実行';run.className='right';el('status').textContent=state;out.dataset.kind=kind;out.textContent=text;out.scrollTop=0}
+run.onclick=()=>{
+ if(worker){end('実行を停止しました','停止','idle');return}
+ if(src.value.length+input.value.length>100000)return end('コードと入力を合わせて10万文字以内にしてください','エラー','error')
+ try{
+  url=URL.createObjectURL(new Blob([el('engine').textContent],{type:'text/javascript'}))
+  worker=new Worker(url);let mine=worker;out.textContent='';run.textContent='■ 停止';run.classList.add('busy');el('status').textContent='実行中'
+  worker.onerror=e=>{if(worker===mine)end(e.message||'Web Worker を使えるブラウザで開いてください','エラー','error')}
+  worker.onmessage=e=>{if(worker!==mine)return;let x=e.data;end(x.text||'（出力なし）',x.failed?'エラー':'完了',x.failed?'error':'ok')}
+  timer=setTimeout(()=>end('制限時間の10秒を超えました','停止','error'),10000)
+  worker.postMessage({src:src.value,input:input.value})
+ }catch(e){end(String(e),'エラー','error')}
+}
+el('open').onclick=()=>el('file').click();
+el('file').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>400000){alert('400 KB 以内のファイルを選択してください');return}let r=new FileReader();r.onload=()=>load(r.result);r.readAsText(f);e.target.value=''}
+el('save').onclick=()=>{const a=document.createElement('a');a.download='main.nx';a.href=URL.createObjectURL(new Blob([src.value],{type:'text/plain;charset=utf-8'}));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+el('copy').onclick=async function(){try{await navigator.clipboard.writeText(out.textContent);this.textContent='コピー済み'}catch(e){const r=document.createRange();r.selectNodeContents(out);const s=getSelection();s.removeAllRanges();s.addRange(r);this.textContent=document.execCommand('copy')?'コピー済み':'選択中'}setTimeout(()=>this.textContent='コピー',1800)}
+</script></html>

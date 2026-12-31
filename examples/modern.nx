@@ -1,0 +1,14 @@
+fn greet(name, prefix="Hello") => "{prefix} {name}"
+fn total(*values) => values.sum
+age = 18
+print("成人" if age >= 18 else "未成年")
+a, b = 10, 20
+a, b = b, a
+print(a,b)
+numbers = [x * 2 for x in 1..=10]
+print(numbers)
+print([x for x in numbers if x > 10])
+print(greet("NEXA"), greet(prefix="Hi",name="NEXA"), total(1,2,3))
+print("hello"*3, "NEXA"[0:2], "日本語"[::-1])
+print("Hello World".base64, 1024.bytes, 3600.duration)
+print([5,2,8].sort,[1,1,2].unique)

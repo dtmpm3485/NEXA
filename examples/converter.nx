@@ -1,0 +1,14 @@
+print("数値を入力してください。空行で終了します。")
+while true {
+    let 入力 = input("> ").trim
+    if 入力.empty { break }
+    try {
+        let 数値 = 入力.int
+        print("10進数", 数値)
+        print("16進数", 数値.hex)
+        print(" 2進数", 数値.bin)
+        print(" 8進数", 数値.oct)
+    } catch 理由 {
+        print("入力エラー: {理由}")
+    }
+}

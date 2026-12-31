@@ -1,0 +1,8 @@
+async fn process(id: i64, ms: i64) {
+    sleep_ms(ms)
+    return {"job": id, "worker": worker_id(), "result": id * id}
+}
+let jobs = [process(1, 300), process(2, 300), process(3, 300)]
+print("計算中")
+let results = await_all(jobs)
+print(results)

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("gui.call", [name,args,kwargs])
+fn attr(name) => __host("gui.attr", [name])
+fn new(name,args,kwargs) => __host("gui.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("gui.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("gui.prop", [handle,name])
+fn dispose(handle) => __host("gui.dispose", [handle])
+fn functions() => __host("gui.functions", [])

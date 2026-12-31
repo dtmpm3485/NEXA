@@ -1,0 +1,2 @@
+fn payload(chat,text) => __host("telegram.payload", [chat,text])
+fn send(chat,text) => __host("telegram.send", [chat,text])

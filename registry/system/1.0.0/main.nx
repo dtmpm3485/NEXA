@@ -1,0 +1,3 @@
+fn os() => __host("system.os", [])
+fn arch() => __host("system.arch", [])
+fn cores() => __host("system.cores", [])

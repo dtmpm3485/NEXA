@@ -1,0 +1,2 @@
+fn matches(a, b) { return __host("regex.matches", [a, b]) }
+fn replace(a, b, c) { return __host("regex.replace", [a, b, c]) }

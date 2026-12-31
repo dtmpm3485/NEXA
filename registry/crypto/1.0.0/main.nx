@@ -1,0 +1,11 @@
+fn random_bytes(a) { return __host("crypto.random_bytes", [a]) }
+fn random_key() { return __host("crypto.random_key", []) }
+fn pbkdf2(a, b, c) { return __host("crypto.pbkdf2", [a, b, c]) }
+fn compare(a, b) { return __host("crypto.compare", [a, b]) }
+fn xchacha_encrypt(a, b) { return __host("crypto.xchacha_encrypt", [a, b]) }
+fn xchacha_decrypt(a, b) { return __host("crypto.xchacha_decrypt", [a, b]) }
+fn aes_gcm_encrypt(a, b) { return __host("crypto.aes_gcm_encrypt", [a, b]) }
+fn aes_gcm_decrypt(a, b) { return __host("crypto.aes_gcm_decrypt", [a, b]) }
+fn rsa_keypair(a) { return __host("crypto.rsa_keypair", [a]) }
+fn rsa_sign(a, b) { return __host("crypto.rsa_sign", [a, b]) }
+fn rsa_verify(a, b, c) { return __host("crypto.rsa_verify", [a, b, c]) }

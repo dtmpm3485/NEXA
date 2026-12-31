@@ -1,0 +1,2 @@
+fn hsv(r,g,b) => __host("colors.hsv", [r,g,b])
+fn rgb(h,s,v) => __host("colors.rgb", [h,s,v])

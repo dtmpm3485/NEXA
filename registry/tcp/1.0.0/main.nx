@@ -1,0 +1,4 @@
+fn connect(a, b) { return __host("tcp.connect", [a, b]) }
+fn send(a, b) { return __host("tcp.send", [a, b]) }
+fn recv(a, b) { return __host("tcp.recv", [a, b]) }
+fn close(a) { return __host("tcp.close", [a]) }

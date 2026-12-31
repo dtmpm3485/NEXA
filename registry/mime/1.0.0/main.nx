@@ -1,0 +1,1 @@
+fn type(path) => __host("mime.type", [path])
