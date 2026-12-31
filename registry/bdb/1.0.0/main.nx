@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("bdb.call", [name,args,kwargs])
+fn attr(name) => __host("bdb.attr", [name])
+fn new(name,args,kwargs) => __host("bdb.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("bdb.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("bdb.prop", [handle,name])
+fn dispose(handle) => __host("bdb.dispose", [handle])
+fn functions() => __host("bdb.functions", [])

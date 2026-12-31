@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("tomllib.call", [name,args,kwargs])
+fn attr(name) => __host("tomllib.attr", [name])
+fn new(name,args,kwargs) => __host("tomllib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tomllib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tomllib.prop", [handle,name])
+fn dispose(handle) => __host("tomllib.dispose", [handle])
+fn functions() => __host("tomllib.functions", [])

@@ -1,0 +1,8 @@
+fn get(host,path) => __host("http_client.get", [host,path])
+fn call(name,args,kwargs) => __host("http_client.call", [name,args,kwargs])
+fn attr(name) => __host("http_client.attr", [name])
+fn new(name,args,kwargs) => __host("http_client.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("http_client.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("http_client.prop", [handle,name])
+fn dispose(handle) => __host("http_client.dispose", [handle])
+fn functions() => __host("http_client.functions", [])

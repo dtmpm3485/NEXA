@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("cmath.call", [name,args,kwargs])
+fn attr(name) => __host("cmath.attr", [name])
+fn new(name,args,kwargs) => __host("cmath.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("cmath.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("cmath.prop", [handle,name])
+fn dispose(handle) => __host("cmath.dispose", [handle])
+fn functions() => __host("cmath.functions", [])

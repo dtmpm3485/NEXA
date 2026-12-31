@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("syslog.call", [name,args,kwargs])
+fn attr(name) => __host("syslog.attr", [name])
+fn new(name,args,kwargs) => __host("syslog.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("syslog.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("syslog.prop", [handle,name])
+fn dispose(handle) => __host("syslog.dispose", [handle])
+fn functions() => __host("syslog.functions", [])

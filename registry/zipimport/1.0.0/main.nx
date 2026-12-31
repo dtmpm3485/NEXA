@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("zipimport.call", [name,args,kwargs])
+fn attr(name) => __host("zipimport.attr", [name])
+fn new(name,args,kwargs) => __host("zipimport.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("zipimport.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("zipimport.prop", [handle,name])
+fn dispose(handle) => __host("zipimport.dispose", [handle])
+fn functions() => __host("zipimport.functions", [])

@@ -1,0 +1,8 @@
+fn string_io(text) => __host("io.string_io", [text])
+fn call(name,args,kwargs) => __host("io.call", [name,args,kwargs])
+fn attr(name) => __host("io.attr", [name])
+fn new(name,args,kwargs) => __host("io.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("io.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("io.prop", [handle,name])
+fn dispose(handle) => __host("io.dispose", [handle])
+fn functions() => __host("io.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("logging_config.call", [name,args,kwargs])
+fn attr(name) => __host("logging_config.attr", [name])
+fn new(name,args,kwargs) => __host("logging_config.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("logging_config.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("logging_config.prop", [handle,name])
+fn dispose(handle) => __host("logging_config.dispose", [handle])
+fn functions() => __host("logging_config.functions", [])

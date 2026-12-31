@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("pwd.call", [name,args,kwargs])
+fn attr(name) => __host("pwd.attr", [name])
+fn new(name,args,kwargs) => __host("pwd.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pwd.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pwd.prop", [handle,name])
+fn dispose(handle) => __host("pwd.dispose", [handle])
+fn functions() => __host("pwd.functions", [])

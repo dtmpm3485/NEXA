@@ -1,0 +1,8 @@
+fn write_temp(text) => __host("tempfile.write_temp", [text])
+fn call(name,args,kwargs) => __host("tempfile.call", [name,args,kwargs])
+fn attr(name) => __host("tempfile.attr", [name])
+fn new(name,args,kwargs) => __host("tempfile.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tempfile.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tempfile.prop", [handle,name])
+fn dispose(handle) => __host("tempfile.dispose", [handle])
+fn functions() => __host("tempfile.functions", [])

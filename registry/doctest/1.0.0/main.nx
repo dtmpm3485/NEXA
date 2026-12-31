@@ -1,0 +1,8 @@
+fn run_text(text) => __host("doctest.run_text", [text])
+fn call(name,args,kwargs) => __host("doctest.call", [name,args,kwargs])
+fn attr(name) => __host("doctest.attr", [name])
+fn new(name,args,kwargs) => __host("doctest.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("doctest.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("doctest.prop", [handle,name])
+fn dispose(handle) => __host("doctest.dispose", [handle])
+fn functions() => __host("doctest.functions", [])

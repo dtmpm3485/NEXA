@@ -1,0 +1,8 @@
+fn paths() => __host("sysconfig.paths", [])
+fn call(name,args,kwargs) => __host("sysconfig.call", [name,args,kwargs])
+fn attr(name) => __host("sysconfig.attr", [name])
+fn new(name,args,kwargs) => __host("sysconfig.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("sysconfig.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("sysconfig.prop", [handle,name])
+fn dispose(handle) => __host("sysconfig.dispose", [handle])
+fn functions() => __host("sysconfig.functions", [])

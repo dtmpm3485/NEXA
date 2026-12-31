@@ -1,0 +1,8 @@
+fn dump(source) => __host("ast.dump", [source])
+fn call(name,args,kwargs) => __host("ast.call", [name,args,kwargs])
+fn attr(name) => __host("ast.attr", [name])
+fn new(name,args,kwargs) => __host("ast.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("ast.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("ast.prop", [handle,name])
+fn dispose(handle) => __host("ast.dispose", [handle])
+fn functions() => __host("ast.functions", [])

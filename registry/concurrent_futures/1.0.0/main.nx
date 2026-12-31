@@ -1,0 +1,8 @@
+fn submit(callback) => __host("concurrent_futures.submit", [callback])
+fn call(name,args,kwargs) => __host("concurrent_futures.call", [name,args,kwargs])
+fn attr(name) => __host("concurrent_futures.attr", [name])
+fn new(name,args,kwargs) => __host("concurrent_futures.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("concurrent_futures.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("concurrent_futures.prop", [handle,name])
+fn dispose(handle) => __host("concurrent_futures.dispose", [handle])
+fn functions() => __host("concurrent_futures.functions", [])

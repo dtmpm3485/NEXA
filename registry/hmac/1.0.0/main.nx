@@ -1,0 +1,8 @@
+fn digest(name,key,text) => __host("hmac.digest", [name,key,text])
+fn call(name,args,kwargs) => __host("hmac.call", [name,args,kwargs])
+fn attr(name) => __host("hmac.attr", [name])
+fn new(name,args,kwargs) => __host("hmac.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("hmac.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("hmac.prop", [handle,name])
+fn dispose(handle) => __host("hmac.dispose", [handle])
+fn functions() => __host("hmac.functions", [])

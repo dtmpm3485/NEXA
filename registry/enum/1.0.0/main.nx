@@ -1,0 +1,8 @@
+fn names(module_name,class_name) => __host("enum.names", [module_name,class_name])
+fn call(name,args,kwargs) => __host("enum.call", [name,args,kwargs])
+fn attr(name) => __host("enum.attr", [name])
+fn new(name,args,kwargs) => __host("enum.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("enum.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("enum.prop", [handle,name])
+fn dispose(handle) => __host("enum.dispose", [handle])
+fn functions() => __host("enum.functions", [])

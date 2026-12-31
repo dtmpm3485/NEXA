@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("statistics.call", [name,args,kwargs])
+fn attr(name) => __host("statistics.attr", [name])
+fn new(name,args,kwargs) => __host("statistics.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("statistics.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("statistics.prop", [handle,name])
+fn dispose(handle) => __host("statistics.dispose", [handle])
+fn functions() => __host("statistics.functions", [])

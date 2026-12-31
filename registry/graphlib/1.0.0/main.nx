@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("graphlib.call", [name,args,kwargs])
+fn attr(name) => __host("graphlib.attr", [name])
+fn new(name,args,kwargs) => __host("graphlib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("graphlib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("graphlib.prop", [handle,name])
+fn dispose(handle) => __host("graphlib.dispose", [handle])
+fn functions() => __host("graphlib.functions", [])

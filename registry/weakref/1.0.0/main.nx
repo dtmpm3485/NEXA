@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("weakref.call", [name,args,kwargs])
+fn attr(name) => __host("weakref.attr", [name])
+fn new(name,args,kwargs) => __host("weakref.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("weakref.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("weakref.prop", [handle,name])
+fn dispose(handle) => __host("weakref.dispose", [handle])
+fn functions() => __host("weakref.functions", [])

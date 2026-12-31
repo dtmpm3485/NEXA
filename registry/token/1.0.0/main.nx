@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("token.call", [name,args,kwargs])
+fn attr(name) => __host("token.attr", [name])
+fn new(name,args,kwargs) => __host("token.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("token.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("token.prop", [handle,name])
+fn dispose(handle) => __host("token.dispose", [handle])
+fn functions() => __host("token.functions", [])

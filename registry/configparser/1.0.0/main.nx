@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("configparser.call", [name,args,kwargs])
+fn attr(name) => __host("configparser.attr", [name])
+fn new(name,args,kwargs) => __host("configparser.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("configparser.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("configparser.prop", [handle,name])
+fn dispose(handle) => __host("configparser.dispose", [handle])
+fn functions() => __host("configparser.functions", [])

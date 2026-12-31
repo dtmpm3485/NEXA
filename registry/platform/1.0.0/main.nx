@@ -1,0 +1,8 @@
+fn info() => __host("platform.info", [])
+fn call(name,args,kwargs) => __host("platform.call", [name,args,kwargs])
+fn attr(name) => __host("platform.attr", [name])
+fn new(name,args,kwargs) => __host("platform.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("platform.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("platform.prop", [handle,name])
+fn dispose(handle) => __host("platform.dispose", [handle])
+fn functions() => __host("platform.functions", [])

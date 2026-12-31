@@ -1,7 +1,66 @@
 {
+  "abc": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "argparse": [
+    "parse",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "args": [
     "parse",
     "argv"
+  ],
+  "array": [
+    "create",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "ast": [
+    "dump",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "asyncio": [
+    "sleep",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "atexit": [
+    "register",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "audio": [
     "call",
@@ -20,6 +79,25 @@
     "hex_to_base64",
     "base64_to_hex"
   ],
+  "bdb": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "binascii": [
+    "hexlify_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "bisect": [
     "left",
     "right",
@@ -35,6 +113,15 @@
     "functions"
   ],
   "browser": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "builtins": [
     "call",
     "attr",
     "new",
@@ -93,6 +180,26 @@
     "read_i64le",
     "write_i64le"
   ],
+  "bz2": [
+    "compress_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "cProfile": [
+    "run_fn",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "calendar": [
     "leap",
     "weekday",
@@ -101,6 +208,53 @@
     "day_name",
     "month_calendar",
     "is_weekend",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "cmath": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "cmd": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "code": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "codecs": [
+    "encode",
+    "decode",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "codeop": [
     "call",
     "attr",
     "new",
@@ -150,6 +304,15 @@
     "dispose",
     "functions"
   ],
+  "colorsys": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "combinatorics": [
     "choose",
     "perm",
@@ -157,6 +320,16 @@
     "permutations",
     "combinations",
     "product",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "compileall": [
+    "compile_dir",
     "call",
     "attr",
     "new",
@@ -175,6 +348,53 @@
     "lzma_compress",
     "lzma_decompress"
   ],
+  "concurrent": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "concurrent_futures": [
+    "submit",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "configparser": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "contextlib": [
+    "suppress",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "contextvars": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "convert": [
     "integer",
     "float",
@@ -186,6 +406,25 @@
     "from_hex",
     "from_binary",
     "from_octal"
+  ],
+  "copy": [
+    "deep",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "copyreg": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "counter": [
     "counts",
@@ -242,6 +481,35 @@
     "loads",
     "dumps"
   ],
+  "ctypes": [
+    "sizeof",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "curses": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "dataclasses": [
+    "fields_of",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "date": [
     "add",
     "today",
@@ -253,6 +521,29 @@
     "timestamp",
     "from_timestamp",
     "format",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "datetime": [
+    "now",
+    "today",
+    "parse",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "dbm": [
+    "put",
+    "get",
     "call",
     "attr",
     "new",
@@ -285,6 +576,25 @@
     "ratio",
     "unified",
     "close_matches",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "difflib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "dis": [
+    "text",
     "call",
     "attr",
     "new",
@@ -471,6 +781,27 @@
     "run_bot_shards",
     "_dispatch_async"
   ],
+  "doctest": [
+    "run_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "email": [
+    "make",
+    "parse",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "emoji": [
     "lookup",
     "name",
@@ -485,12 +816,51 @@
     "dispose",
     "functions"
   ],
+  "encodings": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "ensurepip": [
+    "version",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "enum": [
+    "names",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "env": [
     "get",
     "has",
     "set",
     "unset",
     "keys"
+  ],
+  "errno": [
+    "lookup",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "excel": [
     "save",
@@ -544,6 +914,43 @@
     "static_files",
     "set_cookie",
     "openapi"
+  ],
+  "faulthandler": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "fcntl": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "filecmp": [
+    "compare",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "fileinput": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "flask": [
     "serve",
@@ -630,6 +1037,35 @@
     "write_bytes_base64",
     "temp_dir"
   ],
+  "ftplib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "functools": [
+    "reduce",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "gc": [
+    "collect_now",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "geometry": [
     "distance",
     "hypot",
@@ -648,11 +1084,57 @@
     "dispose",
     "functions"
   ],
+  "getopt": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "getpass": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "gettext": [
+    "translate",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "glob": [
     "match",
     "files",
     "recursive",
     "translate",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "graphlib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "grp": [
     "call",
     "attr",
     "new",
@@ -699,6 +1181,16 @@
     "hash_bytes",
     "hmac_bytes"
   ],
+  "hashlib": [
+    "digest",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "heap": [
     "largest",
     "smallest",
@@ -706,6 +1198,25 @@
     "push",
     "pop",
     "merge",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "heapq": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "hmac": [
+    "digest",
     "call",
     "attr",
     "new",
@@ -749,10 +1260,85 @@
     "stream_to_file",
     "retry_get"
   ],
+  "http_client": [
+    "get",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "http_cookiejar": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "http_cookies": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "http_server": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "imaplib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "importlib": [
+    "import_module",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "ini": [
     "parse",
     "stringify",
     "valid",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "inspect": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "io": [
+    "string_io",
     "call",
     "attr",
     "new",
@@ -791,6 +1377,36 @@
     "loads",
     "dumps"
   ],
+  "keyword": [
+    "list",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "linecache": [
+    "get_line",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "locale": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "logging": [
     "set_level",
     "set_file",
@@ -798,6 +1414,54 @@
     "info",
     "warn",
     "error"
+  ],
+  "logging_config": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "logging_handlers": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "lzma": [
+    "compress_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "mailbox": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "marshal": [
+    "dumps",
+    "loads",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "math": [
     "sqrt",
@@ -856,6 +1520,42 @@
     "dispose",
     "functions"
   ],
+  "mimetypes": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "mmap": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "modulefinder": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "multiprocessing": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "mysql": [
     "query",
     "version",
@@ -876,6 +1576,25 @@
     "tx_query",
     "query_one",
     "pool_query"
+  ],
+  "netrc": [
+    "hosts",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "numbers": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "numpy": [
     "mean",
@@ -912,6 +1631,53 @@
     "functions",
     "item",
     "items"
+  ],
+  "opcode": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "operator": [
+    "apply",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "optparse": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "os": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "ossaudiodev": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "pandas": [
     "columns",
@@ -958,6 +1724,47 @@
     "dispose",
     "functions"
   ],
+  "pathlib": [
+    "read_text",
+    "write_text",
+    "list_dir",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pdb": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pickle": [
+    "dumps",
+    "loads",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pickletools": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "pillow": [
     "size",
     "create",
@@ -971,6 +1778,37 @@
     "sharpen",
     "thumbnail",
     "convert",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pkgutil": [
+    "modules",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "platform": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "plistlib": [
+    "dumps",
+    "loads",
     "call",
     "attr",
     "new",
@@ -994,6 +1832,25 @@
     "dispose",
     "functions"
   ],
+  "poplib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pprint": [
+    "format",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "process": [
     "run",
     "spawn",
@@ -1001,6 +1858,72 @@
     "wait",
     "kill",
     "which"
+  ],
+  "profile": [
+    "run_fn",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pstats": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pty": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pwd": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "py_compile": [
+    "compile_file",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pyclbr": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "pydoc": [
+    "render",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "pygame": [
     "image",
@@ -1035,6 +1958,27 @@
     "call_kwargs",
     "allowed"
   ],
+  "queue": [
+    "new_queue",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "quopri": [
+    "encode",
+    "decode",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "random": [
     "integer",
     "choice",
@@ -1050,6 +1994,25 @@
     "randint",
     "random",
     "uniform"
+  ],
+  "re": [
+    "findall",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "readline": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "regex": [
     "matches",
@@ -1069,6 +2032,15 @@
     "findall",
     "fullmatch"
   ],
+  "reprlib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "requests": [
     "response",
     "get",
@@ -1081,6 +2053,42 @@
     "delete",
     "get_headers",
     "request_json"
+  ],
+  "resource": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "rlcompleter": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "runpy": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "sched": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "scipy": [
     "norm",
@@ -1106,10 +2114,86 @@
     "choice",
     "compare_digest"
   ],
+  "select": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "selectors": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "shelve": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "shlex": [
     "split",
     "join",
     "quote"
+  ],
+  "shutil": [
+    "disk",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "signal": [
+    "names",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "smtplib": [
+    "send",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "socket": [
+    "exchange",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "socketserver": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "sqlite": [
     "execute",
@@ -1124,6 +2208,45 @@
     "rollback",
     "backup",
     "vacuum"
+  ],
+  "sqlite3": [
+    "query",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "ssl": [
+    "cert_info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "stat": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "statistics": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "stats": [
     "mean",
@@ -1140,6 +2263,25 @@
     "quantiles",
     "median_low",
     "median_high",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "string": [
+    "constants",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "stringprep": [
     "call",
     "attr",
     "new",
@@ -1180,6 +2322,65 @@
     "remove_suffix",
     "strip_chars"
   ],
+  "struct": [
+    "pack",
+    "unpack",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "subprocess": [
+    "run_argv",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "symtable": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "sys": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "sysconfig": [
+    "paths",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "syslog": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "system": [
     "os",
     "arch",
@@ -1191,6 +2392,27 @@
     "home",
     "executable",
     "pid",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tabnanny": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tarfile": [
+    "names",
+    "extract",
+    "create",
     "call",
     "attr",
     "new",
@@ -1289,12 +2511,41 @@
     "run_webhook",
     "_dispatch_tg_async"
   ],
+  "tempfile": [
+    "write_temp",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "termios": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "textwrap": [
     "wrap",
     "dedent",
     "fill",
     "indent",
     "shorten",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "threading": [
+    "spawn",
     "call",
     "attr",
     "new",
@@ -1323,10 +2574,123 @@
     "strftime",
     "strptime"
   ],
+  "timeit": [
+    "run_fn",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tkinter": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "token": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tokenize": [
+    "tokens",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "toml": [
     "parse",
     "stringify",
     "valid",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tomllib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "trace": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "traceback": [
+    "format_current",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tracemalloc": [
+    "top",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "tty": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "turtle": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "types": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "typing": [
+    "names",
     "call",
     "attr",
     "new",
@@ -1361,6 +2725,26 @@
     "dispose",
     "functions"
   ],
+  "unicodedata": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "unittest": [
+    "check",
+    "summary",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "url": [
     "encode",
     "decode",
@@ -1371,6 +2755,53 @@
     "path",
     "query_parse"
   ],
+  "urllib": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "urllib_error": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "urllib_parse": [
+    "parse",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "urllib_request": [
+    "get_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "urllib_robotparser": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "uuid": [
     "v4",
     "v1",
@@ -1378,6 +2809,55 @@
     "v5",
     "valid",
     "nil"
+  ],
+  "venv": [
+    "create",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "warnings": [
+    "warn",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "wave": [
+    "info",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "weakref": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "webbrowser": [
+    "open_url",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "websocket": [
     "open",
@@ -1393,10 +2873,65 @@
     "stop_server",
     "clients"
   ],
+  "wsgiref": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
   "xml": [
     "parse",
     "escape",
     "unescape"
+  ],
+  "xml_dom": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "xml_etree": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "xml_sax": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "xmlrpc": [
+    "call_method",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "xmlrpc_server": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
   ],
   "yaml": [
     "parse",
@@ -1418,6 +2953,55 @@
     "write_text",
     "infos",
     "extract",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "zipapp": [
+    "create",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "zipfile": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "zipimport": [
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "zlib": [
+    "compress_text",
+    "decompress_text",
+    "call",
+    "attr",
+    "new",
+    "method",
+    "prop",
+    "dispose",
+    "functions"
+  ],
+  "zoneinfo": [
+    "now",
     "call",
     "attr",
     "new",

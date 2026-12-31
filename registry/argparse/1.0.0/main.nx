@@ -1,0 +1,8 @@
+fn parse(spec,argv) => __host("argparse.parse", [spec,argv])
+fn call(name,args,kwargs) => __host("argparse.call", [name,args,kwargs])
+fn attr(name) => __host("argparse.attr", [name])
+fn new(name,args,kwargs) => __host("argparse.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("argparse.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("argparse.prop", [handle,name])
+fn dispose(handle) => __host("argparse.dispose", [handle])
+fn functions() => __host("argparse.functions", [])

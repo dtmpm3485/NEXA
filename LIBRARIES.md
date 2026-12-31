@@ -1,4 +1,5 @@
-# 既存36パッケージ（フレームワーク層含む）。追加39パッケージは EXTRA.md を参照してください。合計75パッケージ、1276関数です。
+# 既存36パッケージ（フレームワーク層含む）。追加204パッケージ（Python標準ライブラリ165モジュール含む）は EXTRA.md を参照してください。合計240パッケージ、2530関数です。
+Python標準ライブラリ165モジュール（argparse、tarfile、threading、asyncio、email、ssl、ctypes、pickle等）も汎用ブリッジ＋便利ラッパーで入っています。`pickle.loads` は信頼できるデータ専用です。対応表は MISSING.md を参照してください。
 
 import requests で requests.get(url) などを利用できます。戻り値の text は body、status_code は status と同じ値です。転送やタイムアウトの制限は http と共通です。
 

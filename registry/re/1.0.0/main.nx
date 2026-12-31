@@ -1,0 +1,8 @@
+fn findall(pattern,text) => __host("re.findall", [pattern,text])
+fn call(name,args,kwargs) => __host("re.call", [name,args,kwargs])
+fn attr(name) => __host("re.attr", [name])
+fn new(name,args,kwargs) => __host("re.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("re.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("re.prop", [handle,name])
+fn dispose(handle) => __host("re.dispose", [handle])
+fn functions() => __host("re.functions", [])

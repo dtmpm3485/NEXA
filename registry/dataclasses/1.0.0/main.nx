@@ -1,0 +1,8 @@
+fn fields_of(module_name,class_name) => __host("dataclasses.fields_of", [module_name,class_name])
+fn call(name,args,kwargs) => __host("dataclasses.call", [name,args,kwargs])
+fn attr(name) => __host("dataclasses.attr", [name])
+fn new(name,args,kwargs) => __host("dataclasses.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("dataclasses.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("dataclasses.prop", [handle,name])
+fn dispose(handle) => __host("dataclasses.dispose", [handle])
+fn functions() => __host("dataclasses.functions", [])

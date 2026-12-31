@@ -1,0 +1,8 @@
+fn names() => __host("signal.names", [])
+fn call(name,args,kwargs) => __host("signal.call", [name,args,kwargs])
+fn attr(name) => __host("signal.attr", [name])
+fn new(name,args,kwargs) => __host("signal.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("signal.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("signal.prop", [handle,name])
+fn dispose(handle) => __host("signal.dispose", [handle])
+fn functions() => __host("signal.functions", [])

@@ -1,0 +1,8 @@
+fn create(typecode,values) => __host("array.create", [typecode,values])
+fn call(name,args,kwargs) => __host("array.call", [name,args,kwargs])
+fn attr(name) => __host("array.attr", [name])
+fn new(name,args,kwargs) => __host("array.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("array.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("array.prop", [handle,name])
+fn dispose(handle) => __host("array.dispose", [handle])
+fn functions() => __host("array.functions", [])

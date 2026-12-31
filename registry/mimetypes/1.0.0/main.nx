@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("mimetypes.call", [name,args,kwargs])
+fn attr(name) => __host("mimetypes.attr", [name])
+fn new(name,args,kwargs) => __host("mimetypes.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("mimetypes.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("mimetypes.prop", [handle,name])
+fn dispose(handle) => __host("mimetypes.dispose", [handle])
+fn functions() => __host("mimetypes.functions", [])

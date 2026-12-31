@@ -1,0 +1,8 @@
+fn digest(name,text) => __host("hashlib.digest", [name,text])
+fn call(name,args,kwargs) => __host("hashlib.call", [name,args,kwargs])
+fn attr(name) => __host("hashlib.attr", [name])
+fn new(name,args,kwargs) => __host("hashlib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("hashlib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("hashlib.prop", [handle,name])
+fn dispose(handle) => __host("hashlib.dispose", [handle])
+fn functions() => __host("hashlib.functions", [])

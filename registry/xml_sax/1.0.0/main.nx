@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("xml_sax.call", [name,args,kwargs])
+fn attr(name) => __host("xml_sax.attr", [name])
+fn new(name,args,kwargs) => __host("xml_sax.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("xml_sax.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("xml_sax.prop", [handle,name])
+fn dispose(handle) => __host("xml_sax.dispose", [handle])
+fn functions() => __host("xml_sax.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("resource.call", [name,args,kwargs])
+fn attr(name) => __host("resource.attr", [name])
+fn new(name,args,kwargs) => __host("resource.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("resource.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("resource.prop", [handle,name])
+fn dispose(handle) => __host("resource.dispose", [handle])
+fn functions() => __host("resource.functions", [])

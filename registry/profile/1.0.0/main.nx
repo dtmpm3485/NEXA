@@ -1,0 +1,8 @@
+fn run_fn(callback) => __host("profile.run_fn", [callback])
+fn call(name,args,kwargs) => __host("profile.call", [name,args,kwargs])
+fn attr(name) => __host("profile.attr", [name])
+fn new(name,args,kwargs) => __host("profile.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("profile.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("profile.prop", [handle,name])
+fn dispose(handle) => __host("profile.dispose", [handle])
+fn functions() => __host("profile.functions", [])

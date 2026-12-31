@@ -1,0 +1,8 @@
+fn cert_info(host,port) => __host("ssl.cert_info", [host,port])
+fn call(name,args,kwargs) => __host("ssl.call", [name,args,kwargs])
+fn attr(name) => __host("ssl.attr", [name])
+fn new(name,args,kwargs) => __host("ssl.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("ssl.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("ssl.prop", [handle,name])
+fn dispose(handle) => __host("ssl.dispose", [handle])
+fn functions() => __host("ssl.functions", [])

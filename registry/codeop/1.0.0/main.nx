@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("codeop.call", [name,args,kwargs])
+fn attr(name) => __host("codeop.attr", [name])
+fn new(name,args,kwargs) => __host("codeop.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("codeop.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("codeop.prop", [handle,name])
+fn dispose(handle) => __host("codeop.dispose", [handle])
+fn functions() => __host("codeop.functions", [])

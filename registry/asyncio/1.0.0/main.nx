@@ -1,0 +1,8 @@
+fn sleep(seconds) => __host("asyncio.sleep", [seconds])
+fn call(name,args,kwargs) => __host("asyncio.call", [name,args,kwargs])
+fn attr(name) => __host("asyncio.attr", [name])
+fn new(name,args,kwargs) => __host("asyncio.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("asyncio.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("asyncio.prop", [handle,name])
+fn dispose(handle) => __host("asyncio.dispose", [handle])
+fn functions() => __host("asyncio.functions", [])

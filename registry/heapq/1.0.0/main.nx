@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("heapq.call", [name,args,kwargs])
+fn attr(name) => __host("heapq.attr", [name])
+fn new(name,args,kwargs) => __host("heapq.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("heapq.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("heapq.prop", [handle,name])
+fn dispose(handle) => __host("heapq.dispose", [handle])
+fn functions() => __host("heapq.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("tkinter.call", [name,args,kwargs])
+fn attr(name) => __host("tkinter.attr", [name])
+fn new(name,args,kwargs) => __host("tkinter.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tkinter.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tkinter.prop", [handle,name])
+fn dispose(handle) => __host("tkinter.dispose", [handle])
+fn functions() => __host("tkinter.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("mmap.call", [name,args,kwargs])
+fn attr(name) => __host("mmap.attr", [name])
+fn new(name,args,kwargs) => __host("mmap.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("mmap.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("mmap.prop", [handle,name])
+fn dispose(handle) => __host("mmap.dispose", [handle])
+fn functions() => __host("mmap.functions", [])

@@ -1,0 +1,8 @@
+fn hosts(path) => __host("netrc.hosts", [path])
+fn call(name,args,kwargs) => __host("netrc.call", [name,args,kwargs])
+fn attr(name) => __host("netrc.attr", [name])
+fn new(name,args,kwargs) => __host("netrc.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("netrc.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("netrc.prop", [handle,name])
+fn dispose(handle) => __host("netrc.dispose", [handle])
+fn functions() => __host("netrc.functions", [])

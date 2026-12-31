@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("getopt.call", [name,args,kwargs])
+fn attr(name) => __host("getopt.attr", [name])
+fn new(name,args,kwargs) => __host("getopt.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("getopt.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("getopt.prop", [handle,name])
+fn dispose(handle) => __host("getopt.dispose", [handle])
+fn functions() => __host("getopt.functions", [])

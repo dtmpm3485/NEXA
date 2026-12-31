@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("runpy.call", [name,args,kwargs])
+fn attr(name) => __host("runpy.attr", [name])
+fn new(name,args,kwargs) => __host("runpy.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("runpy.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("runpy.prop", [handle,name])
+fn dispose(handle) => __host("runpy.dispose", [handle])
+fn functions() => __host("runpy.functions", [])

@@ -1,0 +1,8 @@
+fn format(value) => __host("pprint.format", [value])
+fn call(name,args,kwargs) => __host("pprint.call", [name,args,kwargs])
+fn attr(name) => __host("pprint.attr", [name])
+fn new(name,args,kwargs) => __host("pprint.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pprint.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pprint.prop", [handle,name])
+fn dispose(handle) => __host("pprint.dispose", [handle])
+fn functions() => __host("pprint.functions", [])

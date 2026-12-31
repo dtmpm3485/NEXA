@@ -1,0 +1,8 @@
+fn register(callback) => __host("atexit.register", [callback])
+fn call(name,args,kwargs) => __host("atexit.call", [name,args,kwargs])
+fn attr(name) => __host("atexit.attr", [name])
+fn new(name,args,kwargs) => __host("atexit.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("atexit.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("atexit.prop", [handle,name])
+fn dispose(handle) => __host("atexit.dispose", [handle])
+fn functions() => __host("atexit.functions", [])

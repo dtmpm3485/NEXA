@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("stringprep.call", [name,args,kwargs])
+fn attr(name) => __host("stringprep.attr", [name])
+fn new(name,args,kwargs) => __host("stringprep.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("stringprep.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("stringprep.prop", [handle,name])
+fn dispose(handle) => __host("stringprep.dispose", [handle])
+fn functions() => __host("stringprep.functions", [])

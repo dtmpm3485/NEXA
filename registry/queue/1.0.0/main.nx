@@ -1,0 +1,8 @@
+fn new_queue() => __host("queue.new_queue", [])
+fn call(name,args,kwargs) => __host("queue.call", [name,args,kwargs])
+fn attr(name) => __host("queue.attr", [name])
+fn new(name,args,kwargs) => __host("queue.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("queue.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("queue.prop", [handle,name])
+fn dispose(handle) => __host("queue.dispose", [handle])
+fn functions() => __host("queue.functions", [])

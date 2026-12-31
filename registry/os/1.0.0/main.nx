@@ -1,0 +1,8 @@
+fn info() => __host("os.info", [])
+fn call(name,args,kwargs) => __host("os.call", [name,args,kwargs])
+fn attr(name) => __host("os.attr", [name])
+fn new(name,args,kwargs) => __host("os.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("os.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("os.prop", [handle,name])
+fn dispose(handle) => __host("os.dispose", [handle])
+fn functions() => __host("os.functions", [])

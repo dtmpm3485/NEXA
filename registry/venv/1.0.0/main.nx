@@ -1,0 +1,8 @@
+fn create(path) => __host("venv.create", [path])
+fn call(name,args,kwargs) => __host("venv.call", [name,args,kwargs])
+fn attr(name) => __host("venv.attr", [name])
+fn new(name,args,kwargs) => __host("venv.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("venv.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("venv.prop", [handle,name])
+fn dispose(handle) => __host("venv.dispose", [handle])
+fn functions() => __host("venv.functions", [])

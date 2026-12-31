@@ -1,0 +1,8 @@
+fn send(host,port,sender,recipient,subject,body) => __host("smtplib.send", [host,port,sender,recipient,subject,body])
+fn call(name,args,kwargs) => __host("smtplib.call", [name,args,kwargs])
+fn attr(name) => __host("smtplib.attr", [name])
+fn new(name,args,kwargs) => __host("smtplib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("smtplib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("smtplib.prop", [handle,name])
+fn dispose(handle) => __host("smtplib.dispose", [handle])
+fn functions() => __host("smtplib.functions", [])

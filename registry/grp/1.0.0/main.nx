@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("grp.call", [name,args,kwargs])
+fn attr(name) => __host("grp.attr", [name])
+fn new(name,args,kwargs) => __host("grp.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("grp.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("grp.prop", [handle,name])
+fn dispose(handle) => __host("grp.dispose", [handle])
+fn functions() => __host("grp.functions", [])

@@ -1,0 +1,8 @@
+fn list() => __host("keyword.list", [])
+fn call(name,args,kwargs) => __host("keyword.call", [name,args,kwargs])
+fn attr(name) => __host("keyword.attr", [name])
+fn new(name,args,kwargs) => __host("keyword.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("keyword.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("keyword.prop", [handle,name])
+fn dispose(handle) => __host("keyword.dispose", [handle])
+fn functions() => __host("keyword.functions", [])

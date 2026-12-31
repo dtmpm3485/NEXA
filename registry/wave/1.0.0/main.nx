@@ -1,0 +1,8 @@
+fn info(path) => __host("wave.info", [path])
+fn call(name,args,kwargs) => __host("wave.call", [name,args,kwargs])
+fn attr(name) => __host("wave.attr", [name])
+fn new(name,args,kwargs) => __host("wave.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("wave.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("wave.prop", [handle,name])
+fn dispose(handle) => __host("wave.dispose", [handle])
+fn functions() => __host("wave.functions", [])

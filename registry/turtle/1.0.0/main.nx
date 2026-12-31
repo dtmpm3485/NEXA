@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("turtle.call", [name,args,kwargs])
+fn attr(name) => __host("turtle.attr", [name])
+fn new(name,args,kwargs) => __host("turtle.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("turtle.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("turtle.prop", [handle,name])
+fn dispose(handle) => __host("turtle.dispose", [handle])
+fn functions() => __host("turtle.functions", [])

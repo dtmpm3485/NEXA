@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("readline.call", [name,args,kwargs])
+fn attr(name) => __host("readline.attr", [name])
+fn new(name,args,kwargs) => __host("readline.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("readline.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("readline.prop", [handle,name])
+fn dispose(handle) => __host("readline.dispose", [handle])
+fn functions() => __host("readline.functions", [])

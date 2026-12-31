@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("poplib.call", [name,args,kwargs])
+fn attr(name) => __host("poplib.attr", [name])
+fn new(name,args,kwargs) => __host("poplib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("poplib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("poplib.prop", [handle,name])
+fn dispose(handle) => __host("poplib.dispose", [handle])
+fn functions() => __host("poplib.functions", [])

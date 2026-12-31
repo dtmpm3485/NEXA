@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("termios.call", [name,args,kwargs])
+fn attr(name) => __host("termios.attr", [name])
+fn new(name,args,kwargs) => __host("termios.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("termios.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("termios.prop", [handle,name])
+fn dispose(handle) => __host("termios.dispose", [handle])
+fn functions() => __host("termios.functions", [])

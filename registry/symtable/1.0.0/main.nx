@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("symtable.call", [name,args,kwargs])
+fn attr(name) => __host("symtable.attr", [name])
+fn new(name,args,kwargs) => __host("symtable.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("symtable.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("symtable.prop", [handle,name])
+fn dispose(handle) => __host("symtable.dispose", [handle])
+fn functions() => __host("symtable.functions", [])

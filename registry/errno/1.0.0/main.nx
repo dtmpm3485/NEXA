@@ -1,0 +1,8 @@
+fn lookup(code) => __host("errno.lookup", [code])
+fn call(name,args,kwargs) => __host("errno.call", [name,args,kwargs])
+fn attr(name) => __host("errno.attr", [name])
+fn new(name,args,kwargs) => __host("errno.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("errno.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("errno.prop", [handle,name])
+fn dispose(handle) => __host("errno.dispose", [handle])
+fn functions() => __host("errno.functions", [])

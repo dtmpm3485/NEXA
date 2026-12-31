@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("fcntl.call", [name,args,kwargs])
+fn attr(name) => __host("fcntl.attr", [name])
+fn new(name,args,kwargs) => __host("fcntl.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("fcntl.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("fcntl.prop", [handle,name])
+fn dispose(handle) => __host("fcntl.dispose", [handle])
+fn functions() => __host("fcntl.functions", [])

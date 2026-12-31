@@ -1,7 +1,7 @@
 # NEXA 使い方ガイド
 
 NEXA は「Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さ」を目指す自作プログラミング言語です。
-本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、75パッケージ・1276関数のライブラリが付属します。
+本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、240パッケージ・2530関数のライブラリが付属します。
 
 - [インストール](#インストール)
 - [ターミナルでの使い方](#ターミナルでの使い方)
@@ -308,7 +308,7 @@ print(re.search("l+", "hello"), random.randint(1, 6))
 
 ## パッケージの使い方
 
-`pkg:` で付属パッケージを読み込みます。75パッケージ・1276関数あります。
+`pkg:` で付属パッケージを読み込みます。240パッケージ・2530関数あります。
 全一覧は [LIBRARIES.md](LIBRARIES.md)、関数リファレンスは [API.md](API.md) を見てください。
 
 ```nexa
@@ -337,6 +337,31 @@ print(res.status)
 | その他 | process（外部コマンド）, crypto（暗号）, logging, args（引数解析）, tasks（並行実行）, zip, gzip |
 
 Python製ライブラリ（numpy等）は初回に導入が必要です。
+
+### Python標準ライブラリ
+
+Python 3.12の公開標準モジュールは、廃止済み・内部専用を除いて全部入っています（165モジュール）。
+`import argparse` のようにPython名そのままで読み込めます。サブモジュールは
+`http_client`、`urllib_request`、`concurrent_futures`、`xml_etree` のように `_` 区切りの名前です。
+`re` / `os` / `sys` / `sqlite3` / `subprocess` / `pathlib` / `datetime` / `urllib` は従来パッケージへの
+変換が優先されるので、本家モジュールそのものが要る場合は `import "pkg:os" as pyos` の形で読み込んでください。
+
+各モジュールは汎用ブリッジ（`call` / `attr` / `new` / `method` / `prop` / `dispose` / `functions`）で
+本家の関数・クラスに届き、よく使うものには便利ラッパーも付いています。
+
+```nexa
+import argparse
+import tarfile
+import threading
+let spec = {}
+spec["--name"] = {}
+print(argparse.parse(spec, ["--name", "nexa"]).name)
+print(tarfile.names("archive.tar.gz"))
+```
+
+注意: `pickle.loads` は信頼できないデータに使うと任意コード実行の危険があります。
+自分で作ったデータだけに使ってください。`marshal` も同様です。
+対応表と対象外の理由は [MISSING.md](MISSING.md) を見てください。
 
 ```bash
 nexa extras numpy pandas pillow
@@ -496,7 +521,7 @@ let f = m => { print(m) return true }
 
 - [START.md](START.md) — はじめに（端末別の起動・新文法）
 - [USAGE.md](USAGE.md) — このガイド
-- [LIBRARIES.md](LIBRARIES.md) — 全75パッケージ一覧
+- [LIBRARIES.md](LIBRARIES.md) — 全240パッケージ一覧
 - [API.md](API.md) — 関数リファレンス
 - [EXTRA.md](EXTRA.md) — 追加ライブラリの説明
 - `demos/` — 実行できるサンプル集（discord、telegram、web、voice、offlineなど）

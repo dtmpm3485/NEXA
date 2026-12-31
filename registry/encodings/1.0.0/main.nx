@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("encodings.call", [name,args,kwargs])
+fn attr(name) => __host("encodings.attr", [name])
+fn new(name,args,kwargs) => __host("encodings.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("encodings.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("encodings.prop", [handle,name])
+fn dispose(handle) => __host("encodings.dispose", [handle])
+fn functions() => __host("encodings.functions", [])

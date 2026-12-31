@@ -1,0 +1,8 @@
+fn names() => __host("typing.names", [])
+fn call(name,args,kwargs) => __host("typing.call", [name,args,kwargs])
+fn attr(name) => __host("typing.attr", [name])
+fn new(name,args,kwargs) => __host("typing.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("typing.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("typing.prop", [handle,name])
+fn dispose(handle) => __host("typing.dispose", [handle])
+fn functions() => __host("typing.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("builtins.call", [name,args,kwargs])
+fn attr(name) => __host("builtins.attr", [name])
+fn new(name,args,kwargs) => __host("builtins.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("builtins.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("builtins.prop", [handle,name])
+fn dispose(handle) => __host("builtins.dispose", [handle])
+fn functions() => __host("builtins.functions", [])

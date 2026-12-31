@@ -1,0 +1,8 @@
+fn disk(path) => __host("shutil.disk", [path])
+fn call(name,args,kwargs) => __host("shutil.call", [name,args,kwargs])
+fn attr(name) => __host("shutil.attr", [name])
+fn new(name,args,kwargs) => __host("shutil.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("shutil.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("shutil.prop", [handle,name])
+fn dispose(handle) => __host("shutil.dispose", [handle])
+fn functions() => __host("shutil.functions", [])

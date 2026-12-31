@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("types.call", [name,args,kwargs])
+fn attr(name) => __host("types.attr", [name])
+fn new(name,args,kwargs) => __host("types.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("types.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("types.prop", [handle,name])
+fn dispose(handle) => __host("types.dispose", [handle])
+fn functions() => __host("types.functions", [])

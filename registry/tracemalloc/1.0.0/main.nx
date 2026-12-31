@@ -1,0 +1,8 @@
+fn top(limit) => __host("tracemalloc.top", [limit])
+fn call(name,args,kwargs) => __host("tracemalloc.call", [name,args,kwargs])
+fn attr(name) => __host("tracemalloc.attr", [name])
+fn new(name,args,kwargs) => __host("tracemalloc.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tracemalloc.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tracemalloc.prop", [handle,name])
+fn dispose(handle) => __host("tracemalloc.dispose", [handle])
+fn functions() => __host("tracemalloc.functions", [])

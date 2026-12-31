@@ -1,0 +1,8 @@
+fn translate(text) => __host("gettext.translate", [text])
+fn call(name,args,kwargs) => __host("gettext.call", [name,args,kwargs])
+fn attr(name) => __host("gettext.attr", [name])
+fn new(name,args,kwargs) => __host("gettext.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("gettext.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("gettext.prop", [handle,name])
+fn dispose(handle) => __host("gettext.dispose", [handle])
+fn functions() => __host("gettext.functions", [])

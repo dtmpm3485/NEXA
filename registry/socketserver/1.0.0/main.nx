@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("socketserver.call", [name,args,kwargs])
+fn attr(name) => __host("socketserver.attr", [name])
+fn new(name,args,kwargs) => __host("socketserver.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("socketserver.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("socketserver.prop", [handle,name])
+fn dispose(handle) => __host("socketserver.dispose", [handle])
+fn functions() => __host("socketserver.functions", [])

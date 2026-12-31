@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("abc.call", [name,args,kwargs])
+fn attr(name) => __host("abc.attr", [name])
+fn new(name,args,kwargs) => __host("abc.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("abc.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("abc.prop", [handle,name])
+fn dispose(handle) => __host("abc.dispose", [handle])
+fn functions() => __host("abc.functions", [])

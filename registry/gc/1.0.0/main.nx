@@ -1,0 +1,8 @@
+fn collect_now() => __host("gc.collect_now", [])
+fn call(name,args,kwargs) => __host("gc.call", [name,args,kwargs])
+fn attr(name) => __host("gc.attr", [name])
+fn new(name,args,kwargs) => __host("gc.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("gc.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("gc.prop", [handle,name])
+fn dispose(handle) => __host("gc.dispose", [handle])
+fn functions() => __host("gc.functions", [])

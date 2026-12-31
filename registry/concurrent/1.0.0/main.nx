@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("concurrent.call", [name,args,kwargs])
+fn attr(name) => __host("concurrent.attr", [name])
+fn new(name,args,kwargs) => __host("concurrent.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("concurrent.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("concurrent.prop", [handle,name])
+fn dispose(handle) => __host("concurrent.dispose", [handle])
+fn functions() => __host("concurrent.functions", [])

@@ -1,0 +1,8 @@
+fn get_text(url) => __host("urllib_request.get_text", [url])
+fn call(name,args,kwargs) => __host("urllib_request.call", [name,args,kwargs])
+fn attr(name) => __host("urllib_request.attr", [name])
+fn new(name,args,kwargs) => __host("urllib_request.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("urllib_request.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("urllib_request.prop", [handle,name])
+fn dispose(handle) => __host("urllib_request.dispose", [handle])
+fn functions() => __host("urllib_request.functions", [])

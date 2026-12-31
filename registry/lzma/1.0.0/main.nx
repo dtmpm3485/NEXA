@@ -1,0 +1,8 @@
+fn compress_text(text) => __host("lzma.compress_text", [text])
+fn call(name,args,kwargs) => __host("lzma.call", [name,args,kwargs])
+fn attr(name) => __host("lzma.attr", [name])
+fn new(name,args,kwargs) => __host("lzma.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("lzma.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("lzma.prop", [handle,name])
+fn dispose(handle) => __host("lzma.dispose", [handle])
+fn functions() => __host("lzma.functions", [])

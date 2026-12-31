@@ -1,0 +1,8 @@
+fn format_current() => __host("traceback.format_current", [])
+fn call(name,args,kwargs) => __host("traceback.call", [name,args,kwargs])
+fn attr(name) => __host("traceback.attr", [name])
+fn new(name,args,kwargs) => __host("traceback.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("traceback.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("traceback.prop", [handle,name])
+fn dispose(handle) => __host("traceback.dispose", [handle])
+fn functions() => __host("traceback.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("fileinput.call", [name,args,kwargs])
+fn attr(name) => __host("fileinput.attr", [name])
+fn new(name,args,kwargs) => __host("fileinput.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("fileinput.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("fileinput.prop", [handle,name])
+fn dispose(handle) => __host("fileinput.dispose", [handle])
+fn functions() => __host("fileinput.functions", [])

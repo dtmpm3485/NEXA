@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("multiprocessing.call", [name,args,kwargs])
+fn attr(name) => __host("multiprocessing.attr", [name])
+fn new(name,args,kwargs) => __host("multiprocessing.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("multiprocessing.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("multiprocessing.prop", [handle,name])
+fn dispose(handle) => __host("multiprocessing.dispose", [handle])
+fn functions() => __host("multiprocessing.functions", [])

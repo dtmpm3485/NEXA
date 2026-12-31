@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("logging_handlers.call", [name,args,kwargs])
+fn attr(name) => __host("logging_handlers.attr", [name])
+fn new(name,args,kwargs) => __host("logging_handlers.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("logging_handlers.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("logging_handlers.prop", [handle,name])
+fn dispose(handle) => __host("logging_handlers.dispose", [handle])
+fn functions() => __host("logging_handlers.functions", [])

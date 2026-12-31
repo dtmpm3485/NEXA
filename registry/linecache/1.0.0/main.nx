@@ -1,0 +1,8 @@
+fn get_line(path,line) => __host("linecache.get_line", [path,line])
+fn call(name,args,kwargs) => __host("linecache.call", [name,args,kwargs])
+fn attr(name) => __host("linecache.attr", [name])
+fn new(name,args,kwargs) => __host("linecache.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("linecache.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("linecache.prop", [handle,name])
+fn dispose(handle) => __host("linecache.dispose", [handle])
+fn functions() => __host("linecache.functions", [])

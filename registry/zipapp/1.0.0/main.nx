@@ -1,0 +1,8 @@
+fn create(source,target) => __host("zipapp.create", [source,target])
+fn call(name,args,kwargs) => __host("zipapp.call", [name,args,kwargs])
+fn attr(name) => __host("zipapp.attr", [name])
+fn new(name,args,kwargs) => __host("zipapp.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("zipapp.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("zipapp.prop", [handle,name])
+fn dispose(handle) => __host("zipapp.dispose", [handle])
+fn functions() => __host("zipapp.functions", [])

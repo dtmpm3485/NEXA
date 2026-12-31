@@ -1,0 +1,8 @@
+fn suppress(callback) => __host("contextlib.suppress", [callback])
+fn call(name,args,kwargs) => __host("contextlib.call", [name,args,kwargs])
+fn attr(name) => __host("contextlib.attr", [name])
+fn new(name,args,kwargs) => __host("contextlib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("contextlib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("contextlib.prop", [handle,name])
+fn dispose(handle) => __host("contextlib.dispose", [handle])
+fn functions() => __host("contextlib.functions", [])

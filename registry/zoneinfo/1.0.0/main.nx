@@ -1,0 +1,8 @@
+fn now(name) => __host("zoneinfo.now", [name])
+fn call(name,args,kwargs) => __host("zoneinfo.call", [name,args,kwargs])
+fn attr(name) => __host("zoneinfo.attr", [name])
+fn new(name,args,kwargs) => __host("zoneinfo.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("zoneinfo.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("zoneinfo.prop", [handle,name])
+fn dispose(handle) => __host("zoneinfo.dispose", [handle])
+fn functions() => __host("zoneinfo.functions", [])

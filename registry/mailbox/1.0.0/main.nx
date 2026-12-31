@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("mailbox.call", [name,args,kwargs])
+fn attr(name) => __host("mailbox.attr", [name])
+fn new(name,args,kwargs) => __host("mailbox.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("mailbox.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("mailbox.prop", [handle,name])
+fn dispose(handle) => __host("mailbox.dispose", [handle])
+fn functions() => __host("mailbox.functions", [])

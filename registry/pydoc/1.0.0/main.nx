@@ -1,0 +1,8 @@
+fn render(name) => __host("pydoc.render", [name])
+fn call(name,args,kwargs) => __host("pydoc.call", [name,args,kwargs])
+fn attr(name) => __host("pydoc.attr", [name])
+fn new(name,args,kwargs) => __host("pydoc.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pydoc.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pydoc.prop", [handle,name])
+fn dispose(handle) => __host("pydoc.dispose", [handle])
+fn functions() => __host("pydoc.functions", [])

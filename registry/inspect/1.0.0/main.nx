@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("inspect.call", [name,args,kwargs])
+fn attr(name) => __host("inspect.attr", [name])
+fn new(name,args,kwargs) => __host("inspect.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("inspect.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("inspect.prop", [handle,name])
+fn dispose(handle) => __host("inspect.dispose", [handle])
+fn functions() => __host("inspect.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("http_cookies.call", [name,args,kwargs])
+fn attr(name) => __host("http_cookies.attr", [name])
+fn new(name,args,kwargs) => __host("http_cookies.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("http_cookies.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("http_cookies.prop", [handle,name])
+fn dispose(handle) => __host("http_cookies.dispose", [handle])
+fn functions() => __host("http_cookies.functions", [])

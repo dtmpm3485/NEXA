@@ -1,0 +1,8 @@
+fn info(path) => __host("stat.info", [path])
+fn call(name,args,kwargs) => __host("stat.call", [name,args,kwargs])
+fn attr(name) => __host("stat.attr", [name])
+fn new(name,args,kwargs) => __host("stat.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("stat.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("stat.prop", [handle,name])
+fn dispose(handle) => __host("stat.dispose", [handle])
+fn functions() => __host("stat.functions", [])

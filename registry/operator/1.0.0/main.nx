@@ -1,0 +1,8 @@
+fn apply(name,a,b) => __host("operator.apply", [name,a,b])
+fn call(name,args,kwargs) => __host("operator.call", [name,args,kwargs])
+fn attr(name) => __host("operator.attr", [name])
+fn new(name,args,kwargs) => __host("operator.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("operator.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("operator.prop", [handle,name])
+fn dispose(handle) => __host("operator.dispose", [handle])
+fn functions() => __host("operator.functions", [])

@@ -1,0 +1,8 @@
+fn constants() => __host("string.constants", [])
+fn call(name,args,kwargs) => __host("string.call", [name,args,kwargs])
+fn attr(name) => __host("string.attr", [name])
+fn new(name,args,kwargs) => __host("string.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("string.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("string.prop", [handle,name])
+fn dispose(handle) => __host("string.dispose", [handle])
+fn functions() => __host("string.functions", [])

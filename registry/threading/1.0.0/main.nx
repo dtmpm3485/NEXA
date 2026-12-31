@@ -1,0 +1,8 @@
+fn spawn(callback) => __host("threading.spawn", [callback])
+fn call(name,args,kwargs) => __host("threading.call", [name,args,kwargs])
+fn attr(name) => __host("threading.attr", [name])
+fn new(name,args,kwargs) => __host("threading.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("threading.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("threading.prop", [handle,name])
+fn dispose(handle) => __host("threading.dispose", [handle])
+fn functions() => __host("threading.functions", [])

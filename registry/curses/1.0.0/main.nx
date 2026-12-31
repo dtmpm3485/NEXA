@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("curses.call", [name,args,kwargs])
+fn attr(name) => __host("curses.attr", [name])
+fn new(name,args,kwargs) => __host("curses.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("curses.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("curses.prop", [handle,name])
+fn dispose(handle) => __host("curses.dispose", [handle])
+fn functions() => __host("curses.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("selectors.call", [name,args,kwargs])
+fn attr(name) => __host("selectors.attr", [name])
+fn new(name,args,kwargs) => __host("selectors.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("selectors.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("selectors.prop", [handle,name])
+fn dispose(handle) => __host("selectors.dispose", [handle])
+fn functions() => __host("selectors.functions", [])

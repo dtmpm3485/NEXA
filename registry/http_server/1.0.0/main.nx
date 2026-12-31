@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("http_server.call", [name,args,kwargs])
+fn attr(name) => __host("http_server.attr", [name])
+fn new(name,args,kwargs) => __host("http_server.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("http_server.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("http_server.prop", [handle,name])
+fn dispose(handle) => __host("http_server.dispose", [handle])
+fn functions() => __host("http_server.functions", [])

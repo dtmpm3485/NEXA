@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("select.call", [name,args,kwargs])
+fn attr(name) => __host("select.attr", [name])
+fn new(name,args,kwargs) => __host("select.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("select.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("select.prop", [handle,name])
+fn dispose(handle) => __host("select.dispose", [handle])
+fn functions() => __host("select.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("getpass.call", [name,args,kwargs])
+fn attr(name) => __host("getpass.attr", [name])
+fn new(name,args,kwargs) => __host("getpass.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("getpass.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("getpass.prop", [handle,name])
+fn dispose(handle) => __host("getpass.dispose", [handle])
+fn functions() => __host("getpass.functions", [])

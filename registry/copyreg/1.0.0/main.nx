@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("copyreg.call", [name,args,kwargs])
+fn attr(name) => __host("copyreg.attr", [name])
+fn new(name,args,kwargs) => __host("copyreg.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("copyreg.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("copyreg.prop", [handle,name])
+fn dispose(handle) => __host("copyreg.dispose", [handle])
+fn functions() => __host("copyreg.functions", [])

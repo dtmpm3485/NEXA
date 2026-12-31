@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("pty.call", [name,args,kwargs])
+fn attr(name) => __host("pty.attr", [name])
+fn new(name,args,kwargs) => __host("pty.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pty.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pty.prop", [handle,name])
+fn dispose(handle) => __host("pty.dispose", [handle])
+fn functions() => __host("pty.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("unicodedata.call", [name,args,kwargs])
+fn attr(name) => __host("unicodedata.attr", [name])
+fn new(name,args,kwargs) => __host("unicodedata.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("unicodedata.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("unicodedata.prop", [handle,name])
+fn dispose(handle) => __host("unicodedata.dispose", [handle])
+fn functions() => __host("unicodedata.functions", [])

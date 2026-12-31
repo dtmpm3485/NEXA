@@ -1,0 +1,8 @@
+fn import_module(name) => __host("importlib.import_module", [name])
+fn call(name,args,kwargs) => __host("importlib.call", [name,args,kwargs])
+fn attr(name) => __host("importlib.attr", [name])
+fn new(name,args,kwargs) => __host("importlib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("importlib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("importlib.prop", [handle,name])
+fn dispose(handle) => __host("importlib.dispose", [handle])
+fn functions() => __host("importlib.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("tabnanny.call", [name,args,kwargs])
+fn attr(name) => __host("tabnanny.attr", [name])
+fn new(name,args,kwargs) => __host("tabnanny.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tabnanny.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tabnanny.prop", [handle,name])
+fn dispose(handle) => __host("tabnanny.dispose", [handle])
+fn functions() => __host("tabnanny.functions", [])

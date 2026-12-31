@@ -1,0 +1,8 @@
+fn version() => __host("ensurepip.version", [])
+fn call(name,args,kwargs) => __host("ensurepip.call", [name,args,kwargs])
+fn attr(name) => __host("ensurepip.attr", [name])
+fn new(name,args,kwargs) => __host("ensurepip.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("ensurepip.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("ensurepip.prop", [handle,name])
+fn dispose(handle) => __host("ensurepip.dispose", [handle])
+fn functions() => __host("ensurepip.functions", [])

@@ -1,0 +1,8 @@
+fn run_fn(callback,number) => __host("timeit.run_fn", [callback,number])
+fn call(name,args,kwargs) => __host("timeit.call", [name,args,kwargs])
+fn attr(name) => __host("timeit.attr", [name])
+fn new(name,args,kwargs) => __host("timeit.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("timeit.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("timeit.prop", [handle,name])
+fn dispose(handle) => __host("timeit.dispose", [handle])
+fn functions() => __host("timeit.functions", [])

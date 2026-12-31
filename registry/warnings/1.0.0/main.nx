@@ -1,0 +1,8 @@
+fn warn(message) => __host("warnings.warn", [message])
+fn call(name,args,kwargs) => __host("warnings.call", [name,args,kwargs])
+fn attr(name) => __host("warnings.attr", [name])
+fn new(name,args,kwargs) => __host("warnings.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("warnings.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("warnings.prop", [handle,name])
+fn dispose(handle) => __host("warnings.dispose", [handle])
+fn functions() => __host("warnings.functions", [])

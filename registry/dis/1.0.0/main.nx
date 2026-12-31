@@ -1,0 +1,8 @@
+fn text(source) => __host("dis.text", [source])
+fn call(name,args,kwargs) => __host("dis.call", [name,args,kwargs])
+fn attr(name) => __host("dis.attr", [name])
+fn new(name,args,kwargs) => __host("dis.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("dis.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("dis.prop", [handle,name])
+fn dispose(handle) => __host("dis.dispose", [handle])
+fn functions() => __host("dis.functions", [])

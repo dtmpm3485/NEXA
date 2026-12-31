@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("wsgiref.call", [name,args,kwargs])
+fn attr(name) => __host("wsgiref.attr", [name])
+fn new(name,args,kwargs) => __host("wsgiref.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("wsgiref.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("wsgiref.prop", [handle,name])
+fn dispose(handle) => __host("wsgiref.dispose", [handle])
+fn functions() => __host("wsgiref.functions", [])

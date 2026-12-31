@@ -1,0 +1,8 @@
+fn deep(value) => __host("copy.deep", [value])
+fn call(name,args,kwargs) => __host("copy.call", [name,args,kwargs])
+fn attr(name) => __host("copy.attr", [name])
+fn new(name,args,kwargs) => __host("copy.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("copy.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("copy.prop", [handle,name])
+fn dispose(handle) => __host("copy.dispose", [handle])
+fn functions() => __host("copy.functions", [])

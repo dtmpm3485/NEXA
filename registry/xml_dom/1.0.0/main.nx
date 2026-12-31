@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("xml_dom.call", [name,args,kwargs])
+fn attr(name) => __host("xml_dom.attr", [name])
+fn new(name,args,kwargs) => __host("xml_dom.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("xml_dom.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("xml_dom.prop", [handle,name])
+fn dispose(handle) => __host("xml_dom.dispose", [handle])
+fn functions() => __host("xml_dom.functions", [])

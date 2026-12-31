@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("http_cookiejar.call", [name,args,kwargs])
+fn attr(name) => __host("http_cookiejar.attr", [name])
+fn new(name,args,kwargs) => __host("http_cookiejar.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("http_cookiejar.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("http_cookiejar.prop", [handle,name])
+fn dispose(handle) => __host("http_cookiejar.dispose", [handle])
+fn functions() => __host("http_cookiejar.functions", [])

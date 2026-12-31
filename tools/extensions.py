@@ -129,11 +129,32 @@ def convert_out(v,depth=0):
     if type(v).__name__=='Series' and hasattr(v,'tolist'):
         return convert_out(v.tolist(),depth+1)
     return _register(v)
+def _import_module(pkg):
+    # 標準ライブラリは、同名のユーザーファイル (profile.py 等) に
+    # 影を踏まれないよう、カレントディレクトリを外して import する。
+    name=MODULES[pkg]
+    if pkg not in globals().get('STDLIB',{}):
+        return importlib.import_module(name)
+    import sysconfig
+    stdlib=sysconfig.get_path('stdlib')
+    loaded=sys.modules.get(name)
+    if loaded is not None:
+        path=getattr(loaded,'__file__',None) or ''
+        if not path or path.startswith(stdlib) or name.split('.')[0] in sys.builtin_module_names:
+            return loaded
+        del sys.modules[name]
+    saved=sys.path[:]
+    cwd=os.getcwd()
+    sys.path=[p for p in saved if p not in ('',cwd)]
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path=saved
 def _resolve(pkg,name):
     if pkg not in MODULES:raise ValueError('汎用ブリッジ対象外です')
     if not isinstance(name,str) or not name or any(not p.isidentifier() or p.startswith('_') for p in name.split('.')):
         raise ValueError('名前が不正です')
-    obj=importlib.import_module(MODULES[pkg])
+    obj=_import_module(pkg)
     for part in name.split('.'):
         obj=getattr(obj,part)
     return obj
@@ -167,7 +188,7 @@ def generic_release(pkg,handle):
     key=handle.get('handle') if isinstance(handle,dict) else handle
     return _handles.pop(key,None) is not None
 def generic_functions(pkg):
-    mod=importlib.import_module(MODULES[pkg])
+    mod=_import_module(pkg)
     return sorted(n for n in dir(mod) if not n.startswith('_'))
 GENERIC={'call(name,args,kwargs)':generic_call,'attr(name)':generic_attr,
  'new(name,args,kwargs)':generic_new,'method(handle,name,args,kwargs)':generic_method,
@@ -954,6 +975,525 @@ EXTRA['telegram'].update({'Bot':_tg_bot,
 EXTRA['flask'].update({'Flask':_flask_app})
 EXTRA['fastapi'].update({'FastAPI':_fastapi_app})
 
+# --- Python standard library: every public module via the generic bridge ---
+# Bridge: call/attr/new/method/prop/dispose/functions + handle operators.
+# Frequently used modules also get thin convenience wrappers below.
+# pickle: only load data from trusted sources (arbitrary code execution risk).
+import base64 as _b64
+def _sl_b64(raw):return _b64.b64encode(raw).decode()
+def _sl_unb64(text):return _b64.b64decode(text)
+def _sl_argparse(spec,argv):
+    import argparse
+    parser=argparse.ArgumentParser()
+    for name,opts in spec.items():
+        opts=opts or {}
+        if name.startswith('-'):
+            kw={}
+            if opts.get('action'):kw['action']=opts['action']
+            if 'default' in opts:kw['default']=opts['default']
+            if opts.get('type')=='int':kw['type']=int
+            elif opts.get('type')=='float':kw['type']=float
+            if opts.get('help'):kw['help']=opts['help']
+            parser.add_argument(name,**kw)
+        else:
+            parser.add_argument(name,nargs=opts.get('nargs'))
+    return vars(parser.parse_args(list(argv)))
+def _sl_tar_names(path):
+    import tarfile
+    with tarfile.open(path) as t:return t.getnames()
+def _sl_tar_extract(path,dest):
+    import tarfile
+    with tarfile.open(path) as t:t.extractall(dest,filter='data')
+    return True
+def _sl_tar_create(path,sources):
+    import tarfile,os
+    with tarfile.open(path,'w:gz') as t:
+        for src in sources:t.add(src,arcname=os.path.basename(str(src)))
+    return True
+def _sl_email_make(sender,recipient,subject,body):
+    from email.message import EmailMessage
+    msg=EmailMessage();msg['From']=sender;msg['To']=recipient;msg['Subject']=subject
+    msg.set_content(body);return str(msg)
+def _sl_email_parse(text):
+    import email
+    from email import policy
+    msg=email.message_from_string(text,policy=policy.default)
+    body=''
+    if msg.is_multipart():
+        part=msg.get_body(preferencelist=('plain',))
+        body=part.get_content() if part else ''
+    else:
+        try:body=msg.get_content()
+        except Exception:body=str(msg.get_payload())
+    return {'from':str(msg.get('From','')),'to':str(msg.get('To','')),
+            'subject':str(msg.get('Subject','')),'body':body}
+def _sl_smtp_send(host,port,sender,recipient,subject,body):
+    import smtplib
+    from email.message import EmailMessage
+    msg=EmailMessage();msg['From']=sender;msg['To']=recipient;msg['Subject']=subject
+    msg.set_content(body)
+    with smtplib.SMTP(host,int(port),timeout=30) as server:
+        server.send_message(msg)
+    return True
+def _sl_thread_spawn(fn):
+    import threading
+    thread=threading.Thread(target=fn,daemon=True);thread.start()
+    return _register(thread,'threading')
+def _sl_queue_new():
+    import queue
+    return _register(queue.Queue(),'queue')
+def _sl_unittest_check(name,condition):
+    return {'name':name,'ok':bool(condition)}
+def _sl_unittest_summary(results):
+    passed=sum(1 for r in results if r.get('ok'))
+    return {'total':len(results),'passed':passed,'failed':len(results)-passed,
+            'failures':[r.get('name') for r in results if not r.get('ok')]}
+def _sl_ssl_info(host,port):
+    import ssl,socket
+    ctx=ssl.create_default_context()
+    with socket.create_connection((host,int(port)),timeout=15) as sock:
+        with ctx.wrap_socket(sock,server_hostname=host) as tls:
+            cert=tls.getpeercert()
+            return {'version':tls.version(),'cipher':tls.cipher()[0],
+                    'subject':str(cert.get('subject')),'not_after':cert.get('notAfter')}
+def _sl_socket_exchange(host,port,text):
+    import socket
+    with socket.create_connection((host,int(port)),timeout=15) as sock:
+        sock.sendall(text.encode());return sock.recv(65536).decode('utf8','replace')
+def _sl_path_read(path):
+    from pathlib import Path
+    return Path(path).read_text()
+def _sl_path_write(path,text):
+    from pathlib import Path
+    p=Path(path);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);return True
+def _sl_path_list(path):
+    from pathlib import Path
+    return sorted(str(p) for p in Path(path).iterdir())
+def _sl_datetime_now():
+    import datetime
+    return datetime.datetime.now().isoformat()
+def _sl_datetime_today():
+    import datetime
+    return datetime.date.today().isoformat()
+def _sl_datetime_parse(text):
+    import datetime
+    return datetime.datetime.fromisoformat(text).isoformat()
+def _sl_functools_reduce(fn,values,initial):
+    import functools
+    return functools.reduce(fn,list(values),initial)
+def _sl_copy_deep(value):
+    import copy
+    return copy.deepcopy(convert_in(value))
+def _sl_pprint_format(value):
+    import pprint
+    return pprint.pformat(convert_in(value))
+def _sl_array_create(typecode,values):
+    import array
+    return _register(array.array(typecode,list(values)),'array')
+def _sl_struct_pack(fmt,values):
+    import struct
+    return _sl_b64(struct.pack(fmt,*values))
+def _sl_struct_unpack(fmt,data):
+    import struct
+    return list(struct.unpack(fmt,_sl_unb64(data)))
+def _sl_codecs_encode(text,encoding):
+    import codecs
+    return _sl_b64(codecs.encode(text,encoding))
+def _sl_codecs_decode(data,encoding):
+    import codecs
+    return codecs.decode(_sl_unb64(data),encoding)
+def _sl_locale_info():
+    import locale
+    return {'locale':str(locale.getlocale()),'encoding':locale.getpreferredencoding(False)}
+def _sl_gettext_translate(text):
+    import gettext
+    return gettext.gettext(text)
+def _sl_signal_names():
+    import signal
+    return sorted(n for n in dir(signal) if n.startswith('SIG') and not n.startswith('SIG_'))
+def _sl_concurrent_submit(fn):
+    from concurrent.futures import ThreadPoolExecutor
+    pool=ThreadPoolExecutor(max_workers=4)
+    return _register(pool.submit(fn),'concurrent_futures')
+def _sl_asyncio_sleep(seconds):
+    import asyncio
+    asyncio.run(asyncio.sleep(float(seconds)));return True
+def _sl_http_get(host,path):
+    import http.client
+    conn=http.client.HTTPSConnection(host,timeout=15)
+    conn.request('GET',path);res=conn.getresponse()
+    body=res.read().decode('utf8','replace');conn.close()
+    return {'status':res.status,'body':body}
+def _sl_urllib_get(url):
+    import urllib.request
+    with urllib.request.urlopen(url,timeout=15) as res:
+        return res.read().decode('utf8','replace')
+def _sl_platform_info():
+    import platform,sys
+    return {'system':platform.system(),'release':platform.release(),
+            'machine':platform.machine(),'python':sys.version.split()[0]}
+def _sl_sysconfig_paths():
+    import sysconfig
+    return sysconfig.get_paths()
+def _sl_venv_create(path):
+    import venv
+    venv.create(path,with_pip=True);return True
+def _sl_pkgutil_modules():
+    import pkgutil,sys
+    return sorted({m.name for m in pkgutil.iter_modules()} | set(sys.stdlib_module_names))
+def _sl_importlib_import(name):
+    return _register(importlib.import_module(name),'importlib')
+def _sl_ast_dump(source):
+    import ast
+    return ast.dump(ast.parse(source),indent=2)
+def _sl_dis_text(source):
+    import dis,io,contextlib
+    out=io.StringIO()
+    with contextlib.redirect_stdout(out):dis.dis(compile(source,'<nexa>','exec'))
+    return out.getvalue()
+def _sl_tokenize_text(source):
+    import tokenize,io
+    return [[tokenize.tok_name[t.type],t.string] for t in
+            tokenize.generate_tokens(io.StringIO(source).readline)]
+def _sl_keyword_list():
+    import keyword
+    return list(keyword.kwlist)
+def _sl_compileall_dir(path):
+    import compileall
+    return bool(compileall.compile_dir(path,quiet=1))
+def _sl_py_compile_file(path):
+    import py_compile
+    return py_compile.compile(path)
+def _sl_linecache_get(path,line):
+    import linecache
+    return linecache.getline(path,int(line))
+def _sl_doctest_run(text):
+    import doctest
+    result=doctest.testmod.__self__ if False else None
+    parser=doctest.DocTestParser()
+    test=parser.get_doctest(text,{},'nexa','<nexa>',0)
+    runner=doctest.DocTestRunner(verbose=False)
+    runner.run(test)
+    return {'attempted':runner.tries,'failed':runner.failures}
+def _sl_profile_run(fn):
+    import cProfile,io,pstats
+    profiler=cProfile.Profile();profiler.enable();result=fn();profiler.disable()
+    out=io.StringIO();pstats.Stats(profiler,stream=out).sort_stats('cumulative').print_stats(10)
+    return {'result':convert_out(result),'stats':out.getvalue()}
+def _sl_timeit_run(fn,number):
+    import timeit
+    return timeit.timeit(fn,number=int(number))
+def _sl_tracemalloc_top(limit):
+    import tracemalloc
+    if not tracemalloc.is_tracing():tracemalloc.start()
+    snapshot=tracemalloc.take_snapshot()
+    return [str(s) for s in snapshot.statistics('lineno')[:int(limit)]]
+def _sl_gc_collect():
+    import gc
+    return gc.collect()
+def _sl_atexit_register(fn):
+    import atexit
+    atexit.register(fn);return True
+def _sl_os_info():
+    return {'cwd':os.getcwd(),'pid':os.getpid(),'environ_keys':sorted(os.environ)}
+def _sl_io_string(text):
+    import io
+    return _register(io.StringIO(text),'io')
+def _sl_tempfile_write(text):
+    import tempfile
+    fd,path=tempfile.mkstemp(prefix='nexa-')
+    with os.fdopen(fd,'w') as f:f.write(text)
+    return path
+def _sl_shutil_disk(path):
+    import shutil
+    usage=shutil.disk_usage(path)
+    return {'total':usage.total,'used':usage.used,'free':usage.free}
+def _sl_filecmp_compare(a,b):
+    import filecmp
+    return filecmp.cmp(a,b,shallow=False)
+def _sl_stat_info(path):
+    import stat
+    info=os.stat(path)
+    return {'mode':stat.filemode(info.st_mode),'size':info.st_size,'mtime':info.st_mtime}
+def _sl_errno_lookup(code):
+    import errno
+    return errno.errorcode.get(int(code),'')
+def _sl_ctypes_sizeof(name):
+    import ctypes
+    return ctypes.sizeof(getattr(ctypes,name))
+def _sl_dbm_put(path,key,value):
+    import dbm
+    with dbm.open(path,'c') as db:db[key]=value
+    return True
+def _sl_dbm_get(path,key):
+    import dbm
+    with dbm.open(path,'r') as db:
+        value=db.get(key)
+    return value.decode() if isinstance(value,bytes) else value
+def _sl_marshal_dumps(value):
+    import marshal
+    return _sl_b64(marshal.dumps(convert_in(value)))
+def _sl_marshal_loads(data):
+    import marshal
+    return convert_out(marshal.loads(_sl_unb64(data)))
+def _sl_plist_dumps(value):
+    import plistlib
+    return _sl_b64(plistlib.dumps(convert_in(value)))
+def _sl_plist_loads(data):
+    import plistlib
+    return convert_out(plistlib.loads(_sl_unb64(data)))
+def _sl_netrc_hosts(path):
+    import netrc
+    return sorted(netrc.netrc(path).hosts)
+def _sl_xmlrpc_call(url,method,args):
+    import xmlrpc.client
+    proxy=xmlrpc.client.ServerProxy(url)
+    return convert_out(getattr(proxy,method)(*args))
+def _sl_wave_info(path):
+    import wave
+    with wave.open(path,'rb') as w:
+        return {'channels':w.getnchannels(),'framerate':w.getframerate(),
+                'frames':w.getnframes(),'sampwidth':w.getsampwidth()}
+def _sl_binascii_hex(text):
+    import binascii
+    return binascii.hexlify(text.encode()).decode()
+def _sl_quopri_encode(text):
+    import quopri,io
+    out=io.BytesIO();quopri.encode(io.BytesIO(text.encode()),out);return out.getvalue().decode()
+def _sl_quopri_decode(text):
+    import quopri,io
+    out=io.BytesIO();quopri.decode(io.BytesIO(text.encode()),out);return out.getvalue().decode()
+def _sl_pickle_dumps(value):
+    # 信頼できるデータにだけ使うこと。loadsは任意コード実行の危険がある。
+    import pickle
+    return _sl_b64(pickle.dumps(convert_in(value)))
+def _sl_pickle_loads(data):
+    import pickle
+    return convert_out(pickle.loads(_sl_unb64(data)))
+def _sl_zipapp_create(source,target):
+    import zipapp
+    zipapp.create_archive(source,target);return True
+def _sl_ensurepip_version():
+    import ensurepip
+    return ensurepip.version()
+def _sl_pydoc_render(name):
+    import pydoc
+    return pydoc.render_doc(name)
+def _sl_warnings_warn(message):
+    import warnings
+    warnings.warn(str(message));return True
+def _sl_traceback_format():
+    import traceback,sys
+    return ''.join(traceback.format_exception(*sys.exc_info()))
+def _sl_enum_names(module_name,class_name):
+    mod=importlib.import_module(module_name)
+    return [member.name for member in getattr(mod,class_name)]
+def _sl_typing_names():
+    import typing
+    return sorted(n for n in dir(typing) if not n.startswith('_'))
+def _sl_dataclass_fields(module_name,class_name):
+    import dataclasses
+    cls=getattr(importlib.import_module(module_name),class_name)
+    return [f.name for f in dataclasses.fields(cls)]
+def _sl_contextlib_suppress(fn):
+    import contextlib
+    with contextlib.suppress(Exception):return convert_out(fn())
+    return None
+def _sl_operator_apply(name,a,b):
+    import operator
+    return convert_out(getattr(operator,name)(convert_in(a),convert_in(b)))
+def _sl_string_constants():
+    import string
+    return {'ascii_letters':string.ascii_letters,'digits':string.digits,
+            'punctuation':string.punctuation,'whitespace':string.whitespace}
+def _sl_zoneinfo_now(name):
+    import datetime,zoneinfo
+    return datetime.datetime.now(zoneinfo.ZoneInfo(name)).isoformat()
+def _sl_zlib_compress(text):
+    import zlib
+    return _sl_b64(zlib.compress(text.encode()))
+def _sl_zlib_decompress(data):
+    import zlib
+    return zlib.decompress(_sl_unb64(data)).decode()
+def _sl_bz2_compress(text):
+    import bz2
+    return _sl_b64(bz2.compress(text.encode()))
+def _sl_lzma_compress(text):
+    import lzma
+    return _sl_b64(lzma.compress(text.encode()))
+def _sl_hashlib_digest(name,text):
+    import hashlib
+    return hashlib.new(name,text.encode()).hexdigest()
+def _sl_hmac_digest(name,key,text):
+    import hmac,hashlib
+    return hmac.new(key.encode(),text.encode(),getattr(hashlib,name)).hexdigest()
+def _sl_re_findall(pattern,text):
+    import re
+    return re.findall(pattern,text)
+def _sl_sys_info():
+    import sys
+    return {'version':sys.version,'platform':sys.platform,'executable':sys.executable,
+            'argv':list(sys.argv),'path':list(sys.path)}
+def _sl_subprocess_run(argv):
+    import subprocess
+    done=subprocess.run(list(argv),capture_output=True,text=True,timeout=120)
+    return {'code':done.returncode,'stdout':done.stdout,'stderr':done.stderr}
+def _sl_sqlite_query(path,sql,args):
+    import sqlite3
+    with sqlite3.connect(path) as db:
+        rows=db.execute(sql,list(args)).fetchall()
+    return [list(row) for row in rows]
+def _sl_urllib_parse(url):
+    import urllib.parse
+    parts=urllib.parse.urlparse(url)
+    return {'scheme':parts.scheme,'netloc':parts.netloc,'path':parts.path,
+            'query':dict(urllib.parse.parse_qsl(parts.query))}
+def _sl_webbrowser_open(url):
+    import webbrowser
+    return bool(webbrowser.open(url))
+STDLIB={
+ 'abc':'abc','argparse':'argparse','array':'array','ast':'ast','asyncio':'asyncio',
+ 'atexit':'atexit','bdb':'bdb','binascii':'binascii','builtins':'builtins','bz2':'bz2',
+ 'cProfile':'cProfile','cmath':'cmath','cmd':'cmd','code':'code','codecs':'codecs',
+ 'codeop':'codeop','colorsys':'colorsys','compileall':'compileall','concurrent':'concurrent',
+ 'concurrent_futures':'concurrent.futures','configparser':'configparser',
+ 'contextlib':'contextlib','contextvars':'contextvars','copy':'copy','copyreg':'copyreg',
+ 'ctypes':'ctypes','curses':'curses','dataclasses':'dataclasses','datetime':'datetime',
+ 'dbm':'dbm','difflib':'difflib','dis':'dis','doctest':'doctest','email':'email',
+ 'encodings':'encodings','ensurepip':'ensurepip','enum':'enum','errno':'errno',
+ 'faulthandler':'faulthandler','fcntl':'fcntl','filecmp':'filecmp','fileinput':'fileinput',
+ 'ftplib':'ftplib','functools':'functools','gc':'gc','getopt':'getopt','getpass':'getpass',
+ 'gettext':'gettext','graphlib':'graphlib','grp':'grp','hashlib':'hashlib','heapq':'heapq',
+ 'hmac':'hmac','http_client':'http.client','http_cookiejar':'http.cookiejar',
+ 'http_cookies':'http.cookies','http_server':'http.server','imaplib':'imaplib',
+ 'importlib':'importlib','inspect':'inspect','io':'io','keyword':'keyword',
+ 'linecache':'linecache','locale':'locale','logging_config':'logging.config',
+ 'logging_handlers':'logging.handlers','lzma':'lzma','mailbox':'mailbox','marshal':'marshal',
+ 'mimetypes':'mimetypes','mmap':'mmap','modulefinder':'modulefinder',
+ 'multiprocessing':'multiprocessing','netrc':'netrc','numbers':'numbers','opcode':'opcode',
+ 'operator':'operator','optparse':'optparse','os':'os','ossaudiodev':'ossaudiodev',
+ 'pathlib':'pathlib','pdb':'pdb','pickle':'pickle','pickletools':'pickletools',
+ 'pkgutil':'pkgutil','platform':'platform','plistlib':'plistlib','poplib':'poplib',
+ 'pprint':'pprint','profile':'profile','pstats':'pstats','pty':'pty','pwd':'pwd',
+ 'py_compile':'py_compile','pyclbr':'pyclbr','pydoc':'pydoc','queue':'queue',
+ 'quopri':'quopri','readline':'readline','re':'re','reprlib':'reprlib','resource':'resource',
+ 'rlcompleter':'rlcompleter','runpy':'runpy','sched':'sched','select':'select',
+ 'selectors':'selectors','shelve':'shelve','shutil':'shutil','signal':'signal',
+ 'smtplib':'smtplib','socket':'socket','socketserver':'socketserver','sqlite3':'sqlite3',
+ 'ssl':'ssl','stat':'stat','statistics':'statistics','string':'string',
+ 'stringprep':'stringprep','struct':'struct','subprocess':'subprocess','symtable':'symtable',
+ 'sys':'sys','sysconfig':'sysconfig','syslog':'syslog','tabnanny':'tabnanny',
+ 'tarfile':'tarfile','tempfile':'tempfile','termios':'termios','threading':'threading',
+ 'timeit':'timeit','tkinter':'tkinter','token':'token','tokenize':'tokenize',
+ 'tomllib':'tomllib','trace':'trace','traceback':'traceback','tracemalloc':'tracemalloc',
+ 'tty':'tty','turtle':'turtle','types':'types','typing':'typing','unicodedata':'unicodedata',
+ 'unittest':'unittest','urllib':'urllib','urllib_error':'urllib.error',
+ 'urllib_parse':'urllib.parse','urllib_request':'urllib.request',
+ 'urllib_robotparser':'urllib.robotparser','venv':'venv','warnings':'warnings','wave':'wave',
+ 'weakref':'weakref','webbrowser':'webbrowser','wsgiref':'wsgiref.simple_server','xml_dom':'xml.dom',
+ 'xml_etree':'xml.etree.ElementTree','xml_sax':'xml.sax','xmlrpc':'xmlrpc.client','xmlrpc_server':'xmlrpc.server','zipapp':'zipapp',
+ 'zipfile':'zipfile','zipimport':'zipimport','zlib':'zlib','zoneinfo':'zoneinfo'}
+STDLIB_WRAPPERS={
+ 'argparse':{'parse(spec,argv)':_sl_argparse},
+ 'tarfile':{'names(path)':_sl_tar_names,'extract(path,dest)':_sl_tar_extract,
+            'create(path,sources)':_sl_tar_create},
+ 'email':{'make(sender,recipient,subject,body)':_sl_email_make,'parse(text)':_sl_email_parse},
+ 'smtplib':{'send(host,port,sender,recipient,subject,body)':_sl_smtp_send},
+ 'threading':{'spawn(callback)':_sl_thread_spawn},
+ 'queue':{'new_queue()':_sl_queue_new},
+ 'unittest':{'check(name,condition)':_sl_unittest_check,'summary(results)':_sl_unittest_summary},
+ 'ssl':{'cert_info(host,port)':_sl_ssl_info},
+ 'socket':{'exchange(host,port,text)':_sl_socket_exchange},
+ 'pathlib':{'read_text(path)':_sl_path_read,'write_text(path,text)':_sl_path_write,
+            'list_dir(path)':_sl_path_list},
+ 'datetime':{'now()':_sl_datetime_now,'today()':_sl_datetime_today,'parse(text)':_sl_datetime_parse},
+ 'functools':{'reduce(callback,values,initial)':_sl_functools_reduce},
+ 'copy':{'deep(value)':_sl_copy_deep},
+ 'pprint':{'format(value)':_sl_pprint_format},
+ 'array':{'create(typecode,values)':_sl_array_create},
+ 'struct':{'pack(fmt,values)':_sl_struct_pack,'unpack(fmt,data)':_sl_struct_unpack},
+ 'codecs':{'encode(text,encoding)':_sl_codecs_encode,'decode(data,encoding)':_sl_codecs_decode},
+ 'locale':{'info()':_sl_locale_info},
+ 'gettext':{'translate(text)':_sl_gettext_translate},
+ 'signal':{'names()':_sl_signal_names},
+ 'concurrent_futures':{'submit(callback)':_sl_concurrent_submit},
+ 'asyncio':{'sleep(seconds)':_sl_asyncio_sleep},
+ 'http_client':{'get(host,path)':_sl_http_get},
+ 'urllib_request':{'get_text(url)':_sl_urllib_get},
+ 'platform':{'info()':_sl_platform_info},
+ 'sysconfig':{'paths()':_sl_sysconfig_paths},
+ 'venv':{'create(path)':_sl_venv_create},
+ 'pkgutil':{'modules()':_sl_pkgutil_modules},
+ 'importlib':{'import_module(name)':_sl_importlib_import},
+ 'ast':{'dump(source)':_sl_ast_dump},
+ 'dis':{'text(source)':_sl_dis_text},
+ 'tokenize':{'tokens(source)':_sl_tokenize_text},
+ 'keyword':{'list()':_sl_keyword_list},
+ 'compileall':{'compile_dir(path)':_sl_compileall_dir},
+ 'py_compile':{'compile_file(path)':_sl_py_compile_file},
+ 'linecache':{'get_line(path,line)':_sl_linecache_get},
+ 'doctest':{'run_text(text)':_sl_doctest_run},
+ 'cProfile':{'run_fn(callback)':_sl_profile_run},
+ 'profile':{'run_fn(callback)':_sl_profile_run},
+ 'timeit':{'run_fn(callback,number)':_sl_timeit_run},
+ 'tracemalloc':{'top(limit)':_sl_tracemalloc_top},
+ 'gc':{'collect_now()':_sl_gc_collect},
+ 'atexit':{'register(callback)':_sl_atexit_register},
+ 'os':{'info()':_sl_os_info},
+ 'io':{'string_io(text)':_sl_io_string},
+ 'tempfile':{'write_temp(text)':_sl_tempfile_write},
+ 'shutil':{'disk(path)':_sl_shutil_disk},
+ 'filecmp':{'compare(a,b)':_sl_filecmp_compare},
+ 'stat':{'info(path)':_sl_stat_info},
+ 'errno':{'lookup(code)':_sl_errno_lookup},
+ 'ctypes':{'sizeof(name)':_sl_ctypes_sizeof},
+ 'dbm':{'put(path,key,value)':_sl_dbm_put,'get(path,key)':_sl_dbm_get},
+ 'marshal':{'dumps(value)':_sl_marshal_dumps,'loads(data)':_sl_marshal_loads},
+ 'plistlib':{'dumps(value)':_sl_plist_dumps,'loads(data)':_sl_plist_loads},
+ 'netrc':{'hosts(path)':_sl_netrc_hosts},
+ 'xmlrpc':{'call_method(url,method,args)':_sl_xmlrpc_call},
+ 'wave':{'info(path)':_sl_wave_info},
+ 'binascii':{'hexlify_text(text)':_sl_binascii_hex},
+ 'quopri':{'encode(text)':_sl_quopri_encode,'decode(text)':_sl_quopri_decode},
+ 'pickle':{'dumps(value)':_sl_pickle_dumps,'loads(data)':_sl_pickle_loads},
+ 'zipapp':{'create(source,target)':_sl_zipapp_create},
+ 'ensurepip':{'version()':_sl_ensurepip_version},
+ 'pydoc':{'render(name)':_sl_pydoc_render},
+ 'warnings':{'warn(message)':_sl_warnings_warn},
+ 'traceback':{'format_current()':_sl_traceback_format},
+ 'enum':{'names(module_name,class_name)':_sl_enum_names},
+ 'typing':{'names()':_sl_typing_names},
+ 'dataclasses':{'fields_of(module_name,class_name)':_sl_dataclass_fields},
+ 'contextlib':{'suppress(callback)':_sl_contextlib_suppress},
+ 'operator':{'apply(name,a,b)':_sl_operator_apply},
+ 'string':{'constants()':_sl_string_constants},
+ 'zoneinfo':{'now(name)':_sl_zoneinfo_now},
+ 'zlib':{'compress_text(text)':_sl_zlib_compress,'decompress_text(data)':_sl_zlib_decompress},
+ 'bz2':{'compress_text(text)':_sl_bz2_compress},
+ 'lzma':{'compress_text(text)':_sl_lzma_compress},
+ 'hashlib':{'digest(name,text)':_sl_hashlib_digest},
+ 'hmac':{'digest(name,key,text)':_sl_hmac_digest},
+ 're':{'findall(pattern,text)':_sl_re_findall},
+ 'sys':{'info()':_sl_sys_info},
+ 'subprocess':{'run_argv(argv)':_sl_subprocess_run},
+ 'sqlite3':{'query(path,sql,args)':_sl_sqlite_query},
+ 'urllib_parse':{'parse(url)':_sl_urllib_parse},
+ 'webbrowser':{'open_url(url)':_sl_webbrowser_open},
+}
+for _pkg,_module in STDLIB.items():
+    MODULES[_pkg]=_module
+    _wrappers=STDLIB_WRAPPERS.get(_pkg,{})
+    TABLE[_pkg]=dict(_wrappers)
+    _entry={sig.split('(')[0]:fn for sig,fn in _wrappers.items()}
+    for _sig,_fn in GENERIC.items():
+        _entry[_sig.split('(')[0]]=partial(_fn,_pkg)
+    _entry.update({'__binary__':partial(_dunder_binary,_pkg),
+     '__index__':partial(_dunder_index,_pkg),'__attr__':partial(_dunder_attr,_pkg),
+     '__method__':partial(_dunder_method,_pkg),'__setindex__':partial(_dunder_setindex,_pkg),
+     '__len__':partial(_dunder_len,_pkg),'__slice__':partial(_dunder_slice,_pkg)})
+    EXTRA[_pkg]=_entry
+
+
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
     docs=['# 追加ライブラリ','','引数は位置順です。追加のPython依存が必要なものは nexa extras パッケージ名 でインストールできます。','',
@@ -967,7 +1507,7 @@ if __name__=='__main__':
     versions={'mysql':'1.3.0','numpy':'1.2.0','pandas':'1.2.0','pygame':'1.3.0','telegram':'1.3.0','flask':'1.3.0','fastapi':'1.3.0'}
     frameworks={'telegram':'framework_telegram.nx','flask':'framework_web.nx','fastapi':'framework_web.nx'}
     for name,methods in TABLE.items():
-        version=versions.get(name,'1.1.0')
+        version=versions.get(name,'1.0.0' if name in STDLIB else '1.1.0')
         d=root/'registry'/name/version;d.mkdir(parents=True,exist_ok=True)
         (d/'nexa.json').write_text(json.dumps(dict(name=name,version=version,dependencies={'json':'^1.0.0','fs':'^1.0.0'} if name in ('flask','fastapi') else {'json':'^1.0.0'} if name=='telegram' else {}))+'\n')
         lines=[];docs.append('## '+name+(' （追加導入）' if name in opts else '')+'\n')

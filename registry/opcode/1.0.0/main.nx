@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("opcode.call", [name,args,kwargs])
+fn attr(name) => __host("opcode.attr", [name])
+fn new(name,args,kwargs) => __host("opcode.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("opcode.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("opcode.prop", [handle,name])
+fn dispose(handle) => __host("opcode.dispose", [handle])
+fn functions() => __host("opcode.functions", [])

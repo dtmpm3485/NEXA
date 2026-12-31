@@ -509,4 +509,60 @@ assert w.API['itertools']['combinations']([1,2,3],2)==[[1,2],[1,3],[2,3]]
 assert w.API['xml']['parse']('<a x="1"><b>hi</b></a>')['children'][0]['text']=='hi'
 print('bytes/crypto/stdlib checks passed')
 
+
+# Python standard library: every public module via bridge + wrappers
+import extensions as ext2
+assert len(ext2.STDLIB) >= 160
+for pkg in ext2.STDLIB:
+    fns = ext2.EXTRA[pkg]['functions']()
+    assert fns, pkg
+assert ext2.EXTRA['argparse']['parse']({'--name': {}, '--count': {'type': 'int', 'default': 2}},
+                                    ['--name', 'nexa']) == {'name': 'nexa', 'count': 2}
+with tempfile.TemporaryDirectory() as folder:
+    src = Path(folder) / 'a.txt'; src.write_text('hello tar')
+    arc = str(Path(folder) / 'a.tar.gz')
+    assert ext2.EXTRA['tarfile']['create'](arc, [str(src)])
+    assert ext2.EXTRA['tarfile']['names'](arc) == ['a.txt']
+    out = Path(folder) / 'out'; out.mkdir()
+    assert ext2.EXTRA['tarfile']['extract'](arc, str(out))
+    assert (out / 'a.txt').read_text() == 'hello tar'
+    db = str(Path(folder) / 'x.dbm')
+    assert ext2.EXTRA['dbm']['put'](db, 'k', 'v')
+    assert ext2.EXTRA['dbm']['get'](db, 'k') == 'v'
+    assert ext2.EXTRA['pathlib']['write_text'](str(Path(folder) / 'b.txt'), 'hi')
+    assert ext2.EXTRA['pathlib']['read_text'](str(Path(folder) / 'b.txt')) == 'hi'
+assert ext2.EXTRA['email']['parse'](ext2.EXTRA['email']['make']('a@x', 'b@x', '題', '本文'))['subject'] == '題'
+assert ext2.EXTRA['struct']['unpack']('<Ih', ext2.EXTRA['struct']['pack']('<Ih', [70000, -3])) == [70000, -3]
+assert ext2.EXTRA['pickle']['loads'](ext2.EXTRA['pickle']['dumps']({'a': [1, 2]})) == {'a': [1, 2]}
+assert ext2.EXTRA['marshal']['loads'](ext2.EXTRA['marshal']['dumps']([1, 'x'])) == [1, 'x']
+assert ext2.EXTRA['plistlib']['loads'](ext2.EXTRA['plistlib']['dumps']({'a': 1})) == {'a': 1}
+assert ext2.EXTRA['hashlib']['digest']('sha256', 'x') == w.API['hash']['sha256']('x')
+assert ext2.EXTRA['keyword']['call']('iskeyword', ['def'], {})
+assert 'def' in ext2.EXTRA['keyword']['list']()
+assert ext2.EXTRA['ast']['dump']('x = 1').startswith('Module')
+assert ext2.EXTRA['unittest']['summary']([{'name': 'a', 'ok': True}, {'name': 'b', 'ok': False}])['failed'] == 1
+assert ext2.EXTRA['queue']['new_queue']()['pkg'] == 'queue'
+assert ext2.EXTRA['datetime']['parse']('2026-12-31T19:00:00').startswith('2026-12-31')
+assert ext2.EXTRA['zoneinfo']['now']('Asia/Tokyo')
+assert ext2.EXTRA['errno']['lookup'](2) == 'ENOENT'
+assert ext2.EXTRA['ctypes']['sizeof']('c_int') >= 2
+assert ext2.EXTRA['operator']['apply']('add', 2, 3) == 5
+assert ext2.EXTRA['functools']['reduce'](lambda a, b: a + b, [1, 2, 3], 0) == 6
+assert ext2.EXTRA['zlib']['decompress_text'](ext2.EXTRA['zlib']['compress_text']('hello')) == 'hello'
+# 実バイナリで Python 名 import
+with tempfile.TemporaryDirectory() as folder:
+    src = Path(folder) / 'main.nx'
+    src.write_text(
+        'import argparse\nimport tarfile\nimport threading\nimport pickle\n'
+        'let spec = {}\n'
+        'spec["--name"] = {}\n'
+        'print(argparse.parse(spec, ["--name", "nexa"]).name)\n'
+        'print(tarfile.functions().len > 0, threading.functions().len > 0)\n'
+        'print(pickle.loads(pickle.dumps([1, 2]))[1])\n')
+    r = subprocess.run([str(root / 'nexa'), str(src)], cwd=folder, text=True,
+                       capture_output=True, timeout=90)
+    assert r.returncode == 0, r
+    assert r.stdout == 'nexa\n1 1\n2\n', r.stdout
+print('python stdlib checks passed:', len(ext2.STDLIB), 'modules')
+
 print('expanded library checks passed:', total, 'functions')

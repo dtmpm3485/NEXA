@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("optparse.call", [name,args,kwargs])
+fn attr(name) => __host("optparse.attr", [name])
+fn new(name,args,kwargs) => __host("optparse.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("optparse.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("optparse.prop", [handle,name])
+fn dispose(handle) => __host("optparse.dispose", [handle])
+fn functions() => __host("optparse.functions", [])

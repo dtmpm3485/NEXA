@@ -1,0 +1,8 @@
+fn reduce(callback,values,initial) => __host("functools.reduce", [callback,values,initial])
+fn call(name,args,kwargs) => __host("functools.call", [name,args,kwargs])
+fn attr(name) => __host("functools.attr", [name])
+fn new(name,args,kwargs) => __host("functools.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("functools.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("functools.prop", [handle,name])
+fn dispose(handle) => __host("functools.dispose", [handle])
+fn functions() => __host("functools.functions", [])

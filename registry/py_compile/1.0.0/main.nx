@@ -1,0 +1,8 @@
+fn compile_file(path) => __host("py_compile.compile_file", [path])
+fn call(name,args,kwargs) => __host("py_compile.call", [name,args,kwargs])
+fn attr(name) => __host("py_compile.attr", [name])
+fn new(name,args,kwargs) => __host("py_compile.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("py_compile.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("py_compile.prop", [handle,name])
+fn dispose(handle) => __host("py_compile.dispose", [handle])
+fn functions() => __host("py_compile.functions", [])

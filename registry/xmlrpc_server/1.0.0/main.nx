@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("xmlrpc_server.call", [name,args,kwargs])
+fn attr(name) => __host("xmlrpc_server.attr", [name])
+fn new(name,args,kwargs) => __host("xmlrpc_server.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("xmlrpc_server.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("xmlrpc_server.prop", [handle,name])
+fn dispose(handle) => __host("xmlrpc_server.dispose", [handle])
+fn functions() => __host("xmlrpc_server.functions", [])

@@ -1,0 +1,8 @@
+fn compress_text(text) => __host("bz2.compress_text", [text])
+fn call(name,args,kwargs) => __host("bz2.call", [name,args,kwargs])
+fn attr(name) => __host("bz2.attr", [name])
+fn new(name,args,kwargs) => __host("bz2.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("bz2.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("bz2.prop", [handle,name])
+fn dispose(handle) => __host("bz2.dispose", [handle])
+fn functions() => __host("bz2.functions", [])

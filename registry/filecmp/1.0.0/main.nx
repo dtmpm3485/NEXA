@@ -1,0 +1,8 @@
+fn compare(a,b) => __host("filecmp.compare", [a,b])
+fn call(name,args,kwargs) => __host("filecmp.call", [name,args,kwargs])
+fn attr(name) => __host("filecmp.attr", [name])
+fn new(name,args,kwargs) => __host("filecmp.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("filecmp.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("filecmp.prop", [handle,name])
+fn dispose(handle) => __host("filecmp.dispose", [handle])
+fn functions() => __host("filecmp.functions", [])

@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("pyclbr.call", [name,args,kwargs])
+fn attr(name) => __host("pyclbr.attr", [name])
+fn new(name,args,kwargs) => __host("pyclbr.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pyclbr.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pyclbr.prop", [handle,name])
+fn dispose(handle) => __host("pyclbr.dispose", [handle])
+fn functions() => __host("pyclbr.functions", [])

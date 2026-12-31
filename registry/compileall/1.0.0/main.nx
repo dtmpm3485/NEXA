@@ -1,0 +1,8 @@
+fn compile_dir(path) => __host("compileall.compile_dir", [path])
+fn call(name,args,kwargs) => __host("compileall.call", [name,args,kwargs])
+fn attr(name) => __host("compileall.attr", [name])
+fn new(name,args,kwargs) => __host("compileall.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("compileall.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("compileall.prop", [handle,name])
+fn dispose(handle) => __host("compileall.dispose", [handle])
+fn functions() => __host("compileall.functions", [])

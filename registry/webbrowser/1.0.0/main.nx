@@ -1,0 +1,8 @@
+fn open_url(url) => __host("webbrowser.open_url", [url])
+fn call(name,args,kwargs) => __host("webbrowser.call", [name,args,kwargs])
+fn attr(name) => __host("webbrowser.attr", [name])
+fn new(name,args,kwargs) => __host("webbrowser.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("webbrowser.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("webbrowser.prop", [handle,name])
+fn dispose(handle) => __host("webbrowser.dispose", [handle])
+fn functions() => __host("webbrowser.functions", [])

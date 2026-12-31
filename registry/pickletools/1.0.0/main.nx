@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("pickletools.call", [name,args,kwargs])
+fn attr(name) => __host("pickletools.attr", [name])
+fn new(name,args,kwargs) => __host("pickletools.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("pickletools.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("pickletools.prop", [handle,name])
+fn dispose(handle) => __host("pickletools.dispose", [handle])
+fn functions() => __host("pickletools.functions", [])

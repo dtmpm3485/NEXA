@@ -1,0 +1,8 @@
+fn run_argv(argv) => __host("subprocess.run_argv", [argv])
+fn call(name,args,kwargs) => __host("subprocess.call", [name,args,kwargs])
+fn attr(name) => __host("subprocess.attr", [name])
+fn new(name,args,kwargs) => __host("subprocess.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("subprocess.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("subprocess.prop", [handle,name])
+fn dispose(handle) => __host("subprocess.dispose", [handle])
+fn functions() => __host("subprocess.functions", [])

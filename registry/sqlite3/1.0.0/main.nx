@@ -1,0 +1,8 @@
+fn query(path,sql,args) => __host("sqlite3.query", [path,sql,args])
+fn call(name,args,kwargs) => __host("sqlite3.call", [name,args,kwargs])
+fn attr(name) => __host("sqlite3.attr", [name])
+fn new(name,args,kwargs) => __host("sqlite3.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("sqlite3.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("sqlite3.prop", [handle,name])
+fn dispose(handle) => __host("sqlite3.dispose", [handle])
+fn functions() => __host("sqlite3.functions", [])

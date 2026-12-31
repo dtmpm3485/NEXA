@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("tty.call", [name,args,kwargs])
+fn attr(name) => __host("tty.attr", [name])
+fn new(name,args,kwargs) => __host("tty.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("tty.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("tty.prop", [handle,name])
+fn dispose(handle) => __host("tty.dispose", [handle])
+fn functions() => __host("tty.functions", [])

@@ -1,0 +1,8 @@
+fn info() => __host("locale.info", [])
+fn call(name,args,kwargs) => __host("locale.call", [name,args,kwargs])
+fn attr(name) => __host("locale.attr", [name])
+fn new(name,args,kwargs) => __host("locale.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("locale.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("locale.prop", [handle,name])
+fn dispose(handle) => __host("locale.dispose", [handle])
+fn functions() => __host("locale.functions", [])

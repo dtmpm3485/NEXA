@@ -1,0 +1,7 @@
+fn call(name,args,kwargs) => __host("reprlib.call", [name,args,kwargs])
+fn attr(name) => __host("reprlib.attr", [name])
+fn new(name,args,kwargs) => __host("reprlib.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("reprlib.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("reprlib.prop", [handle,name])
+fn dispose(handle) => __host("reprlib.dispose", [handle])
+fn functions() => __host("reprlib.functions", [])

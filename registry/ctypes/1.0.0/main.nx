@@ -1,0 +1,8 @@
+fn sizeof(name) => __host("ctypes.sizeof", [name])
+fn call(name,args,kwargs) => __host("ctypes.call", [name,args,kwargs])
+fn attr(name) => __host("ctypes.attr", [name])
+fn new(name,args,kwargs) => __host("ctypes.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("ctypes.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("ctypes.prop", [handle,name])
+fn dispose(handle) => __host("ctypes.dispose", [handle])
+fn functions() => __host("ctypes.functions", [])

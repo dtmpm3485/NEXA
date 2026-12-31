@@ -1,0 +1,8 @@
+fn hexlify_text(text) => __host("binascii.hexlify_text", [text])
+fn call(name,args,kwargs) => __host("binascii.call", [name,args,kwargs])
+fn attr(name) => __host("binascii.attr", [name])
+fn new(name,args,kwargs) => __host("binascii.new", [name,args,kwargs])
+fn method(handle,name,args,kwargs) => __host("binascii.method", [handle,name,args,kwargs])
+fn prop(handle,name) => __host("binascii.prop", [handle,name])
+fn dispose(handle) => __host("binascii.dispose", [handle])
+fn functions() => __host("binascii.functions", [])
