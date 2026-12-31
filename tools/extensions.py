@@ -550,7 +550,7 @@ def _extra():
 EXTRA=_extra()
 # --- dynamic web server queue (flask/fastapi framework layer) ---
 _web={'server':None,'queue':None,'pending':{}}
-def web_listen(port):
+def web_listen(port,host='0.0.0.0'):
     import threading,queue
     from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
     from urllib.parse import urlsplit,parse_qsl
@@ -580,7 +580,7 @@ def web_listen(port):
             for k,v in (box.get('headers') or {}).items():self.send_header(k,str(v))
             self.end_headers();self.wfile.write(raw)
         do_GET=_handle;do_POST=_handle;do_PUT=_handle;do_PATCH=_handle;do_DELETE=_handle
-    _web['server']=ThreadingHTTPServer(('0.0.0.0',int(port)),Handler)
+    _web['server']=ThreadingHTTPServer((host,int(port)),Handler)
     threading.Thread(target=_web['server'].serve_forever,daemon=True).start()
     return True
 def web_next(timeout_ms):
@@ -920,8 +920,10 @@ class _WebApp:
             elif want!=got:
                 return None
         return params
-    def run(self,port):
-        web_listen(int(port))
+    def run(self,*args):
+        # app.run(8000) / app.run("127.0.0.1",8000)
+        if len(args)>=2:web_listen(int(args[1]),str(args[0]))
+        else:web_listen(int(args[0]) if args else 8000)
         while True:
             event=web_next(1000)
             if event is None:continue
