@@ -1,8 +1,16 @@
-import "pkg:discord" as bot
-bot.connect(33281)
-while true {
-    let m = bot.next()
-    if m.content == "!ping" {
-        bot.send(m.channel_id, "Pong!")
-    }
-}
+// NEXA Discord Bot（discord.py風）
+// 実行: DISCORD_BOT_TOKEN=xxxx nexa bot.nx
+import "pkg:discord" as discord
+
+let bot = discord.Bot("!")
+
+bot.command("ping", ctx => ctx.reply("Pong!"))
+bot.command("echo", ctx => ctx.reply(ctx.args.join(" ")))
+bot.slash_command("hello", "挨拶する", ctx => ctx.reply("こんにちは！"))
+bot.event("message", m => {
+    if m.content == "おはよう" { m.reply("おはようございます") }
+    return true
+})
+bot.every(3600, ctx => { print("稼働中") return true })
+
+bot.run()

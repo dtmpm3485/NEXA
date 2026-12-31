@@ -37,6 +37,8 @@ discord は REST の主要操作に加え、api(method,path,data) で任意の D
 
 ## discord
 
+- `discord.Bot(a)`
+- `discord.bot(a)`
 - `discord.me()`
 - `discord.send(a, b)`
 - `discord.recent(a, b)`

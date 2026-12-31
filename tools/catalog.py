@@ -15,6 +15,7 @@ for pkg,functions in API.items():
     (path/'nexa.json').write_text(json.dumps(manifest,indent=2)+'\n')
     lines=[];docs.extend(['## '+pkg,''])
     for name,fn in functions.items():
+        if name.startswith('__'):continue
         count=sum(1 for p in inspect.signature(fn).parameters.values()
                   if p.default is inspect.Parameter.empty
                   and p.kind in (p.POSITIONAL_ONLY,p.POSITIONAL_OR_KEYWORD))

@@ -1,3 +1,5 @@
+fn Bot(a) { return __host("discord.Bot", [a]) }
+fn bot(a) { return __host("discord.bot", [a]) }
 fn me() { return __host("discord.me", []) }
 fn send(a, b) { return __host("discord.send", [a, b]) }
 fn recent(a, b) { return __host("discord.recent", [a, b]) }

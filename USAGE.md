@@ -1,7 +1,7 @@
 # NEXA 使い方ガイド
 
 NEXA は「Python並みの書きやすさ、C++並みの速さ、Lua並みの軽さ」を目指す自作プログラミング言語です。
-本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1152関数のライブラリが付属します。
+本体はC++17実装の単体バイナリ（約0.5MB、待機時メモリ実質約1.25MB）で、67パッケージ・1154関数のライブラリが付属します。
 
 - [インストール](#インストール)
 - [ターミナルでの使い方](#ターミナルでの使い方)
@@ -285,7 +285,7 @@ import文はファイルの先頭に書きます。
 
 ## パッケージの使い方
 
-`pkg:` で付属パッケージを読み込みます。67パッケージ・1152関数あります。
+`pkg:` で付属パッケージを読み込みます。67パッケージ・1154関数あります。
 全一覧は [LIBRARIES.md](LIBRARIES.md)、関数リファレンスは [API.md](API.md) を見てください。
 
 ```nexa
@@ -321,28 +321,31 @@ nexa extras numpy pandas pillow
 
 ## Discord Bot
 
-discord.py相当の操作ができます。Botフレームワーク層で短く書けます。
+discord.pyと同じ書き方で書けます。
 
 ```nexa
-import "pkg:discord" as botlib
+import "pkg:discord" as discord
 
-let bot = botlib.new_bot("!")
-bot = botlib.command(bot, "ping", ctx => { botlib.ctx_reply(ctx, "Pong!") return true })
-bot = botlib.slash_command(bot, "hello", ctx => { botlib.ctx_reply(ctx, "こんにちは") return true })
-bot = botlib.on(bot, "message", m => { print(m.content) return true })
-bot = botlib.every(bot, 3600, b => { print("1時間経過") return true })
+let bot = discord.Bot("!")
 
-botlib.run_bot(bot, botlib.intents().guild_messages + botlib.intents().message_content)
+bot.command("ping", ctx => ctx.reply("Pong!"))
+bot.command("echo", ctx => ctx.reply(ctx.args.join(" ")))
+bot.slash_command("hello", "挨拶する", ctx => ctx.reply("こんにちは！"))
+bot.event("message", m => {
+    if m.content == "おはよう" { m.reply("おはようございます") }
+    return true
+})
+bot.every(3600, ctx => { print("稼働中") return true })
+
+bot.run()
 ```
 
-注意点:
-
-- 登録関数（`command` など）は新しいbotを返すので、必ず再代入してください（`bot = botlib.command(bot, ...)`）
-- ハンドラはブロックラムダ `ctx => { ... return true }` で書きます
-- トークンは環境変数 `DISCORD_BOT_TOKEN` に入れてください
+- トークンは環境変数 `DISCORD_BOT_TOKEN`、または `bot.run("トークン")`
+- `ctx.reply(文字列)` / `ctx.send(文字列)`、`ctx.args`（引数配列）、`ctx.options`（スラッシュの引数）、`ctx.author_id`、`ctx.channel_id`
+- スラッシュコマンドは起動時に自動登録されます
 - 音声（ボイスチャンネル再生・録音）を使う場合は `nexa extras discord` が必要です
 
-低レベルAPIも使えます: メッセージ編集・削除・リアクション・embed・ボタン・セレクト・モーダル・スレッド・ロール・kick/ban・Webhook・履歴取得・キャッシュ・シャーディングなど171関数。任意のエンドポイントは `botlib.api(method, path, data)` で叩けます。
+低レベルAPIも使えます: メッセージ編集・削除・リアクション・embed・ボタン・セレクト・モーダル・スレッド・ロール・kick/ban・Webhook・履歴取得・キャッシュ・シャーディングなど。任意のエンドポイントは `discord.api(method, path, data)` で叩けます。
 
 ## Telegram Bot
 

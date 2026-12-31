@@ -1163,6 +1163,113 @@ def csv_parse(s):
 def csv_dump(rows):
     import csv
     out=io.StringIO();csv.writer(out,lineterminator='\n').writerows(rows);return out.getvalue()
+# --- discord.py風 Botオブジェクト ---
+_bots={};_ctxs={};_bot_seq=[0]
+def _new_handle(store,obj,prefix):
+    _bot_seq[0]+=1;key=f'{prefix}:{_bot_seq[0]}';store[key]=obj
+    return {'handle':key,'pkg':'discord'}
+def discord_bot(prefix):
+    bot={'prefix':prefix or '!','commands':{},'slash':{},'events':{},'tasks':[]}
+    return _new_handle(_bots,bot,'bot')
+def _ctx_obj(event,args=None,options=None):
+    ctx={'event':event,'args':args or [],'options':options or {}}
+    return _new_handle(_ctxs,ctx,'ctx')
+def _ctx_send(ctx,text):
+    event=ctx['event']
+    if event.get('kind') in ('command','component','modal'):
+        return slash_reply(event['reply_id'],text)
+    return send(event['channel_id'],text)
+def _ctx_reply(ctx,text):
+    event=ctx['event']
+    if event.get('kind') in ('command','component','modal'):
+        return slash_reply(event['reply_id'],text)
+    return reply_message(event['channel_id'],event['id'],text)
+def _bot_dispatch(bot,event):
+    kind=event.get('kind')
+    if kind=='message':
+        content=event.get('content','')
+        prefix=bot['prefix']
+        if content.startswith(prefix):
+            parts=content[len(prefix):].split()
+            if parts and parts[0] in bot['commands']:
+                bot['commands'][parts[0]](_ctx_obj(event,parts[1:]))
+                return
+        handler=bot['events'].get('message') or bot['events'].get('on_message')
+        if handler:handler(_ctx_obj(event))
+    elif kind=='command':
+        name=event.get('name','')
+        if name in bot['slash']:
+            options={}
+            for opt in event.get('options',[]) or []:
+                if isinstance(opt,dict) and 'name' in opt:options[opt['name']]=opt.get('value')
+            bot['slash'][name]['fn'](_ctx_obj(event,[],options))
+    elif kind in ('component','modal','autocomplete'):
+        handler=bot['events'].get(kind)
+        if handler:handler(_ctx_obj(event))
+def _bot_run(bot,arg=None):
+    intents=(1<<0)|(1<<9)|(1<<15)
+    if isinstance(arg,int):intents=arg
+    elif isinstance(arg,str) and arg:os.environ['DISCORD_BOT_TOKEN']=arg
+    connect_bot(intents)
+    if bot['slash']:
+        app=discord('GET','/users/@me')['id']
+        for name,entry in bot['slash'].items():
+            discord('POST',f'/applications/{app}/commands',
+                    {'type':1,'name':name,'description':entry['description']})
+    ready=bot['events'].get('ready') or bot['events'].get('on_ready')
+    if ready:ready(_ctx_obj({'kind':'ready','channel_id':'','id':''}))
+    last={i:time.monotonic() for i in range(len(bot['tasks']))}
+    while True:
+        try:
+            event=receive_timeout(200)
+        except ValueError as e:
+            if str(e)!='タイムアウト':raise
+            event=None
+        if event is not None:
+            try:_bot_dispatch(bot,event)
+            except Exception as exc:print('handler error:',exc,flush=True)
+        now=time.monotonic()
+        for i,(seconds,fn) in enumerate(bot['tasks']):
+            if now-last[i]>=seconds:
+                last[i]=now
+                try:fn(_ctx_obj({'kind':'task','channel_id':'','id':''}))
+                except Exception as exc:print('task error:',exc,flush=True)
+def discord_method(handle,name,args):
+    key=handle.get('handle','') if isinstance(handle,dict) else ''
+    if key in _bots:
+        bot=_bots[key]
+        if name=='command':
+            bot['commands'][args[0]]=args[1];return True
+        if name in ('slash_command','slash'):
+            if len(args)>=3:bot['slash'][args[0]]={'description':args[1],'fn':args[2]}
+            else:bot['slash'][args[0]]={'description':args[0],'fn':args[1]}
+            return True
+        if name in ('event','on'):
+            bot['events'][args[0]]=args[1];return True
+        if name=='every':
+            bot['tasks'].append((float(args[0]),args[1]));return True
+        if name=='run':
+            return _bot_run(bot,args[0] if args else None)
+        raise ValueError(f'Botに {name} はありません')
+    if key in _ctxs:
+        ctx=_ctxs[key]
+        if name=='send':return _ctx_send(ctx,args[0])
+        if name=='reply':return _ctx_reply(ctx,args[0])
+        if name=='defer':return slash_defer(ctx['event']['reply_id'],bool(args[0]) if args else False)
+        if name=='followup':return slash_followup(ctx['event']['reply_id'],args[0])
+        raise ValueError(f'ctxに {name} はありません')
+    raise ValueError('不明なハンドルです')
+def discord_attr(handle,name):
+    key=handle.get('handle','') if isinstance(handle,dict) else ''
+    if key in _ctxs:
+        ctx=_ctxs[key];event=ctx['event']
+        values={'args':ctx['args'],'options':ctx['options'],'content':event.get('content',''),
+                'channel_id':event.get('channel_id',''),'guild_id':event.get('guild_id',''),
+                'author_id':event.get('author_id',''),'id':event.get('id',''),'name':event.get('name','')}
+        if name in values:return values[name]
+    if key in _bots and name=='prefix':return _bots[key]['prefix']
+    raise ValueError(f'{name} はありません')
+
 API={
 'python':{'call':python_call,'call_kwargs':python_call_kwargs,
  'allowed':lambda:sorted(x.strip() for x in os.environ.get('NEXA_PYTHON_CALLS','').split(',') if x.strip())},
@@ -1174,7 +1281,7 @@ API={
  'send_base64':lambda k,t:sockets[k].send(_unb64_text(t)),
  'recv_base64':lambda k:_b64_text(sockets[k].recv(65535)),
  'set_timeout':lambda k,ms:sockets[k].settimeout(ms/1000) or True},
-'discord':{'me':lambda:discord('GET','/users/@me'),'send':send,'recent':recent,
+'discord':{'Bot':discord_bot,'bot':discord_bot,'__method__':discord_method,'__attr__':discord_attr,'me':lambda:discord('GET','/users/@me'),'send':send,'recent':recent,
  'channel':lambda cid:discord('GET','/channels/'+snowflake(cid)),'connect':connect_bot,'next':receive,
  'close':disconnect,'payload':message,'register':register_slash,'reply':slash_reply,
  'api':discord_api,'next_event':receive_event,'wait_for':wait_event,
